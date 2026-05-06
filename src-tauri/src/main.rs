@@ -9,6 +9,7 @@ use tauri::State;
 
 use fm_valuescout::arrow_ipc::serialize_ipc;
 use fm_valuescout::ingest::ingest_csv;
+use fm_valuescout::percentile::{compute_percentiles, DEFAULT_INVERT_COLUMNS};
 use fm_valuescout::state::{AppState, PrecomputedData};
 
 #[tauri::command]
@@ -17,7 +18,7 @@ fn import_csv(state: State<AppState>, path: String) -> Result<Vec<u8>, String> {
     let raw = ingest_csv(&path).map_err(|e| e.to_string())?;
 
     // 2. Precompute everything
-    let percentiles_all = compute_percentiles(&raw, &raw);
+    let percentiles_all = compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS);
     let percentiles_by_position = compute_percentiles_by_position(&raw);
     let archetype_scores =
         compute_all_archetype_scores(&raw, &percentiles_all, &percentiles_by_position);
@@ -65,15 +66,6 @@ fn get_role_scores(
     let result = build_result_batch(&filtered, percentiles, &scores);
 
     serialize_ipc(&result).map_err(|e| e.to_string())
-}
-
-fn compute_percentiles(batch: &RecordBatch, pool: &RecordBatch) -> RecordBatch {
-    // TODO: Implement percentile computation
-    // For each metric column:
-    //   - Extract column values from pool
-    //   - Sort and compute percentile ranks
-    //   - Apply ranks to batch values
-    batch.clone()
 }
 
 fn compute_percentiles_by_position(batch: &RecordBatch) -> HashMap<String, RecordBatch> {
