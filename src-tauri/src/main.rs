@@ -7,10 +7,6 @@ fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
 }
 
-mod parsed_row;
-mod parsers;
-mod schema;
-
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
