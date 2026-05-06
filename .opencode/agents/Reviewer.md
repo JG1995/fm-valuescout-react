@@ -1,7 +1,6 @@
 ---
 description: Reviews code written by the development team
 mode: primary
-model: zai-coding-plan/glm-5.1
 temperature: 0.1
 permission:
   edit: deny
