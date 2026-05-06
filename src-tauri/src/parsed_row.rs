@@ -191,11 +191,11 @@ impl ParsedRow {
         use crate::parsers;
 
         let val = |name: &str| -> &str {
-            let i = headers
+            headers
                 .iter()
                 .position(|h| h == name)
-                .unwrap_or_else(|| panic!("missing CSV column: {name}"));
-            record.get(i).unwrap_or("")
+                .and_then(|i| record.get(i))
+                .unwrap_or("")
         };
 
         let uid = parsers::parse_int(val("Unique ID"))
