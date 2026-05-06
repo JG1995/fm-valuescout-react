@@ -1,0 +1,27 @@
+{
+  "name": "AI Agent Project Container",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "ai-sandbox",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "root",
+  "postCreateCommand": "bash scripts/CONTAINER_INIT.sh",
+  "postStartCommand": "bash scripts/PROJECT_SETUP.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {},
+      "extensions": [
+        "editorconfig.editorconfig",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml",
+        "rust-lang.rust-analyzer",
+        "wix.vscode-import-cost",
+        "usernamehw.errorlens",
+        "yoavbls.pretty-ts-errors",
+        "vadimcn.vscode-lldb",
+        "fill-labs.dependi",
+        "chuckjonas.duckdb",
+        "midudev.better-svg"
+      ]
+    }
+  }
+}
