@@ -87,9 +87,7 @@ pub fn compute_percentiles(
                 continue;
             }
 
-            let idx = pool_values.partition_point(|probe| *probe < val);
-            let idx = idx.min(pool_len - 1);
-            let mut pct = (idx as f64 / (pool_len - 1) as f64) * 100.0;
+            let mut pct = percentile_rank(&pool_values, val);
 
             if invert {
                 pct = 100.0 - pct;
@@ -140,5 +138,70 @@ fn get_f64(array: &dyn Array, index: usize) -> f64 {
             .expect("Float64Array expected")
             .value(index),
         _ => f64::NAN,
+    }
+}
+
+pub(crate) fn percentile_rank(sorted_pool: &[f64], value: f64) -> f64 {
+    let len = sorted_pool.len();
+    if len <= 1 {
+        return 50.0;
+    }
+    let idx = sorted_pool.partition_point(|probe| *probe < value);
+    let idx = idx.min(len - 1);
+    (idx as f64 / (len - 1) as f64) * 100.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rank_below_min() {
+        let pool = vec![10.0, 20.0, 30.0];
+        assert_eq!(percentile_rank(&pool, 5.0), 0.0);
+    }
+
+    #[test]
+    fn rank_above_max() {
+        let pool = vec![10.0, 20.0, 30.0];
+        assert_eq!(percentile_rank(&pool, 100.0), 100.0);
+    }
+
+    #[test]
+    fn rank_exact_match() {
+        let pool = vec![10.0, 20.0, 30.0, 40.0, 50.0];
+        assert_eq!(percentile_rank(&pool, 30.0), 50.0);
+    }
+
+    #[test]
+    fn rank_between() {
+        let pool = vec![10.0, 20.0, 30.0, 40.0];
+        let result = percentile_rank(&pool, 25.0);
+        let expected = (2.0_f64 / 3.0) * 100.0;
+        assert!((result - expected).abs() < 1e-12, "got {result}, expected {expected}");
+    }
+
+    #[test]
+    fn rank_ties_bottom() {
+        let pool = vec![5.0, 5.0, 10.0, 10.0, 20.0];
+        assert_eq!(percentile_rank(&pool, 5.0), 0.0);
+    }
+
+    #[test]
+    fn rank_ties_middle() {
+        let pool = vec![5.0, 5.0, 10.0, 10.0, 20.0];
+        assert_eq!(percentile_rank(&pool, 10.0), 50.0);
+    }
+
+    #[test]
+    fn rank_single_element() {
+        let pool = vec![42.0];
+        assert_eq!(percentile_rank(&pool, 100.0), 50.0);
+    }
+
+    #[test]
+    fn rank_empty() {
+        let pool = vec![];
+        assert_eq!(percentile_rank(&pool, 100.0), 50.0);
     }
 }
