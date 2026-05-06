@@ -18,8 +18,8 @@ pub fn player_schema() -> Schema {
         Field::new("transfer_value", DataType::Int32, false),
         Field::new("wage", DataType::Int32, true),
         Field::new("contract_expiry", DataType::Utf8, true),
-        Field::new("appearances_starts", DataType::Int32, false),
-        Field::new("appearances_subs", DataType::Int32, false),
+        Field::new("appearances_start", DataType::Int32, false),
+        Field::new("appearances_sub", DataType::Int32, false),
         Field::new("minutes", DataType::Int32, false),
         // attacking & finishing
         Field::new("goals", DataType::Int32, false),
