@@ -3,11 +3,13 @@
 
 use std::sync::Arc;
 
+use arrow::array::{Array, Float64Array, Int32Array, Int64Array};
+use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
 use std::collections::HashMap;
 use tauri::State;
 
-use fm_valuescout::archetype_loader::load_default_archetypes;
+use fm_valuescout::archetype_loader::MetricWeight;
 use fm_valuescout::arrow_ipc::serialize_ipc;
 use fm_valuescout::ingest::ingest_csv;
 use fm_valuescout::percentile::{
@@ -49,10 +51,17 @@ fn get_role_scores(
     let guard = state.players.read().unwrap();
     let data = guard.as_ref().ok_or("No data imported")?;
 
-    // 1. Filter to position
+    // 0. Find the archetype definition — gives us the metric set for column pruning
+    let archetype_def = state
+        .archetypes
+        .iter()
+        .find(|a| a.name == archetype)
+        .ok_or_else(|| format!("Archetype '{archetype}' not found in loaded archetypes"))?;
+
+    // 1. Filter raw data to the requested position
     let filtered = filter_by_position(&data.raw, &position);
 
-    // 2. Get precomputed percentiles for chosen pool
+    // 2. Get precomputed percentiles for the chosen comparison pool
     let percentiles = match comparison_pool.as_str() {
         "all" => &data.percentiles_all,
         "position" => data
@@ -62,41 +71,203 @@ fn get_role_scores(
         _ => &data.percentiles_all,
     };
 
-    // 3. Get precomputed scores for archetype
-    let scores = filter_archetype_scores(&data.archetype_scores, &position, &archetype);
+    // 3. Get precomputed scores for the archetype
+    let scores = data
+        .archetype_scores
+        .get(&archetype)
+        .ok_or_else(|| format!("No scores computed for archetype '{archetype}'"))?;
 
-    // 4. Build result batch: uid + name + age + club + quality_score + value_score + metric percentiles
-    let result = build_result_batch(&filtered, percentiles, &scores);
+    // 4. Build result batch: join filtered + percentiles + scores on uid,
+    //    keeping only the columns the frontend needs
+    let result = build_result_batch(&filtered, percentiles, scores, &archetype_def.metrics)?;
 
     serialize_ipc(&result).map_err(|e| e.to_string())
 }
 
-fn filter_archetype_scores(
-    scores: &HashMap<String, RecordBatch>,
-    _position: &str,
-    archetype: &str,
-) -> RecordBatch {
-    scores
-        .get(archetype)
-        .cloned()
-        .unwrap_or_else(|| RecordBatch::new_empty(Arc::new(
-            arrow::datatypes::Schema::new(vec![
-                arrow::datatypes::Field::new("uid", arrow::datatypes::DataType::Int64, false),
-                arrow::datatypes::Field::new("name", arrow::datatypes::DataType::Utf8, false),
-                arrow::datatypes::Field::new("archetype", arrow::datatypes::DataType::Utf8, false),
-                arrow::datatypes::Field::new("quality_score", arrow::datatypes::DataType::Float64, false),
-                arrow::datatypes::Field::new("value_score", arrow::datatypes::DataType::Float64, false),
-            ]),
-        )))
-}
-
+/// Join three row-disjoint batches on `uid`, producing a lean result batch with:
+///   - Player identity: uid, name, age, club, positions
+///   - Scores: quality_score, value_score
+///   - Archetype-relevant metric percentiles (prunes the full 157-column schema)
 fn build_result_batch(
     filtered: &RecordBatch,
     percentiles: &RecordBatch,
     scores: &RecordBatch,
-) -> RecordBatch {
-    // TODO: Join filtered + percentiles + scores into result batch
-    filtered.clone()
+    archetype_metrics: &[MetricWeight],
+) -> Result<RecordBatch, String> {
+    // Use `filtered` as the driving batch: its rows define the output order
+    let num_rows = filtered.num_rows();
+
+    // ── Resolve column indices ──────────────────────────────────────────
+    let uid_idx = filtered
+        .schema()
+        .index_of("uid")
+        .map_err(|_| "filtered batch missing 'uid'".to_string())?;
+    let name_idx = filtered
+        .schema()
+        .index_of("name")
+        .map_err(|_| "filtered batch missing 'name'".to_string())?;
+    let age_idx = filtered
+        .schema()
+        .index_of("age")
+        .map_err(|_| "filtered batch missing 'age'".to_string())?;
+    let club_idx = filtered
+        .schema()
+        .index_of("club")
+        .map_err(|_| "filtered batch missing 'club'".to_string())?;
+    let positions_idx = filtered
+        .schema()
+        .index_of("positions")
+        .map_err(|_| "filtered batch missing 'positions'".to_string())?;
+
+    let quality_idx = scores
+        .schema()
+        .index_of("quality_score")
+        .map_err(|_| "scores batch missing 'quality_score'".to_string())?;
+    let value_idx = scores
+        .schema()
+        .index_of("value_score")
+        .map_err(|_| "scores batch missing 'value_score'".to_string())?;
+
+    // ── Build uid → row_index lookup maps ──────────────────────────────
+    let filtered_uids = downcast_uid_array(filtered, uid_idx)?;
+
+    let scores_map = build_uid_index_map(scores)?;
+    let pct_map = build_uid_index_map(percentiles)?;
+
+    // ── Column references for value extraction ─────────────────────────
+    let quality_col = downcast_f64_array(scores, quality_idx)?;
+    let value_col = downcast_f64_array(scores, value_idx)?;
+
+    // Resolve which columns in the percentiles batch hold the archetype's
+    // relevant metrics — we only extract what the frontend needs.
+    let pct_metric_indices: Vec<usize> = archetype_metrics
+        .iter()
+        .map(|m| {
+            percentiles
+                .schema()
+                .index_of(&m.metric_name)
+                .map_err(|_| {
+                    format!(
+                        "Metric '{}' (from archetype definition) not found in percentiles schema",
+                        m.metric_name
+                    )
+                })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+
+    // ── Build output arrays ────────────────────────────────────────────
+    let mut quality_builder = arrow::array::Float64Builder::with_capacity(num_rows);
+    let mut value_builder = arrow::array::Float64Builder::with_capacity(num_rows);
+    let mut metric_builders: Vec<arrow::array::Float64Builder> = (0..archetype_metrics.len())
+        .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
+        .collect();
+
+    for row in 0..num_rows {
+        let uid = filtered_uids.value(row);
+
+        // Look up scores row by uid
+        let &s_row = scores_map.get(&uid).ok_or_else(|| {
+            format!("Player uid {uid} present in filtered data but missing from scores batch")
+        })?;
+        quality_builder.append_value(quality_col.value(s_row));
+        value_builder.append_value(value_col.value(s_row));
+
+        // Look up metric percentiles by uid
+        let &p_row = pct_map.get(&uid).ok_or_else(|| {
+            format!(
+                "Player uid {uid} present in filtered data but missing from percentiles batch"
+            )
+        })?;
+        for (i, &col_idx) in pct_metric_indices.iter().enumerate() {
+            metric_builders[i].append_value(read_f64_at(percentiles, col_idx, p_row));
+        }
+    }
+
+    // ── Assemble result schema + columns ───────────────────────────────
+    let mut fields = vec![
+        Field::new("uid", DataType::Int64, false),
+        Field::new("name", DataType::Utf8, false),
+        Field::new("age", DataType::Int32, false),
+        Field::new("club", DataType::Utf8, false),
+        Field::new("positions", DataType::Utf8, false),
+        Field::new("quality_score", DataType::Float64, false),
+        Field::new("value_score", DataType::Float64, false),
+    ];
+
+    let mut columns: Vec<Arc<dyn Array>> = vec![
+        filtered.column(uid_idx).clone(),
+        filtered.column(name_idx).clone(),
+        filtered.column(age_idx).clone(),
+        filtered.column(club_idx).clone(),
+        filtered.column(positions_idx).clone(),
+        Arc::new(quality_builder.finish()),
+        Arc::new(value_builder.finish()),
+    ];
+
+    for (i, mw) in archetype_metrics.iter().enumerate() {
+        fields.push(Field::new(&mw.metric_name, DataType::Float64, true));
+        columns.push(Arc::new(metric_builders[i].finish()));
+    }
+
+    let schema = Arc::new(Schema::new(fields));
+    RecordBatch::try_new(schema, columns)
+        .map_err(|e| format!("Failed to construct result RecordBatch: {e}"))
+}
+
+// ── Small helpers ──────────────────────────────────────────────────────
+
+/// Extract the `uid` column as `Int64Array`.
+fn downcast_uid_array<'a>(batch: &'a RecordBatch, idx: usize) -> Result<&'a Int64Array, String> {
+    batch.column(idx)
+        .as_any()
+        .downcast_ref::<Int64Array>()
+        .ok_or_else(|| "uid column is not Int64".to_string())
+}
+
+/// Downcast a column to `Float64Array`.
+fn downcast_f64_array<'a>(batch: &'a RecordBatch, idx: usize) -> Result<&'a Float64Array, String> {
+    batch.column(idx)
+        .as_any()
+        .downcast_ref::<Float64Array>()
+        .ok_or_else(|| format!("column '{}' is not Float64", batch.schema().field(idx).name()))
+}
+
+/// Build a `HashMap<uid, row_index>` for a batch that has a `uid` column at index 0.
+///
+/// All precomputed batches (`percentiles_all`, `percentiles_by_position[*]`,
+/// `archetype_scores[*]`) store uid in column 0, so we use that directly
+/// rather than looking up by name each time.
+fn build_uid_index_map(batch: &RecordBatch) -> Result<HashMap<i64, usize>, String> {
+    let uid_arr = batch
+        .column(0)
+        .as_any()
+        .downcast_ref::<Int64Array>()
+        .ok_or("uid column (col 0) is not Int64")?;
+    Ok((0..batch.num_rows())
+        .map(|i| (uid_arr.value(i), i))
+        .collect())
+}
+
+/// Read a numeric value from a percentile batch column, handling both
+/// `Float64` and `Int32` types. Returns `0.0` for nulls.
+fn read_f64_at(batch: &RecordBatch, col_idx: usize, row: usize) -> f64 {
+    let col = batch.column(col_idx);
+    if col.is_null(row) {
+        return 0.0;
+    }
+    match col.data_type() {
+        DataType::Float64 => col
+            .as_any()
+            .downcast_ref::<Float64Array>()
+            .expect("Float64Array expected")
+            .value(row),
+        DataType::Int32 => col
+            .as_any()
+            .downcast_ref::<Int32Array>()
+            .expect("Int32Array expected")
+            .value(row) as f64,
+        _ => 0.0,
+    }
 }
 
 fn main() {
