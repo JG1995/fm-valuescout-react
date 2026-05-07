@@ -7,7 +7,7 @@ use arrow::array::{Array, Float64Array, Int32Array, Int64Array};
 use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
 use std::collections::HashMap;
-use tauri::State;
+use tauri::{Emitter, State};
 
 use fm_valuescout::archetype_loader::MetricWeight;
 use fm_valuescout::arrow_ipc::serialize_ipc;
@@ -19,26 +19,49 @@ use fm_valuescout::scoring::compute_all_archetype_scores;
 use fm_valuescout::state::{AppState, PrecomputedData};
 
 #[tauri::command]
-fn import_csv(state: State<AppState>, path: String) -> Result<Vec<u8>, String> {
-    // 1. Parse CSV
-    let raw = ingest_csv(&path).map_err(|e| e.to_string())?;
+async fn import_csv(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<Vec<u8>, String> {
+    let archetypes = state.archetypes.clone();
+    let app_handle = app.clone();
 
-    // 2. Precompute everything
-    let percentiles_all = compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS);
-    let percentiles_by_position = compute_percentiles_by_position(&raw, DEFAULT_INVERT_COLUMNS);
-    let archetype_scores = compute_all_archetype_scores(&raw, &percentiles_all, &state.archetypes);
+    let (data, ipc_bytes) = tauri::async_runtime::spawn_blocking(move || {
+        app_handle.emit("import-progress", 5).ok();
 
-    // 3. Store in state
-    let data = PrecomputedData {
-        raw: raw.clone(),
-        percentiles_all,
-        percentiles_by_position,
-        archetype_scores,
-    };
+        let raw = ingest_csv(&path).map_err(|e| e.to_string())?;
+        app_handle.emit("import-progress", 30).ok();
+
+        let percentiles_all = compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS);
+        app_handle.emit("import-progress", 50).ok();
+
+        let percentiles_by_position = compute_percentiles_by_position(&raw, DEFAULT_INVERT_COLUMNS);
+        app_handle.emit("import-progress", 70).ok();
+
+        let archetype_scores =
+            compute_all_archetype_scores(&raw, &percentiles_all, &archetypes);
+        app_handle.emit("import-progress", 85).ok();
+
+        let data = PrecomputedData {
+            raw: raw.clone(),
+            percentiles_all,
+            percentiles_by_position,
+            archetype_scores,
+        };
+
+        let ipc_bytes = serialize_ipc(&raw).map_err(|e| e.to_string())?;
+        app_handle.emit("import-progress", 95).ok();
+
+        Ok::<_, String>((data, ipc_bytes))
+    })
+    .await
+    .map_err(|e| format!("Import task failed: {e}"))??;
+
     *state.players.write().unwrap() = Some(Arc::new(data));
+    app.emit("import-progress", 100).ok();
 
-    // 4. Return raw data for the database view
-    serialize_ipc(&raw).map_err(|e| e.to_string())
+    Ok(ipc_bytes)
 }
 
 #[tauri::command]
@@ -274,6 +297,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(AppState::new())
         .invoke_handler(tauri::generate_handler![import_csv, get_role_scores])
         .run(tauri::generate_context!())
