@@ -81,11 +81,17 @@ function NavItemButton({
               <div className="pointer-events-none absolute inset-0 bg-[#00FF88]/10" />
             </>
           )}
+          {!isActive && (
+            <>
+              <div className="absolute top-0 bottom-0 left-0 w-[2px] bg-[#00FF88]/40 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+              <div className="pointer-events-none absolute inset-0 bg-[#00FF88]/5 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+            </>
+          )}
           <Icon
             className={`h-5 w-5 transition-colors duration-200 ${
               isActive
                 ? "text-[#00FF88]"
-                : "text-[#B9CBB9] group-hover:text-white"
+                : "text-[#B9CBB9] group-hover:text-[#00FF88]"
             }`}
           />
         </button>
@@ -108,8 +114,8 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="fixed top-0 left-0 z-40 flex h-screen w-[72px] flex-col justify-between border-[#242928] border-r bg-[#0B0E0D] py-6">
-      <div>
+    <aside className="fixed top-0 left-0 z-40 flex h-screen w-[72px] flex-col border-[#242928] border-r bg-[#0B0E0D] py-6">
+      <div className="flex w-full flex-col items-center gap-6">
         <div className="flex flex-col items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#007139]">
             <span className="font-bold text-[#00FF88] text-sm">FM</span>
@@ -118,19 +124,19 @@ export default function Sidebar() {
             v1.0
           </span>
         </div>
+
+        <nav className="flex w-full flex-col items-center">
+          {navItems.map((item) => (
+            <NavItemButton
+              isActive={isActive(item.href)}
+              item={item}
+              key={item.href}
+            />
+          ))}
+        </nav>
       </div>
 
-      <nav className="flex flex-col items-center">
-        {navItems.map((item) => (
-          <NavItemButton
-            isActive={isActive(item.href)}
-            item={item}
-            key={item.href}
-          />
-        ))}
-      </nav>
-
-      <div className="flex flex-col items-center">
+      <div className="mt-auto flex flex-col items-center">
         {utilityItems.map((item) => (
           <NavItemButton
             isActive={isActive(item.href)}
