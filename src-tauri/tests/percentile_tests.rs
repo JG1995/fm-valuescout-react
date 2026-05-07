@@ -1,9 +1,17 @@
 use arrow::array::{Array, Float64Array, Int32Array, Int64Array, ListBuilder, StringArray, StringBuilder};
 use arrow::datatypes::DataType;
 use arrow::record_batch::RecordBatch;
-use fm_valuescout::percentile::{compute_percentiles, DEFAULT_INVERT_COLUMNS};
+use fm_valuescout::ingest::ingest_csv;
+use fm_valuescout::percentile::{
+    compute_percentiles, compute_percentiles_by_position, filter_by_position, DEFAULT_INVERT_COLUMNS,
+};
 use fm_valuescout::schema::player_schema;
 use std::sync::Arc;
+
+const CSV_PATH: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../docs/notes/test-files/Test_CSV_2026_04_29.csv"
+);
 
 fn default_batch(n: usize) -> RecordBatch {
     let schema = Arc::new(player_schema());
@@ -225,4 +233,152 @@ fn degenerate_all_identical_pool_returns_fifty() {
     assert_eq!(goals.value(0), 50.0);
     assert_eq!(goals.value(1), 50.0);
     assert_eq!(goals.value(2), 50.0);
+}
+
+// ---------------------------------------------------------------------------
+// filter_by_position tests
+// ---------------------------------------------------------------------------
+
+fn uid_arr(batch: &RecordBatch) -> &Int64Array {
+    get_column(batch, "uid")
+        .as_any()
+        .downcast_ref::<Int64Array>()
+        .expect("uid column must be Int64Array")
+}
+
+fn has_uid(batch: &RecordBatch, uid: i64) -> bool {
+    let arr = uid_arr(batch);
+    (0..batch.num_rows()).any(|i| arr.value(i) == uid)
+}
+
+fn load_batch() -> RecordBatch {
+    ingest_csv(CSV_PATH).expect("test CSV should load")
+}
+
+#[test]
+fn test_filter_by_position_gk() {
+    let batch = load_batch();
+    let filtered = filter_by_position(&batch, "GK");
+
+    assert!(has_uid(&filtered, 71101334), "Trubin should be in GK");
+    assert!(!has_uid(&filtered, 29179241), "Haaland should not be in GK");
+    assert_eq!(
+        filtered.num_rows(),
+        14,
+        "expected 14 GKs in test CSV"
+    );
+}
+
+#[test]
+fn test_filter_by_position_normalizes_input() {
+    let batch = load_batch();
+    let filtered_direct = filter_by_position(&batch, "AM_C");
+    let filtered_parens = filter_by_position(&batch, "AM (C)");
+    let filtered_compound = filter_by_position(&batch, "AM(C)");
+
+    assert_eq!(filtered_direct.num_rows(), filtered_parens.num_rows());
+    assert_eq!(filtered_parens.num_rows(), filtered_compound.num_rows());
+}
+
+#[test]
+fn test_filter_by_position_no_match() {
+    let batch = load_batch();
+    let filtered = filter_by_position(&batch, "XX");
+    assert_eq!(filtered.num_rows(), 0);
+}
+
+// ---------------------------------------------------------------------------
+// compute_percentiles_by_position tests
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_percentiles_by_position_has_expected_keys() {
+    let batch = load_batch();
+    let map = compute_percentiles_by_position(&batch, DEFAULT_INVERT_COLUMNS);
+
+    assert!(
+        map.contains_key("GK"),
+        "map should contain 'GK'"
+    );
+    assert!(
+        map.contains_key("ST"),
+        "map should contain 'ST'"
+    );
+    assert!(
+        map.contains_key("D_C"),
+        "map should contain 'D_C'"
+    );
+    assert!(
+        map.contains_key("DM"),
+        "map should contain 'DM'"
+    );
+}
+
+#[test]
+fn test_percentiles_by_position_gk_has_correct_shape() {
+    let batch = load_batch();
+    let map = compute_percentiles_by_position(&batch, DEFAULT_INVERT_COLUMNS);
+
+    let gk_pct = map
+        .get("GK")
+        .expect("GK position should have percentiles");
+
+    assert_eq!(gk_pct.num_rows(), 14, "GK pool should have 14 rows");
+    assert_eq!(
+        gk_pct.num_columns(),
+        batch.num_columns(),
+        "percentile batch should have same column count"
+    );
+
+    let goals_idx = gk_pct.schema().index_of("goals").unwrap();
+    assert_eq!(
+        gk_pct.schema().field(goals_idx).data_type(),
+        &DataType::Float64,
+        "goals should be percentile-ranked (Float64)"
+    );
+}
+
+#[test]
+fn test_percentiles_by_position_metadata_pass_through() {
+    let batch = load_batch();
+    let map = compute_percentiles_by_position(&batch, DEFAULT_INVERT_COLUMNS);
+
+    let gk_pct = map.get("GK").expect("GK position should exist");
+
+    let uid = get_column(gk_pct, "uid")
+        .as_any()
+        .downcast_ref::<Int64Array>()
+        .unwrap();
+    let name = get_column(gk_pct, "name")
+        .as_any()
+        .downcast_ref::<StringArray>()
+        .unwrap();
+
+    assert_eq!(uid.value(0), 71101334, "first GK should be Trubin");
+    assert_eq!(name.value(0), "Anatolii Trubin");
+}
+
+#[test]
+fn test_percentiles_by_position_skips_tiny_pools() {
+    // Verify that positions with <2 players are not in the map.
+    // "ST" has 13+ raw occurrences, so it should be present.
+    // No position in the test CSV has exactly 1 player, so this test
+    // validates that the skip logic doesn't remove valid pools.
+    let batch = load_batch();
+    let map = compute_percentiles_by_position(&batch, DEFAULT_INVERT_COLUMNS);
+
+    // Every position in the test CSV should have at least 2 players
+    // after parsing, so all should be present. This confirms the
+    // <2 check doesn't accidentally drop valid positions.
+    assert!(map.len() >= 10, "expected at least 10 position pools");
+    assert!(map.contains_key("GK"));
+    assert!(map.contains_key("ST"));
+    assert!(map.contains_key("D_C"));
+    assert!(map.contains_key("DM"));
+    assert!(map.contains_key("M_C"));
+    assert!(map.contains_key("AM_C"));
+    assert!(map.contains_key("AM_L"));
+    assert!(map.contains_key("AM_R"));
+    assert!(map.contains_key("WB_L"));
+    assert!(map.contains_key("WB_R"));
 }

@@ -1,6 +1,11 @@
-use arrow::array::{Array, Float64Array, Float64Builder, Int32Array};
+use arrow::array::{
+    Array, BooleanArray, BooleanBuilder, Float64Array, Float64Builder, Int32Array, ListArray,
+    StringArray,
+};
+use arrow::compute::filter_record_batch;
 use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
+use std::collections::HashMap;
 use std::sync::Arc;
 
 pub const DEFAULT_INVERT_COLUMNS: &[&str] = &[
@@ -102,6 +107,116 @@ pub fn compute_percentiles(
     let new_schema = Arc::new(Schema::new(new_fields));
     RecordBatch::try_new(new_schema, columns)
         .expect("percentile batch schema should match columns")
+}
+
+/// Filter a batch to rows whose `positions_list` contains a given position token.
+/// The position string is normalized via `parse_positions` first, so callers
+/// can pass e.g. `"AM (C)"` or `"AM_C"` interchangeably.
+pub fn filter_by_position(batch: &RecordBatch, position: &str) -> RecordBatch {
+    let mask = build_position_mask(batch, position);
+    filter_record_batch(batch, &mask).expect("filter_by_position should succeed")
+}
+
+/// Compute per-position percentiles for every unique position token found in
+/// the `positions_list` column. Pools with fewer than 2 players are skipped.
+///
+/// Each entry is produced by filtering the full batch to players who can play
+/// that position, then running `compute_percentiles` with that filtered batch
+/// as both the batch and the pool.
+pub fn compute_percentiles_by_position(
+    batch: &RecordBatch,
+    invert_columns: &[&str],
+) -> HashMap<String, RecordBatch> {
+    let mut result = HashMap::new();
+
+    let col_idx = batch
+        .schema()
+        .index_of("positions_list")
+        .expect("compute_percentiles_by_position: schema must have 'positions_list' column");
+    let list_array = batch
+        .column(col_idx)
+        .as_any()
+        .downcast_ref::<ListArray>()
+        .expect("ListArray expected");
+    let values = list_array
+        .values()
+        .as_any()
+        .downcast_ref::<StringArray>()
+        .expect("StringArray expected");
+    let offsets: &[i32] = list_array.offsets().as_ref();
+
+    let mut unique_positions: Vec<String> = Vec::new();
+    for row in 0..batch.num_rows() {
+        let start = offsets[row] as usize;
+        let end = offsets[row + 1] as usize;
+        for i in start..end {
+            let token = values.value(i);
+            if !unique_positions.contains(&token.to_string()) {
+                unique_positions.push(token.to_string());
+            }
+        }
+    }
+    unique_positions.sort();
+
+    for token in &unique_positions {
+        let mask = build_position_mask(batch, token);
+        let filtered = filter_record_batch(batch, &mask).expect("filter should succeed");
+
+        if filtered.num_rows() < 2 {
+            continue;
+        }
+
+        let pct = compute_percentiles(&filtered, &filtered, invert_columns);
+        result.insert(token.clone(), pct);
+    }
+
+    result
+}
+
+/// Build a boolean mask indicating which rows in `batch` have `positions_list`
+/// containing the given position (after normalization via `parse_positions`).
+fn build_position_mask(batch: &RecordBatch, position: &str) -> BooleanArray {
+    let target = crate::parsers::parse_positions(position);
+    let target = target.first().cloned().unwrap_or_default();
+
+    if target.is_empty() {
+        let mut builder = BooleanBuilder::with_capacity(batch.num_rows());
+        for _ in 0..batch.num_rows() {
+            builder.append_value(false);
+        }
+        return builder.finish();
+    }
+
+    let col_idx = batch
+        .schema()
+        .index_of("positions_list")
+        .expect("build_position_mask: schema must have 'positions_list' column");
+    let list_array = batch
+        .column(col_idx)
+        .as_any()
+        .downcast_ref::<ListArray>()
+        .expect("ListArray expected");
+    let values = list_array
+        .values()
+        .as_any()
+        .downcast_ref::<StringArray>()
+        .expect("StringArray expected");
+    let offsets: &[i32] = list_array.offsets().as_ref();
+
+    let mut builder = BooleanBuilder::with_capacity(batch.num_rows());
+    for row in 0..batch.num_rows() {
+        let start = offsets[row] as usize;
+        let end = offsets[row + 1] as usize;
+        let mut found = false;
+        for i in start..end {
+            if values.value(i) == target {
+                found = true;
+                break;
+            }
+        }
+        builder.append_value(found);
+    }
+    builder.finish()
 }
 
 fn extract_f64_values(array: &dyn Array) -> Vec<f64> {
