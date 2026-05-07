@@ -7,7 +7,7 @@ const createAppRouter = () =>
       path: "/",
       element: <AppLayout />,
       children: [
-        { index: true, lazy: () => import("@/app/routes/home") },
+        { index: true, lazy: () => import("@/app/routes/import-csv") },
         { path: "search", lazy: () => import("@/app/routes/search") },
         { path: "squad", lazy: () => import("@/app/routes/squad") },
         { path: "tactics", lazy: () => import("@/app/routes/tactics") },
