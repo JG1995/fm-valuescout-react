@@ -1,14 +1,21 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
+import AppLayout from "@/components/app-layout";
 
 const createAppRouter = () =>
   createBrowserRouter([
     {
       path: "/",
-      lazy: () => import("@/app/routes/home"),
-    },
-    {
-      path: "*",
-      lazy: () => import("@/app/routes/not-found"),
+      element: <AppLayout />,
+      children: [
+        { index: true, lazy: () => import("@/app/routes/home") },
+        { path: "search", lazy: () => import("@/app/routes/search") },
+        { path: "squad", lazy: () => import("@/app/routes/squad") },
+        { path: "tactics", lazy: () => import("@/app/routes/tactics") },
+        { path: "transfers", lazy: () => import("@/app/routes/transfers") },
+        { path: "settings", lazy: () => import("@/app/routes/settings") },
+        { path: "help", lazy: () => import("@/app/routes/help") },
+        { path: "*", lazy: () => import("@/app/routes/not-found") },
+      ],
     },
   ]);
 
