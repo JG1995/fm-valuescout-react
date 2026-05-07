@@ -1,0 +1,128 @@
+[
+  {
+    "name": "Winger",
+    "position_group": "Winger",
+    "phase": "In-Possession",
+    "positions": ["AM_L", "AM_R"],
+    "tags": ["stays wide", "creative threat"],
+    "metrics": [
+      { "metric_name": "crosses_completed_per_90", "weight": 0.3 },
+      { "metric_name": "xa_per_90", "weight": 0.25 },
+      { "metric_name": "key_passes_per_90", "weight": 0.2 },
+      { "metric_name": "dribbles_made_per_90", "weight": 0.15 },
+      { "metric_name": "distance_covered_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Inside Forward",
+    "position_group": "Winger",
+    "phase": "In-Possession",
+    "positions": ["AM_L", "AM_R"],
+    "tags": ["moves inside", "goal threat"],
+    "metrics": [
+      { "metric_name": "xg_per_90", "weight": 0.35 },
+      { "metric_name": "np-xg_per_90", "weight": 0.25 },
+      { "metric_name": "shots_per_90", "weight": 0.2 },
+      { "metric_name": "key_passes_per_90", "weight": 0.1 },
+      { "metric_name": "dribbles_made_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Playmaking Winger",
+    "position_group": "Winger",
+    "phase": "In-Possession",
+    "positions": ["AM_L", "AM_R"],
+    "tags": ["moves inside", "expressive"],
+    "metrics": [
+      { "metric_name": "xa_per_90", "weight": 0.3 },
+      { "metric_name": "key_passes_per_90", "weight": 0.25 },
+      { "metric_name": "progressive_passes_per_90", "weight": 0.2 },
+      { "metric_name": "dribbles_made_per_90", "weight": 0.15 },
+      { "metric_name": "pass_completion_ratio", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Wide Forward",
+    "position_group": "Winger",
+    "phase": "In-Possession",
+    "positions": ["AM_L", "AM_R"],
+    "tags": ["stays wide", "goal threat"],
+    "metrics": [
+      { "metric_name": "crosses_completed_per_90", "weight": 0.25 },
+      { "metric_name": "xg_per_90", "weight": 0.25 },
+      { "metric_name": "np-xg_per_90", "weight": 0.2 },
+      { "metric_name": "dribbles_made_per_90", "weight": 0.15 },
+      { "metric_name": "key_passes_per_90", "weight": 0.15 }
+    ]
+  },
+  {
+    "name": "Inside Winger",
+    "position_group": "Winger",
+    "phase": "In-Possession",
+    "positions": ["AM_L", "AM_R"],
+    "tags": ["moves inside", "creative threat"],
+    "metrics": [
+      { "metric_name": "xa_per_90", "weight": 0.3 },
+      { "metric_name": "key_passes_per_90", "weight": 0.25 },
+      { "metric_name": "progressive_passes_per_90", "weight": 0.2 },
+      { "metric_name": "dribbles_made_per_90", "weight": 0.15 },
+      { "metric_name": "open_play_crosses_completed_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Winger",
+    "position_group": "Winger",
+    "phase": "Out-of-Possession",
+    "positions": ["AM_L", "AM_R"],
+    "tags": [],
+    "metrics": [
+      { "metric_name": "pressures_completed_per_90", "weight": 0.3 },
+      { "metric_name": "distance_covered_per_90", "weight": 0.25 },
+      { "metric_name": "interceptions_per_90", "weight": 0.2 },
+      { "metric_name": "possession_won_per_90", "weight": 0.15 },
+      { "metric_name": "tackles_completed_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Tracking Winger",
+    "position_group": "Winger",
+    "phase": "Out-of-Possession",
+    "positions": ["AM_L", "AM_R"],
+    "tags": ["tracks back", "supports defence"],
+    "metrics": [
+      { "metric_name": "distance_covered_per_90", "weight": 0.35 },
+      { "metric_name": "interceptions_per_90", "weight": 0.25 },
+      { "metric_name": "possession_won_per_90", "weight": 0.2 },
+      { "metric_name": "tackles_completed_per_90", "weight": 0.1 },
+      { "metric_name": "headers_won_ratio", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Inside Outlet Winger",
+    "position_group": "Winger",
+    "phase": "Out-of-Possession",
+    "positions": ["AM_L", "AM_R"],
+    "tags": ["stays high", "counter-attacks"],
+    "metrics": [
+      { "metric_name": "high_intensity_sprints_per_90", "weight": 0.35 },
+      { "metric_name": "xg_per_90", "weight": 0.25 },
+      { "metric_name": "np-xg_per_90", "weight": 0.2 },
+      { "metric_name": "distance_covered_per_90", "weight": 0.1 },
+      { "metric_name": "interceptions_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Wide Outlet Winger",
+    "position_group": "Winger",
+    "phase": "Out-of-Possession",
+    "positions": ["AM_L", "AM_R"],
+    "tags": ["stays high", "counter-attacks"],
+    "metrics": [
+      { "metric_name": "high_intensity_sprints_per_90", "weight": 0.35 },
+      { "metric_name": "crosses_completed_per_90", "weight": 0.25 },
+      { "metric_name": "xg_per_90", "weight": 0.15 },
+      { "metric_name": "distance_covered_per_90", "weight": 0.15 },
+      { "metric_name": "possession_won_per_90", "weight": 0.1 }
+    ]
+  }
+]

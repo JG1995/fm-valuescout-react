@@ -7,6 +7,7 @@ use arrow::record_batch::RecordBatch;
 use std::collections::HashMap;
 use tauri::State;
 
+use fm_valuescout::archetype_loader::load_default_archetypes;
 use fm_valuescout::arrow_ipc::serialize_ipc;
 use fm_valuescout::ingest::ingest_csv;
 use fm_valuescout::percentile::{
@@ -23,7 +24,7 @@ fn import_csv(state: State<AppState>, path: String) -> Result<Vec<u8>, String> {
     // 2. Precompute everything
     let percentiles_all = compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS);
     let percentiles_by_position = compute_percentiles_by_position(&raw, DEFAULT_INVERT_COLUMNS);
-    let archetype_scores = compute_all_archetype_scores(&raw, &percentiles_all);
+    let archetype_scores = compute_all_archetype_scores(&raw, &percentiles_all, &state.archetypes);
 
     // 3. Store in state
     let data = PrecomputedData {

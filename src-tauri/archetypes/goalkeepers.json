@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Traditional Goalkeeper",
+    "position_group": "Goalkeeper",
+    "phase": "In-Possession",
+    "positions": ["GK"],
+    "tags": [],
+    "metrics": [
+      { "metric_name": "progressive_passes_per_90", "weight": 0.3 },
+      { "metric_name": "pass_completion_ratio", "weight": 0.25 },
+      { "metric_name": "passes_attempted_per_90", "weight": 0.2 },
+      { "metric_name": "xa_per_90", "weight": 0.15 },
+      { "metric_name": "key_passes_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Ball-Playing Goalkeeper",
+    "position_group": "Goalkeeper",
+    "phase": "In-Possession",
+    "positions": ["GK"],
+    "tags": ["expressive", "roaming"],
+    "metrics": [
+      { "metric_name": "progressive_passes_per_90", "weight": 0.3 },
+      { "metric_name": "pass_completion_ratio", "weight": 0.25 },
+      { "metric_name": "passes_attempted_per_90", "weight": 0.2 },
+      { "metric_name": "xa_per_90", "weight": 0.15 },
+      { "metric_name": "key_passes_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "No-Nonsense Goalkeeper",
+    "position_group": "Goalkeeper",
+    "phase": "In-Possession",
+    "positions": ["GK"],
+    "tags": ["careful", "holds position"],
+    "metrics": [
+      { "metric_name": "pass_completion_ratio", "weight": 0.35 },
+      { "metric_name": "passes_attempted_per_90", "weight": 0.25 },
+      { "metric_name": "progressive_passes_per_90", "weight": 0.2 },
+      { "metric_name": "possession_lost_per_90", "weight": 0.1 },
+      { "metric_name": "fouls_made_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Traditional Goalkeeper",
+    "position_group": "Goalkeeper",
+    "phase": "Out-of-Possession",
+    "positions": ["GK"],
+    "tags": [],
+    "metrics": [
+      { "metric_name": "xgp_per_90", "weight": 0.3 },
+      { "metric_name": "save_ratio", "weight": 0.25 },
+      { "metric_name": "saves_held_per_90", "weight": 0.15 },
+      { "metric_name": "clean_sheets_per_90", "weight": 0.15 },
+      { "metric_name": "goals_conceded_per_90", "weight": 0.15 }
+    ]
+  },
+  {
+    "name": "Sweeper Keeper",
+    "position_group": "Goalkeeper",
+    "phase": "Out-of-Possession",
+    "positions": ["GK"],
+    "tags": ["come off line"],
+    "metrics": [
+      { "metric_name": "xgp_per_90", "weight": 0.25 },
+      { "metric_name": "interceptions_per_90", "weight": 0.25 },
+      { "metric_name": "distance_covered_per_90", "weight": 0.2 },
+      { "metric_name": "high_intensity_sprints", "weight": 0.15 },
+      { "metric_name": "blocks_per_90", "weight": 0.15 }
+    ]
+  },
+  {
+    "name": "Line-Holding Keeper",
+    "position_group": "Goalkeeper",
+    "phase": "Out-of-Possession",
+    "positions": ["GK"],
+    "tags": ["stays on line"],
+    "metrics": [
+      { "metric_name": "xgp_per_90", "weight": 0.35 },
+      { "metric_name": "save_ratio", "weight": 0.25 },
+      { "metric_name": "saves_held_per_90", "weight": 0.15 },
+      { "metric_name": "headers_attempted_per_90", "weight": 0.15 },
+      { "metric_name": "clearances_per_90", "weight": 0.1 }
+    ]
+  }
+]

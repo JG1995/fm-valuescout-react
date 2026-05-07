@@ -1,0 +1,142 @@
+[
+  {
+    "name": "Defensive Midfielder",
+    "position_group": "Defensive Midfielder",
+    "phase": "In-Possession",
+    "positions": ["DM"],
+    "tags": ["holds position", "careful"],
+    "metrics": [
+      { "metric_name": "pass_completion_ratio", "weight": 0.35 },
+      { "metric_name": "possession_won_per_90", "weight": 0.25 },
+      { "metric_name": "passes_attempted_per_90", "weight": 0.2 },
+      { "metric_name": "possession_lost_per_90", "weight": 0.1 },
+      { "metric_name": "fouls_made_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Deep-Lying Playmaker",
+    "position_group": "Defensive Midfielder",
+    "phase": "In-Possession",
+    "positions": ["DM"],
+    "tags": ["holds position", "expressive"],
+    "metrics": [
+      { "metric_name": "progressive_passes_per_90", "weight": 0.4 },
+      { "metric_name": "key_passes_per_90", "weight": 0.25 },
+      { "metric_name": "xa_per_90", "weight": 0.2 },
+      { "metric_name": "pass_completion_ratio", "weight": 0.1 },
+      { "metric_name": "passes_attempted_per_90", "weight": 0.05 }
+    ]
+  },
+  {
+    "name": "Box-to-Box Midfielder",
+    "position_group": "Defensive Midfielder",
+    "phase": "In-Possession",
+    "positions": ["DM"],
+    "tags": ["moves to AMC", "goal threat"],
+    "metrics": [
+      { "metric_name": "xg_per_90", "weight": 0.3 },
+      { "metric_name": "progressive_passes_per_90", "weight": 0.25 },
+      { "metric_name": "distance_covered_per_90", "weight": 0.2 },
+      { "metric_name": "shots_per_90", "weight": 0.15 },
+      { "metric_name": "pass_completion_ratio", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Half-Back",
+    "position_group": "Defensive Midfielder",
+    "phase": "In-Possession",
+    "positions": ["DM"],
+    "tags": ["moves to DC", "careful"],
+    "metrics": [
+      { "metric_name": "interceptions_per_90", "weight": 0.3 },
+      { "metric_name": "pass_completion_ratio", "weight": 0.25 },
+      { "metric_name": "headers_won_ratio", "weight": 0.2 },
+      { "metric_name": "progressive_passes_per_90", "weight": 0.15 },
+      { "metric_name": "possession_won_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Box-to-Box Playmaker",
+    "position_group": "Defensive Midfielder",
+    "phase": "In-Possession",
+    "positions": ["DM"],
+    "tags": ["moves to AMC", "creative threat"],
+    "metrics": [
+      { "metric_name": "xa_per_90", "weight": 0.3 },
+      { "metric_name": "xg_per_90", "weight": 0.2 },
+      { "metric_name": "progressive_passes_per_90", "weight": 0.2 },
+      { "metric_name": "key_passes_per_90", "weight": 0.15 },
+      { "metric_name": "distance_covered_per_90", "weight": 0.15 }
+    ]
+  },
+  {
+    "name": "Defensive Midfielder",
+    "position_group": "Defensive Midfielder",
+    "phase": "Out-of-Possession",
+    "positions": ["DM"],
+    "tags": [],
+    "metrics": [
+      { "metric_name": "tackles_completed_per_90", "weight": 0.3 },
+      { "metric_name": "possession_won_per_90", "weight": 0.25 },
+      { "metric_name": "interceptions_per_90", "weight": 0.2 },
+      { "metric_name": "blocks_per_90", "weight": 0.15 },
+      { "metric_name": "fouls_made_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Dropping Defensive Midfielder",
+    "position_group": "Defensive Midfielder",
+    "phase": "Out-of-Possession",
+    "positions": ["DM"],
+    "tags": ["moves to DC"],
+    "metrics": [
+      { "metric_name": "headers_won_ratio", "weight": 0.3 },
+      { "metric_name": "interceptions_per_90", "weight": 0.25 },
+      { "metric_name": "possession_won_per_90", "weight": 0.2 },
+      { "metric_name": "blocks_per_90", "weight": 0.15 },
+      { "metric_name": "clearances_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Pressing Defensive Midfielder",
+    "position_group": "Defensive Midfielder",
+    "phase": "Out-of-Possession",
+    "positions": ["DM"],
+    "tags": ["steps out", "aggressive"],
+    "metrics": [
+      { "metric_name": "pressures_completed_per_90", "weight": 0.35 },
+      { "metric_name": "high_intensity_sprints_per_90", "weight": 0.25 },
+      { "metric_name": "possession_won_per_90", "weight": 0.2 },
+      { "metric_name": "tackles_completed_per_90", "weight": 0.15 },
+      { "metric_name": "interceptions_per_90", "weight": 0.05 }
+    ]
+  },
+  {
+    "name": "Screening Defensive Midfielder",
+    "position_group": "Defensive Midfielder",
+    "phase": "Out-of-Possession",
+    "positions": ["DM"],
+    "tags": ["holds position", "careful"],
+    "metrics": [
+      { "metric_name": "tackles_completed_per_90", "weight": 0.3 },
+      { "metric_name": "interceptions_per_90", "weight": 0.25 },
+      { "metric_name": "possession_won_per_90", "weight": 0.2 },
+      { "metric_name": "blocks_per_90", "weight": 0.15 },
+      { "metric_name": "pass_completion_ratio", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Wide Covering Defensive Midfielder",
+    "position_group": "Defensive Midfielder",
+    "phase": "Out-of-Possession",
+    "positions": ["DM"],
+    "tags": ["covers flanks"],
+    "metrics": [
+      { "metric_name": "distance_covered_per_90", "weight": 0.3 },
+      { "metric_name": "interceptions_per_90", "weight": 0.25 },
+      { "metric_name": "possession_won_per_90", "weight": 0.2 },
+      { "metric_name": "tackles_completed_per_90", "weight": 0.15 },
+      { "metric_name": "blocks_per_90", "weight": 0.1 }
+    ]
+  }
+]

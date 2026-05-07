@@ -1,0 +1,100 @@
+[
+  {
+    "name": "Wing-Back",
+    "position_group": "Wing Back",
+    "phase": "In-Possession",
+    "positions": ["WB_L", "WB_R"],
+    "tags": ["gets further forward", "stays wide"],
+    "metrics": [
+      { "metric_name": "crosses_completed_per_90", "weight": 0.3 },
+      { "metric_name": "distance_covered_per_90", "weight": 0.25 },
+      { "metric_name": "dribbles_made_per_90", "weight": 0.2 },
+      { "metric_name": "progressive_passes_per_90", "weight": 0.15 },
+      { "metric_name": "key_passes_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Advanced Wing-Back",
+    "position_group": "Wing Back",
+    "phase": "In-Possession",
+    "positions": ["WB_L", "WB_R"],
+    "tags": ["gets further forward", "stays wide"],
+    "metrics": [
+      { "metric_name": "high_intensity_sprints_per_90", "weight": 0.3 },
+      { "metric_name": "crosses_completed_per_90", "weight": 0.25 },
+      { "metric_name": "distance_covered_per_90", "weight": 0.2 },
+      { "metric_name": "dribbles_made_per_90", "weight": 0.15 },
+      { "metric_name": "key_passes_per_90", "weight": 0.1 }
+    ]
+  },
+  {
+    "name": "Inside Wing-Back",
+    "position_group": "Wing Back",
+    "phase": "In-Possession",
+    "positions": ["WB_L", "WB_R"],
+    "tags": ["holds position", "moves to DM"],
+    "metrics": [
+      { "metric_name": "progressive_passes_per_90", "weight": 0.35 },
+      { "metric_name": "xa_per_90", "weight": 0.25 },
+      { "metric_name": "key_passes_per_90", "weight": 0.2 },
+      { "metric_name": "pass_completion_ratio", "weight": 0.15 },
+      { "metric_name": "interceptions_per_90", "weight": 0.05 }
+    ]
+  },
+  {
+    "name": "Playmaking Wing-Back",
+    "position_group": "Wing Back",
+    "phase": "In-Possession",
+    "positions": ["WB_L", "WB_R"],
+    "tags": ["moves to DM", "expressive"],
+    "metrics": [
+      { "metric_name": "xa_per_90", "weight": 0.35 },
+      { "metric_name": "progressive_passes_per_90", "weight": 0.25 },
+      { "metric_name": "key_passes_per_90", "weight": 0.2 },
+      { "metric_name": "passes_attempted_per_90", "weight": 0.15 },
+      { "metric_name": "pass_completion_ratio", "weight": 0.05 }
+    ]
+  },
+  {
+    "name": "Wing-Back",
+    "position_group": "Wing Back",
+    "phase": "Out-of-Possession",
+    "positions": ["WB_L", "WB_R"],
+    "tags": [],
+    "metrics": [
+      { "metric_name": "interceptions_per_90", "weight": 0.25 },
+      { "metric_name": "possession_won_per_90", "weight": 0.25 },
+      { "metric_name": "blocks_per_90", "weight": 0.2 },
+      { "metric_name": "clearances_per_90", "weight": 0.15 },
+      { "metric_name": "headers_won_ratio", "weight": 0.15 }
+    ]
+  },
+  {
+    "name": "Pressing Wing-Back",
+    "position_group": "Wing Back",
+    "phase": "Out-of-Possession",
+    "positions": ["WB_L", "WB_R"],
+    "tags": ["steps out", "aggressive"],
+    "metrics": [
+      { "metric_name": "pressures_completed_per_90", "weight": 0.35 },
+      { "metric_name": "high_intensity_sprints_per_90", "weight": 0.25 },
+      { "metric_name": "possession_won_per_90", "weight": 0.2 },
+      { "metric_name": "tackles_completed_per_90", "weight": 0.15 },
+      { "metric_name": "interceptions_per_90", "weight": 0.05 }
+    ]
+  },
+  {
+    "name": "Holding Wing-Back",
+    "position_group": "Wing Back",
+    "phase": "Out-of-Possession",
+    "positions": ["WB_L", "WB_R"],
+    "tags": ["holds position", "careful"],
+    "metrics": [
+      { "metric_name": "interceptions_per_90", "weight": 0.3 },
+      { "metric_name": "headers_won_ratio", "weight": 0.25 },
+      { "metric_name": "possession_won_per_90", "weight": 0.2 },
+      { "metric_name": "blocks_per_90", "weight": 0.15 },
+      { "metric_name": "clearances_per_90", "weight": 0.1 }
+    ]
+  }
+]
