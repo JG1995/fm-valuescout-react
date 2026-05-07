@@ -1,9 +1,8 @@
 import {
   ArrowLeftRight,
-  CircleHelp,
   LayoutGrid,
   Search,
-  Settings,
+  Upload,
   Users,
 } from "lucide-react";
 import type { FC } from "react";
@@ -49,11 +48,6 @@ const navItems: NavItem[] = [
   { icon: Users, label: "Squad", href: "/squad" },
   { icon: TacticsIcon, label: "Tactics", href: "/tactics" },
   { icon: ArrowLeftRight, label: "Transfers", href: "/transfers" },
-];
-
-const utilityItems: NavItem[] = [
-  { icon: Settings, label: "Settings", href: "/settings" },
-  { icon: CircleHelp, label: "Help", href: "/help" },
 ];
 
 function NavItemButton({
@@ -114,14 +108,14 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="fixed top-0 left-0 z-40 flex h-screen w-[72px] flex-col border-[#242928] border-r bg-[#0B0E0D] py-6">
+    <aside className="fixed top-0 left-0 z-40 flex h-screen w-[72px] flex-col border-[#242928] border-r bg-[#0B0E0D] pt-6 pb-4">
       <div className="flex w-full flex-col items-center gap-6">
         <div className="flex flex-col items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#007139]">
             <span className="font-bold text-[#00FF88] text-sm">FM</span>
           </div>
           <span className="font-medium text-[#849585] text-[10px] tracking-wide">
-            v1.0
+            v0.1
           </span>
         </div>
 
@@ -137,13 +131,19 @@ export default function Sidebar() {
       </div>
 
       <div className="mt-auto flex flex-col items-center">
-        {utilityItems.map((item) => (
-          <NavItemButton
-            isActive={isActive(item.href)}
-            item={item}
-            key={item.href}
-          />
-        ))}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#00FF88] transition-opacity hover:opacity-90"
+              type="button"
+            >
+              <Upload className="h-5 w-5 text-black" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right" sideOffset={8}>
+            Import CSV
+          </TooltipContent>
+        </Tooltip>
       </div>
     </aside>
   );
