@@ -129,5 +129,5 @@ Each commit message MUST follow this XML structure:
 
 For the complete Conventional Commits 1.0.0 specification, including detailed examples, FAQ, and rationale, see:
 
-- Local: `.omp/skills/commit/conventional-commits.md`
+- Local: `.opencode/skills/commit/conventional-commits.md`
 - Official: https://www.conventionalcommits.org/en/v1.0.0/
