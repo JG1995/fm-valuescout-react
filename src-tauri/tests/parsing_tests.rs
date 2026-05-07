@@ -41,6 +41,8 @@ fn parse_row(uid: &str) -> ParsedRow {
 fn test_gk_row_anatolii_trubin() {
     let row = parse_row("71101334");
     assert_eq!(row.name, "Anatolii Trubin");
+    assert_eq!(row.positions, "GK");
+    assert_eq!(row.positions_list, vec!["GK"]);
     assert_eq!(row.nation, "UKR");
     assert_eq!(row.height, Some(199));
     assert_eq!(row.transfer_value, Some(94_000_000));
@@ -69,6 +71,7 @@ fn test_gk_row_anatolii_trubin() {
 fn test_striker_row_erling_haaland() {
     let row = parse_row("29179241");
     assert_eq!(row.name, "Erling Haaland");
+    assert_eq!(row.positions_list, vec!["ST"]);
     assert_eq!(row.nation, "NOR");
     assert_eq!(row.transfer_value, Some(229_000_000));
     assert_eq!(row.wage, Some(525_000));
@@ -94,6 +97,7 @@ fn test_striker_row_erling_haaland() {
 fn test_not_for_sale_transfer_value() {
     let row = parse_row("2000115202");
     assert_eq!(row.name, "Désiré Doué");
+    assert_eq!(row.positions_list, vec!["AM_C", "AM_L", "AM_R"]);
     assert_eq!(row.transfer_value, None);
     assert_eq!(row.wage, Some(125_000));
 }
@@ -102,6 +106,7 @@ fn test_not_for_sale_transfer_value() {
 fn test_single_transfer_value() {
     let row = parse_row("2000245263");
     assert_eq!(row.name, "Johan Manzambi");
+    assert_eq!(row.positions_list, vec!["AM_C", "DM", "M_C"]);
     assert_eq!(row.transfer_value, Some(68_000_000));
     assert_eq!(row.wage, Some(23_000));
 }
@@ -110,6 +115,7 @@ fn test_single_transfer_value() {
 fn test_million_wage() {
     let row = parse_row("28108494");
     assert_eq!(row.name, "Phil Foden");
+    assert_eq!(row.positions_list, vec!["AM_C", "AM_L", "AM_R", "M_C"]);
     assert_eq!(row.wage, Some(1_200_000));
     assert_eq!(row.age, Some(26));
 }
@@ -118,6 +124,7 @@ fn test_million_wage() {
 fn test_k_to_m_range_transfer_value() {
     let row = parse_row("48037822");
     assert_eq!(row.name, "Ibrahima Konaté");
+    assert_eq!(row.positions_list, vec!["D_C"]);
     assert_eq!(row.transfer_value, Some(7_000_000));
 }
 
@@ -125,6 +132,7 @@ fn test_k_to_m_range_transfer_value() {
 fn test_zero_distance_returned_as_some_zero() {
     let row = parse_row("2000188173");
     assert_eq!(row.name, "Assan Ouédraogo");
+    assert_eq!(row.positions_list, vec!["AM_C", "AM_L", "M_C"]);
     assert_eq!(row.distance_covered, Some(0.0));
     assert_eq!(row.goals, Some(6));
     assert_eq!(row.assists, Some(9));
@@ -140,6 +148,7 @@ fn test_contract_expiry_not_empty() {
 fn test_save_ratio_computed_correctly() {
     let row = parse_row("98040383");
     assert_eq!(row.name, "Gregor Kobel");
+    assert_eq!(row.positions_list, vec!["GK"]);
     assert_eq!(row.clean_sheets, Some(23));
     assert_eq!(row.goals_conceded, Some(29));
     assert_eq!(row.saves_per_90, Some(2.0));

@@ -1,4 +1,4 @@
-use arrow::array::{Float64Builder, Int32Builder, Int64Builder, StringBuilder};
+use arrow::array::{Float64Builder, Int32Builder, Int64Builder, ListBuilder, StringBuilder};
 use arrow::record_batch::RecordBatch;
 use csv::ReaderBuilder;
 use std::sync::Arc;
@@ -35,6 +35,7 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
     let mut second_nation_builder = StringBuilder::new();
     let mut club_builder = StringBuilder::new();
     let mut positions_builder = StringBuilder::new();
+    let mut positions_list_builder = ListBuilder::new(StringBuilder::new());
     let mut age_builder = Int32Builder::new();
     let mut height_builder = Int32Builder::new();
     let mut left_foot_builder = StringBuilder::new();
@@ -197,6 +198,10 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
         second_nation_builder.append_value(&row.second_nation);
         club_builder.append_value(&row.club);
         positions_builder.append_value(&row.positions);
+        for pos in &row.positions_list {
+            positions_list_builder.values().append_value(pos);
+        }
+        positions_list_builder.append(true);
         age_builder.append_option(row.age);
         height_builder.append_option(row.height);
         left_foot_builder.append_value(&row.left_foot);
@@ -358,6 +363,7 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
             Arc::new(second_nation_builder.finish()),
             Arc::new(club_builder.finish()),
             Arc::new(positions_builder.finish()),
+            Arc::new(positions_list_builder.finish()),
             Arc::new(age_builder.finish()),
             Arc::new(height_builder.finish()),
             Arc::new(left_foot_builder.finish()),

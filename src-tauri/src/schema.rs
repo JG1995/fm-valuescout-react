@@ -1,7 +1,9 @@
 use arrow::datatypes::{DataType, Field, Schema};
+use std::sync::Arc;
 
 pub fn player_schema() -> Schema {
     Schema::new(vec![
+        // 157 metrics total
         // base info
         Field::new("uid", DataType::Int64, false),
         Field::new("name", DataType::Utf8, false),
@@ -9,6 +11,11 @@ pub fn player_schema() -> Schema {
         Field::new("second_nation", DataType::Utf8, false),
         Field::new("club", DataType::Utf8, false),
         Field::new("positions", DataType::Utf8, false),
+        Field::new(
+            "positions_list",
+            DataType::List(Arc::new(Field::new("item", DataType::Utf8, true))),
+            false,
+        ),
         Field::new("age", DataType::Int32, false),
         Field::new("height", DataType::Int32, false),
         Field::new("left_foot", DataType::Utf8, false),
@@ -183,6 +190,5 @@ pub fn player_schema() -> Schema {
         Field::new("game_win_ratio", DataType::Float64, true),
         Field::new("team_goals", DataType::Int32, false),
         Field::new("team_goals_per_90", DataType::Float64, false),
-        // ... all 82 raw + computed columns
     ])
 }

@@ -23,6 +23,7 @@ pub struct ParsedRow {
     pub second_nation: String,
     pub club: String,
     pub positions: String,
+    pub positions_list: Vec<String>,
     pub age: Option<i32>,
     pub height: Option<i32>,
     pub left_foot: String,
@@ -207,7 +208,8 @@ impl ParsedRow {
         let nation = val("Nation").to_string();
         let second_nation = val("2nd Nat").to_string();
         let club = val("Club").to_string();
-        let positions = val("Position").to_string();
+        let positions_raw = val("Position").to_string();
+        let positions_list = parsers::parse_positions(&positions_raw);
         let age = parsers::parse_int(val("Age"));
         let height = parsers::parse_height(val("Height"));
         let left_foot = val("Left Foot").to_string();
@@ -415,7 +417,8 @@ impl ParsedRow {
             nation,
             second_nation,
             club,
-            positions,
+            positions: positions_raw,
+            positions_list,
             age,
             height,
             left_foot,

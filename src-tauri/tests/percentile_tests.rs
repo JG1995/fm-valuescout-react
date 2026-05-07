@@ -1,4 +1,4 @@
-use arrow::array::{Array, Float64Array, Int32Array, Int64Array, StringArray};
+use arrow::array::{Array, Float64Array, Int32Array, Int64Array, ListBuilder, StringArray, StringBuilder};
 use arrow::datatypes::DataType;
 use arrow::record_batch::RecordBatch;
 use fm_valuescout::percentile::{compute_percentiles, DEFAULT_INVERT_COLUMNS};
@@ -16,6 +16,13 @@ fn default_batch(n: usize) -> RecordBatch {
             DataType::Int32 => Arc::new(Int32Array::from(vec![0; n])),
             DataType::Float64 => Arc::new(Float64Array::from(vec![0.0; n])),
             DataType::Utf8 => Arc::new(StringArray::from(vec![""; n])),
+            DataType::List(_) => {
+                let mut builder = ListBuilder::new(StringBuilder::new());
+                for _ in 0..n {
+                    builder.append(true);
+                }
+                Arc::new(builder.finish())
+            }
             other => panic!("unhandled type: {other:?}"),
         });
     }

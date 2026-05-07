@@ -72,6 +72,50 @@ pub fn parse_float(raw: &str) -> Option<f64> {
     raw.trim().parse().ok()
 }
 
+const SIDELESS_ROLES: [&str; 3] = ["GK", "DM", "ST"];
+
+/// Parse an FM position string into a sorted, deduplicated list of
+/// normalized position tokens.
+///
+/// Normalization:
+/// - Sideless roles (GK, DM, ST) → bare role name, e.g. "GK"
+/// - Side roles (D, M, AM, WB)   → "<ROLE>_<SIDE>", e.g. "D_C", "AM_R"
+/// - Compound roles with `/` share the side letters, e.g. "D/WB (L)" → ["D_L", "WB_L"]
+/// - Each letter in the side parens produces a separate position, e.g. "M(RLC)" → ["M_C", "M_L", "M_R"]
+pub fn parse_positions(raw: &str) -> Vec<String> {
+    let mut result: Vec<String> = Vec::new();
+
+    for token in raw.split(',').map(|s| s.trim()).filter(|s| !s.is_empty()) {
+        if let Some(open) = token.find('(') {
+            if let Some(close) = token.rfind(')') {
+                let roles_part = token[..open].trim();
+                let sides_part = token[open + 1..close].trim();
+                let roles: Vec<&str> = roles_part
+                    .split('/')
+                    .map(|r| r.trim())
+                    .filter(|r| !r.is_empty())
+                    .collect();
+                let side_letters: Vec<char> = sides_part.chars().collect();
+                for &role in &roles {
+                    if SIDELESS_ROLES.contains(&role) {
+                        result.push(role.to_string());
+                    } else {
+                        for &side in &side_letters {
+                            result.push(format!("{}_{}", role, side));
+                        }
+                    }
+                }
+                continue;
+            }
+        }
+        result.push(token.to_string());
+    }
+
+    result.sort();
+    result.dedup();
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -317,5 +361,106 @@ mod tests {
     fn test_parse_float_invalid() {
         assert_eq!(parse_float(""), None);
         assert_eq!(parse_float("abc"), None);
+    }
+
+    // --- parse_positions ---
+
+    #[test]
+    fn test_parse_positions_gk() {
+        assert_eq!(parse_positions("GK"), vec!["GK"]);
+    }
+
+    #[test]
+    fn test_parse_positions_striker() {
+        assert_eq!(parse_positions("ST (C)"), vec!["ST"]);
+    }
+
+    #[test]
+    fn test_parse_positions_simple_multi() {
+        assert_eq!(parse_positions("DM, M (C)"), vec!["DM", "M_C"]);
+    }
+
+    #[test]
+    fn test_parse_positions_center_back() {
+        assert_eq!(parse_positions("D (C)"), vec!["D_C"]);
+    }
+
+    #[test]
+    fn test_parse_positions_compound_side() {
+        let mut v = parse_positions("D (RC)");
+        v.sort();
+        assert_eq!(v, vec!["D_C", "D_R"]);
+    }
+
+    #[test]
+    fn test_parse_positions_compound_role() {
+        assert_eq!(
+            parse_positions("DM, M/AM (C)"),
+            vec!["AM_C", "DM", "M_C"]
+        );
+    }
+
+    #[test]
+    fn test_parse_positions_compound_side_and_role() {
+        assert_eq!(
+            parse_positions("M/AM (RL)"),
+            vec!["AM_L", "AM_R", "M_L", "M_R"]
+        );
+    }
+
+    #[test]
+    fn test_parse_positions_dwb_compound() {
+        assert_eq!(parse_positions("D/WB (L)"), vec!["D_L", "WB_L"]);
+    }
+
+    #[test]
+    fn test_parse_positions_all_sides() {
+        assert_eq!(
+            parse_positions("AM (RLC)"),
+            vec!["AM_C", "AM_L", "AM_R"]
+        );
+    }
+
+    #[test]
+    fn test_parse_positions_multi_token_with_display() {
+        assert_eq!(
+            parse_positions("D (LC), WB (L)"),
+            vec!["D_C", "D_L", "WB_L"]
+        );
+    }
+
+    #[test]
+    fn test_parse_positions_triple_compound() {
+        assert_eq!(
+            parse_positions("D/WB/M (R)"),
+            vec!["D_R", "M_R", "WB_R"]
+        );
+    }
+
+    #[test]
+    fn test_parse_positions_mixed_compound_and_simple() {
+        assert_eq!(
+            parse_positions("WB/M (R), AM (RL)"),
+            vec!["AM_L", "AM_R", "M_R", "WB_R"]
+        );
+    }
+
+    #[test]
+    fn test_parse_positions_extended_with_striker() {
+        assert_eq!(
+            parse_positions("M (C), AM (RLC), ST (C)"),
+            vec!["AM_C", "AM_L", "AM_R", "M_C", "ST"]
+        );
+    }
+
+    #[test]
+    fn test_parse_positions_empty() {
+        let empty: Vec<String> = vec![];
+        assert_eq!(parse_positions(""), empty);
+    }
+
+    #[test]
+    fn test_parse_positions_whitespace() {
+        assert_eq!(parse_positions("  GK  "), vec!["GK"]);
     }
 }
