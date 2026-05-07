@@ -7,7 +7,7 @@ pub struct PrecomputedData {
     pub raw: RecordBatch,
     pub percentiles_all: RecordBatch,
     pub percentiles_by_position: HashMap<String, RecordBatch>,
-    pub archetype_scores: RecordBatch,
+    pub archetype_scores: HashMap<String, RecordBatch>,
 }
 
 pub struct AppState {

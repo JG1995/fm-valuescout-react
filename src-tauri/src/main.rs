@@ -12,6 +12,7 @@ use fm_valuescout::ingest::ingest_csv;
 use fm_valuescout::percentile::{
     compute_percentiles, compute_percentiles_by_position, filter_by_position, DEFAULT_INVERT_COLUMNS,
 };
+use fm_valuescout::scoring::compute_all_archetype_scores;
 use fm_valuescout::state::{AppState, PrecomputedData};
 
 #[tauri::command]
@@ -22,8 +23,7 @@ fn import_csv(state: State<AppState>, path: String) -> Result<Vec<u8>, String> {
     // 2. Precompute everything
     let percentiles_all = compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS);
     let percentiles_by_position = compute_percentiles_by_position(&raw, DEFAULT_INVERT_COLUMNS);
-    let archetype_scores =
-        compute_all_archetype_scores(&raw, &percentiles_all, &percentiles_by_position);
+    let archetype_scores = compute_all_archetype_scores(&raw, &percentiles_all);
 
     // 3. Store in state
     let data = PrecomputedData {
@@ -70,18 +70,23 @@ fn get_role_scores(
     serialize_ipc(&result).map_err(|e| e.to_string())
 }
 
-fn compute_all_archetype_scores(
-    raw: &RecordBatch,
-    percentiles_all: &RecordBatch,
-    percentiles_by_position: &HashMap<String, RecordBatch>,
+fn filter_archetype_scores(
+    scores: &HashMap<String, RecordBatch>,
+    _position: &str,
+    archetype: &str,
 ) -> RecordBatch {
-    // TODO: Apply archetype weights to percentiles, compute quality and value scores
-    raw.clone()
-}
-
-fn filter_archetype_scores(scores: &RecordBatch, position: &str, archetype: &str) -> RecordBatch {
-    // TODO: Extract scores for specific position/archetype combination
-    scores.clone()
+    scores
+        .get(archetype)
+        .cloned()
+        .unwrap_or_else(|| RecordBatch::new_empty(Arc::new(
+            arrow::datatypes::Schema::new(vec![
+                arrow::datatypes::Field::new("uid", arrow::datatypes::DataType::Int64, false),
+                arrow::datatypes::Field::new("name", arrow::datatypes::DataType::Utf8, false),
+                arrow::datatypes::Field::new("archetype", arrow::datatypes::DataType::Utf8, false),
+                arrow::datatypes::Field::new("quality_score", arrow::datatypes::DataType::Float64, false),
+                arrow::datatypes::Field::new("value_score", arrow::datatypes::DataType::Float64, false),
+            ]),
+        )))
 }
 
 fn build_result_batch(
