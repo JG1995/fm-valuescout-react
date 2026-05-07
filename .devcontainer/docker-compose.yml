@@ -15,6 +15,9 @@ services:
       # Shadow Home Mount for Opencode
       - ~/.config/opencode:/root/.config/opencode
 
+      # Persist Opencode auth & database across rebuilds
+      - ~/.local/share/opencode:/root/.local/share/opencode
+
     env_file:
       - ~/.config/omp_container/.env
     working_dir: /workspace
