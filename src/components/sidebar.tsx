@@ -71,28 +71,23 @@ function NavItemButton({
       <TooltipTrigger asChild>
         <button
           aria-label={item.label}
-          className="group relative flex w-full items-center"
+          className="group relative flex w-full justify-center py-4 transition-all duration-200"
           onClick={() => navigate(item.href)}
           type="button"
         >
           {isActive && (
-            <div className="absolute top-1/2 left-0 h-8 w-[3px] -translate-y-1/2 rounded-r-full bg-[#00FF88]" />
+            <>
+              <div className="absolute top-0 bottom-0 left-0 w-[3px] bg-[#00FF88] shadow-[0_0_10px_#00FF88]" />
+              <div className="pointer-events-none absolute inset-0 bg-[#00FF88]/10" />
+            </>
           )}
-          <div
-            className={`flex h-12 w-full items-center justify-center ${
+          <Icon
+            className={`h-5 w-5 transition-colors duration-200 ${
               isActive
-                ? "bg-[radial-gradient(ellipse_at_center,rgba(0,255,136,0.1)_0%,transparent_70%)]"
-                : ""
+                ? "text-[#00FF88]"
+                : "text-[#B9CBB9] group-hover:text-white"
             }`}
-          >
-            <Icon
-              className={`h-5 w-5 transition-colors ${
-                isActive
-                  ? "text-[#00FF88]"
-                  : "text-[#B9CBB9] group-hover:text-white"
-              }`}
-            />
-          </div>
+          />
         </button>
       </TooltipTrigger>
       <TooltipContent side="right" sideOffset={8}>
@@ -113,17 +108,19 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="fixed top-0 left-0 z-40 flex h-screen w-[72px] flex-col items-center border-[#242928] border-r bg-black">
-      <div className="flex flex-col items-center pt-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#007139]">
-          <span className="font-bold text-[#00FF88] text-sm">FM</span>
+    <aside className="fixed top-0 left-0 z-40 flex h-screen w-[72px] flex-col justify-between border-[#242928] border-r bg-[#0B0E0D] py-6">
+      <div>
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#007139]">
+            <span className="font-bold text-[#00FF88] text-sm">FM</span>
+          </div>
+          <span className="font-medium text-[#849585] text-[10px] tracking-wide">
+            v1.0
+          </span>
         </div>
-        <span className="mt-1.5 font-medium text-[#849585] text-[10px] tracking-wide">
-          v1.0
-        </span>
       </div>
 
-      <nav className="mt-12 flex flex-1 flex-col items-center gap-y-8">
+      <nav className="flex flex-col items-center">
         {navItems.map((item) => (
           <NavItemButton
             isActive={isActive(item.href)}
@@ -133,7 +130,7 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      <div className="flex flex-col items-center gap-y-8 pb-6">
+      <div className="flex flex-col items-center">
         {utilityItems.map((item) => (
           <NavItemButton
             isActive={isActive(item.href)}
