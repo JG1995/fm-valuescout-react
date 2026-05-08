@@ -1,0 +1,31 @@
+export interface ImportResponse {
+  player_count: number;
+}
+
+export interface ArchetypeMetric {
+  metric_name: string;
+  weight: number;
+}
+
+export interface Archetype {
+  metrics: ArchetypeMetric[];
+  name: string;
+  phase: string;
+  position_group: string;
+  positions: string[];
+}
+
+export interface PlayerRow {
+  age: number;
+  appearances_start: number;
+  appearances_sub: number;
+  club: string;
+  name: string;
+  nation: string;
+  positions: string;
+  quality_score: number;
+  transfer_value: number | null;
+  uid: number;
+  value_score: number;
+  [metric: string]: unknown;
+}

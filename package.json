@@ -32,7 +32,9 @@
     "tailwindcss-animate": "^1.0.7",
     "zod": "^4.1.13",
     "@tanstack/react-table": "^8.21.0",
-    "@tanstack/react-virtual": "^3.13.0"
+    "@tanstack/react-virtual": "^3.13.0",
+    "apache-arrow": "^19.0.0",
+    "@tauri-apps/plugin-dialog": "^2.2.3"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.9",

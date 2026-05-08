@@ -7,6 +7,7 @@
     "core:default",
     "process:default",
     "shell:default",
-    "dialog:default"
+    "dialog:default",
+    "core:event:default"
   ]
 }
