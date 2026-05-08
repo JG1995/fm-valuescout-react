@@ -6,6 +6,7 @@ use std::sync::Arc;
 use arrow::array::{Array, Float64Array, Int32Array, Int64Array};
 use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
+use serde::Serialize;
 use std::collections::HashMap;
 use tauri::{Emitter, State};
 
@@ -18,16 +19,24 @@ use fm_valuescout::percentile::{
 use fm_valuescout::scoring::compute_all_archetype_scores;
 use fm_valuescout::state::{AppState, PrecomputedData};
 
+/// Lightweight confirmation returned after a successful CSV import.
+/// The frontend should call `get_role_scores` to retrieve actual player data
+/// for a specific archetype — data is not shown until one is selected.
+#[derive(Serialize)]
+struct ImportResponse {
+    player_count: usize,
+}
+
 #[tauri::command]
 async fn import_csv(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
     path: String,
-) -> Result<Vec<u8>, String> {
+) -> Result<ImportResponse, String> {
     let archetypes = state.archetypes.clone();
     let app_handle = app.clone();
 
-    let (data, ipc_bytes) = tauri::async_runtime::spawn_blocking(move || {
+    let data = tauri::async_runtime::spawn_blocking(move || {
         app_handle.emit("import-progress", 5).ok();
 
         let raw = ingest_csv(&path).map_err(|e| e.to_string())?;
@@ -44,24 +53,28 @@ async fn import_csv(
         app_handle.emit("import-progress", 85).ok();
 
         let data = PrecomputedData {
-            raw: raw.clone(),
+            raw,
             percentiles_all,
             percentiles_by_position,
             archetype_scores,
         };
 
-        let ipc_bytes = serialize_ipc(&raw).map_err(|e| e.to_string())?;
         app_handle.emit("import-progress", 95).ok();
 
-        Ok::<_, String>((data, ipc_bytes))
+        Ok::<_, String>(data)
     })
     .await
     .map_err(|e| format!("Import task failed: {e}"))??;
 
-    *state.players.write().unwrap() = Some(Arc::new(data));
+    let player_count = data.raw.num_rows();
+
+    *state
+        .players
+        .write()
+        .map_err(|e| format!("State lock error: {e}"))? = Some(Arc::new(data));
     app.emit("import-progress", 100).ok();
 
-    Ok(ipc_bytes)
+    Ok(ImportResponse { player_count })
 }
 
 #[tauri::command]
@@ -69,17 +82,28 @@ fn get_role_scores(
     state: State<AppState>,
     position: String,
     archetype: String,
+    phase: String,
+    position_group: String,
     comparison_pool: String,
 ) -> Result<Vec<u8>, String> {
-    let guard = state.players.read().unwrap();
+    let guard = state
+        .players
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?;
     let data = guard.as_ref().ok_or("No data imported")?;
 
-    // 0. Find the archetype definition — gives us the metric set for column pruning
+    // 0. Find the archetype definition — match on all three key fields
     let archetype_def = state
         .archetypes
         .iter()
-        .find(|a| a.name == archetype)
-        .ok_or_else(|| format!("Archetype '{archetype}' not found in loaded archetypes"))?;
+        .find(|a| {
+            a.name == archetype && a.phase == phase && a.position_group == position_group
+        })
+        .ok_or_else(|| {
+            format!(
+                "Archetype '{archetype}' ({phase}, {position_group}) not found in loaded archetypes"
+            )
+        })?;
 
     // 1. Filter raw data to the requested position
     let filtered = filter_by_position(&data.raw, &position);
@@ -94,11 +118,15 @@ fn get_role_scores(
         _ => &data.percentiles_all,
     };
 
-    // 3. Get precomputed scores for the archetype
+    // 3. Get precomputed scores for the archetype (composite key)
     let scores = data
         .archetype_scores
-        .get(&archetype)
-        .ok_or_else(|| format!("No scores computed for archetype '{archetype}'"))?;
+        .get(&(archetype.clone(), phase.clone(), position_group.clone()))
+        .ok_or_else(|| {
+            format!(
+                "No scores computed for archetype '{archetype}' ({phase}, {position_group})"
+            )
+        })?;
 
     // 4. Build result batch: join filtered + percentiles + scores on uid,
     //    keeping only the columns the frontend needs

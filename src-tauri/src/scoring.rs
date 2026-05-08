@@ -1,16 +1,17 @@
-use arrow::array::{Array, Float64Array, Float64Builder, Int32Array, Int64Array, StringBuilder};
+use arrow::array::{Array, Float64Array, Float64Builder, Int32Array, StringBuilder};
 use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::archetype_loader::{Archetype, MetricWeight};
+use crate::state::ArchetypeKey;
 
 pub fn compute_all_archetype_scores(
     raw: &RecordBatch,
     percentiles_all: &RecordBatch,
     archetypes: &[Archetype],
-) -> HashMap<String, RecordBatch> {
+) -> HashMap<ArchetypeKey, RecordBatch> {
     let schema = Arc::new(Schema::new(vec![
         Field::new("uid", DataType::Int64, false),
         Field::new("name", DataType::Utf8, false),
@@ -57,7 +58,12 @@ pub fn compute_all_archetype_scores(
         )
         .expect("archetype batch should build");
 
-        result.insert(archetype.name.clone(), batch);
+        let key: ArchetypeKey = (
+            archetype.name.clone(),
+            archetype.phase.clone(),
+            archetype.position_group.clone(),
+        );
+        result.insert(key, batch);
     }
 
     result
@@ -151,6 +157,7 @@ fn get_percentile_value(batch: &RecordBatch, metric: &str, row: usize) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use arrow::array::Int64Array;
     use crate::archetype_loader::load_default_archetypes;
 
     const CSV_PATH: &str = concat!(
@@ -167,8 +174,22 @@ mod tests {
         crate::percentile::compute_percentiles(&raw, &raw, crate::percentile::DEFAULT_INVERT_COLUMNS)
     }
 
-    fn find_archetype<'a>(archetypes: &'a [Archetype], name: &str) -> &'a Archetype {
-        archetypes.iter().find(|a| a.name == name).unwrap_or_else(|| panic!("archetype '{name}' not found"))
+    fn find_archetype<'a>(
+        archetypes: &'a [Archetype],
+        name: &str,
+        phase: &str,
+        position_group: &str,
+    ) -> &'a Archetype {
+        archetypes
+            .iter()
+            .find(|a| a.name == name && a.phase == phase && a.position_group == position_group)
+            .unwrap_or_else(|| {
+                panic!("archetype '{name}' ({phase}, {position_group}) not found")
+            })
+    }
+
+    fn archetype_key(a: &Archetype) -> ArchetypeKey {
+        (a.name.clone(), a.phase.clone(), a.position_group.clone())
     }
 
     // --- compute_quality_score ---
@@ -276,10 +297,10 @@ mod tests {
         let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
 
         for a in &archetypes {
+            let key = archetype_key(a);
             assert!(
-                map.contains_key(&a.name),
-                "map should contain '{}'",
-                a.name
+                map.contains_key(&key),
+                "map should contain '{key:?}'",
             );
         }
     }
@@ -291,9 +312,10 @@ mod tests {
         let archetypes = load_default_archetypes();
         let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
 
+        let gk = find_archetype(&archetypes, "Traditional Goalkeeper", "In-Possession", "Goalkeeper");
         let gk_batch = map
-            .get("Traditional Goalkeeper")
-            .expect("Traditional Goalkeeper should exist");
+            .get(&archetype_key(gk))
+            .expect("Traditional Goalkeeper (In-Possession, Goalkeeper) should exist");
 
         assert_eq!(gk_batch.num_rows(), raw.num_rows());
         assert_eq!(gk_batch.num_columns(), 5);
@@ -313,8 +335,9 @@ mod tests {
         let archetypes = load_default_archetypes();
         let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
 
-        let centre_forward = find_archetype(&archetypes, "Centre Forward");
-        let batch = map.get(&centre_forward.name).expect("Centre Forward should exist");
+        let centre_forward = find_archetype(&archetypes, "Centre Forward", "In-Possession", "Striker");
+        let batch = map.get(&archetype_key(centre_forward))
+            .expect("Centre Forward (In-Possession, Striker) should exist");
         let uid_col = batch.column(0).as_any().downcast_ref::<Int64Array>().unwrap();
         let quality_col = batch.column(3).as_any().downcast_ref::<Float64Array>().unwrap();
 
@@ -338,8 +361,9 @@ mod tests {
         let archetypes = load_default_archetypes();
         let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
 
-        let traditional_gk = find_archetype(&archetypes, "Traditional Goalkeeper");
-        let batch = map.get(&traditional_gk.name).expect("Traditional Goalkeeper should exist");
+        let traditional_gk = find_archetype(&archetypes, "Traditional Goalkeeper", "Out-of-Possession", "Goalkeeper");
+        let batch = map.get(&archetype_key(traditional_gk))
+            .expect("Traditional Goalkeeper (Out-of-Possession, Goalkeeper) should exist");
         let uid_col = batch.column(0).as_any().downcast_ref::<Int64Array>().unwrap();
         let quality_col = batch.column(3).as_any().downcast_ref::<Float64Array>().unwrap();
 
@@ -363,27 +387,61 @@ mod tests {
         let archetypes = load_default_archetypes();
         let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
 
-        for (name, batch) in &map {
+        for (key, batch) in &map {
             let quality = batch.column(3).as_any().downcast_ref::<Float64Array>().unwrap();
             let value = batch.column(4).as_any().downcast_ref::<Float64Array>().unwrap();
             for i in 0..batch.num_rows() {
                 assert!(
                     quality.value(i) >= 0.0 && quality.value(i) <= 100.0,
-                    "quality_score {q} out of range in {name} at row {i}",
+                    "quality_score {q} out of range in {key:?} at row {i}",
                     q = quality.value(i)
                 );
                 assert!(
                     value.value(i) >= 0.0 && value.value(i) <= 100.0,
-                    "value_score {v} out of range in {name} at row {i}",
+                    "value_score {v} out of range in {key:?} at row {i}",
                     v = value.value(i)
                 );
                 assert!(
                     value.value(i) <= quality.value(i) + f64::EPSILON,
-                    "value_score {v} exceeds quality_score {q} in {name} at row {i}",
+                    "value_score {v} exceeds quality_score {q} in {key:?} at row {i}",
                     v = value.value(i),
                     q = quality.value(i)
                 );
             }
         }
+    }
+
+    /// Verify that duplicate archetype names across position groups produce
+    /// separate entries (e.g. "Winger" exists in both "Winger" and
+    /// "Wide Midfielder" position groups).
+    #[test]
+    fn test_duplicate_names_produce_separate_entries() {
+        let raw = load_batch();
+        let pct = load_percentiles();
+        let archetypes = load_default_archetypes();
+        let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+
+        // "Winger" + "In-Possession" exists in both "Winger" and "Wide Midfielder"
+        let winger_winger = map.get(&(
+            "Winger".to_string(),
+            "In-Possession".to_string(),
+            "Winger".to_string(),
+        ));
+        let winger_wide_mid = map.get(&(
+            "Winger".to_string(),
+            "In-Possession".to_string(),
+            "Wide Midfielder".to_string(),
+        ));
+
+        assert!(winger_winger.is_some(), "Winger (Winger, In-Possession) should exist");
+        assert!(winger_wide_mid.is_some(), "Winger (Wide Midfielder, In-Possession) should exist");
+        assert_ne!(
+            winger_winger.unwrap().num_rows(),
+            0,
+        );
+        assert_ne!(
+            winger_wide_mid.unwrap().num_rows(),
+            0,
+        );
     }
 }
