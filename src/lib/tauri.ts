@@ -17,8 +17,8 @@ export function getRoleScores(params: {
     position: params.position,
     archetype: params.archetype,
     phase: params.phase,
-    position_group: params.positionGroup,
-    comparison_pool: params.comparisonPool,
+    positionGroup: params.positionGroup,
+    comparisonPool: params.comparisonPool,
   });
 }
 
