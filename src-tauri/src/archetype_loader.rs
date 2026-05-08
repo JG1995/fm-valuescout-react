@@ -1,16 +1,17 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Archetype {
     pub name: String,
     pub position_group: String,
     pub phase: String,
     pub positions: Vec<String>,
+    #[serde(skip)]
     pub tags: Vec<String>,
     pub metrics: Vec<MetricWeight>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MetricWeight {
     pub metric_name: String,
     pub weight: f64,

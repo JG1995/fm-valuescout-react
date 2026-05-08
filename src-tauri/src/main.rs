@@ -9,6 +9,7 @@ use arrow::record_batch::RecordBatch;
 use serde::Serialize;
 use std::collections::HashMap;
 use tauri::{Emitter, State};
+use tauri::ipc::Response;
 
 use fm_valuescout::archetype_loader::MetricWeight;
 use fm_valuescout::arrow_ipc::serialize_ipc;
@@ -85,7 +86,7 @@ fn get_role_scores(
     phase: String,
     position_group: String,
     comparison_pool: String,
-) -> Result<Vec<u8>, String> {
+) -> Result<Response, String> {
     let guard = state
         .players
         .read()
@@ -132,11 +133,20 @@ fn get_role_scores(
     //    keeping only the columns the frontend needs
     let result = build_result_batch(&filtered, percentiles, scores, &archetype_def.metrics)?;
 
-    serialize_ipc(&result).map_err(|e| e.to_string())
+    let ipc_bytes = serialize_ipc(&result).map_err(|e| e.to_string())?;
+    Ok(Response::new(ipc_bytes))
+}
+
+/// Return the full list of loaded archetypes so the frontend can
+/// populate the position-group and archetype dropdowns.
+#[tauri::command]
+fn get_archetypes(state: State<AppState>) -> Result<Vec<fm_valuescout::archetype_loader::Archetype>, String> {
+    Ok(state.archetypes.clone())
 }
 
 /// Join three row-disjoint batches on `uid`, producing a lean result batch with:
-///   - Player identity: uid, name, age, club, positions
+///   - Player identity: uid, name, club, nation, positions, age, transfer_value,
+///     appearances_start, appearances_sub
 ///   - Scores: quality_score, value_score
 ///   - Archetype-relevant metric percentiles (prunes the full 157-column schema)
 fn build_result_batch(
@@ -169,6 +179,22 @@ fn build_result_batch(
         .schema()
         .index_of("positions")
         .map_err(|_| "filtered batch missing 'positions'".to_string())?;
+    let nation_idx = filtered
+        .schema()
+        .index_of("nation")
+        .map_err(|_| "filtered batch missing 'nation'".to_string())?;
+    let transfer_value_idx = filtered
+        .schema()
+        .index_of("transfer_value")
+        .map_err(|_| "filtered batch missing 'transfer_value'".to_string())?;
+    let appearances_start_idx = filtered
+        .schema()
+        .index_of("appearances_start")
+        .map_err(|_| "filtered batch missing 'appearances_start'".to_string())?;
+    let appearances_sub_idx = filtered
+        .schema()
+        .index_of("appearances_sub")
+        .map_err(|_| "filtered batch missing 'appearances_sub'".to_string())?;
 
     let quality_idx = scores
         .schema()
@@ -238,9 +264,13 @@ fn build_result_batch(
     let mut fields = vec![
         Field::new("uid", DataType::Int64, false),
         Field::new("name", DataType::Utf8, false),
-        Field::new("age", DataType::Int32, false),
         Field::new("club", DataType::Utf8, false),
+        Field::new("nation", DataType::Utf8, false),
         Field::new("positions", DataType::Utf8, false),
+        Field::new("age", DataType::Int32, false),
+        Field::new("transfer_value", DataType::Int32, true),
+        Field::new("appearances_start", DataType::Int32, false),
+        Field::new("appearances_sub", DataType::Int32, false),
         Field::new("quality_score", DataType::Float64, false),
         Field::new("value_score", DataType::Float64, false),
     ];
@@ -248,9 +278,13 @@ fn build_result_batch(
     let mut columns: Vec<Arc<dyn Array>> = vec![
         filtered.column(uid_idx).clone(),
         filtered.column(name_idx).clone(),
-        filtered.column(age_idx).clone(),
         filtered.column(club_idx).clone(),
+        filtered.column(nation_idx).clone(),
         filtered.column(positions_idx).clone(),
+        filtered.column(age_idx).clone(),
+        filtered.column(transfer_value_idx).clone(),
+        filtered.column(appearances_start_idx).clone(),
+        filtered.column(appearances_sub_idx).clone(),
         Arc::new(quality_builder.finish()),
         Arc::new(value_builder.finish()),
     ];
@@ -327,7 +361,7 @@ fn main() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::new())
-        .invoke_handler(tauri::generate_handler![import_csv, get_role_scores])
+        .invoke_handler(tauri::generate_handler![import_csv, get_role_scores, get_archetypes])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
