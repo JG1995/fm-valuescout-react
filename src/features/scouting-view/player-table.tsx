@@ -2,10 +2,13 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
+  getSortedRowModel,
+  type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useMemo, useRef } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PlayerRow } from "@/lib/types";
 
 const columnHelper = createColumnHelper<PlayerRow>();
@@ -110,6 +113,10 @@ export default function PlayerTable({
         id: "appearances",
         header: "Apps",
         size: 70,
+        sortingFn: (rowA, rowB) =>
+          rowA.original.appearances_start +
+          rowA.original.appearances_sub -
+          (rowB.original.appearances_start + rowB.original.appearances_sub),
         cell: (ctx) => {
           const row = ctx.row.original;
           return (
@@ -150,10 +157,23 @@ export default function PlayerTable({
     return [...fixed, ...dynamic];
   }, [metrics]);
 
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "quality_score", desc: true },
+  ]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset sorting when new data arrives
+  useEffect(() => {
+    setSorting([{ id: "quality_score", desc: true }]);
+  }, [data]);
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    onSortingChange: setSorting,
+    state: { sorting },
+    enableMultiSort: false,
   });
 
   const rows = table.getRowModel().rows;
@@ -188,11 +208,20 @@ export default function PlayerTable({
             >
               {hg.headers.map((h) => (
                 <th
-                  className="overflow-hidden text-ellipsis whitespace-nowrap px-3 py-3 font-medium"
+                  className="cursor-pointer select-none overflow-hidden text-ellipsis whitespace-nowrap px-3 py-3 font-medium"
                   key={h.id}
+                  onClick={h.column.getToggleSortingHandler()}
                   style={{ width: h.getSize() }}
                 >
-                  {flexRender(h.column.columnDef.header, h.getContext())}
+                  <span className="inline-flex items-center gap-1">
+                    {flexRender(h.column.columnDef.header, h.getContext())}
+                    {h.column.getIsSorted() === "asc" && (
+                      <ArrowUp className="h-3 w-3 text-[#00FF88]" />
+                    )}
+                    {h.column.getIsSorted() === "desc" && (
+                      <ArrowDown className="h-3 w-3 text-[#00FF88]" />
+                    )}
+                  </span>
                 </th>
               ))}
             </tr>
