@@ -69,7 +69,7 @@ pub fn compute_all_archetype_scores(
     result
 }
 
-fn compute_quality_score(
+pub fn compute_quality_score(
     metrics: &[MetricWeight],
     percentiles: &RecordBatch,
     row: usize,
@@ -90,12 +90,12 @@ fn compute_quality_score(
     }
 }
 
-fn compute_value_score(quality: f64, cost_pct: f64) -> f64 {
+pub fn compute_value_score(quality: f64, cost_pct: f64) -> f64 {
     let discount = 1.0 - (cost_pct * 0.005);
     quality * discount.clamp(0.0, 1.0)
 }
 
-fn compute_cost_pct_array(batch: &RecordBatch) -> Float64Array {
+pub fn compute_cost_pct_array(batch: &RecordBatch) -> Float64Array {
     let col_idx = batch
         .schema()
         .index_of("transfer_value")

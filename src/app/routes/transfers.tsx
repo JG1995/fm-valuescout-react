@@ -23,6 +23,7 @@ export function TransfersPage() {
   const [selectedGroup, setSelectedGroup] = useState("");
   const [selectedArchetype, setSelectedArchetype] =
     useState<ArchetypeOption | null>(null);
+  const [comparisonPool, setComparisonPool] = useState("position");
   const [searchLoading, setSearchLoading] = useState(false);
   const [playerData, setPlayerData] = useState<PlayerRow[]>([]);
   const fetchedRef = useRef(false);
@@ -79,7 +80,7 @@ export function TransfersPage() {
         archetype: selectedArchetype.name,
         phase: selectedArchetype.phase,
         positionGroup: selectedArchetype.position_group,
-        comparisonPool: "all",
+        comparisonPool,
       });
       const rows = deserializePlayerData(buffer);
       setPlayerData(rows);
@@ -165,6 +166,27 @@ export function TransfersPage() {
                   {o.label}
                 </option>
               ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 bottom-2.5 h-4 w-4 -translate-y-1/2 text-[#849585]" />
+          </div>
+
+          {/* Comparison Pool Dropdown */}
+          <div className="relative w-44">
+            <label
+              className="block pb-1 font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest"
+              htmlFor="comparison-pool-select"
+            >
+              Compare vs
+            </label>
+            <select
+              className={selectClass}
+              disabled={archetypes.length === 0}
+              id="comparison-pool-select"
+              onChange={(e) => setComparisonPool(e.target.value)}
+              value={comparisonPool}
+            >
+              <option value="position">Same Position</option>
+              <option value="all">All Players</option>
             </select>
             <ChevronDown className="pointer-events-none absolute right-2 bottom-2.5 h-4 w-4 -translate-y-1/2 text-[#849585]" />
           </div>

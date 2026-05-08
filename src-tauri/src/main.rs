@@ -17,7 +17,10 @@ use fm_valuescout::ingest::ingest_csv;
 use fm_valuescout::percentile::{
     compute_percentiles, compute_percentiles_by_position, filter_by_position, DEFAULT_INVERT_COLUMNS,
 };
-use fm_valuescout::scoring::compute_all_archetype_scores;
+use fm_valuescout::scoring::{
+    compute_all_archetype_scores, compute_cost_pct_array, compute_quality_score,
+    compute_value_score,
+};
 use fm_valuescout::state::{AppState, PrecomputedData};
 
 /// Lightweight confirmation returned after a successful CSV import.
@@ -119,8 +122,8 @@ fn get_role_scores(
         _ => &data.percentiles_all,
     };
 
-    // 3. Get precomputed scores for the archetype (composite key)
-    let scores = data
+    // 3. Validate the archetype has precomputed scores (composite key)
+    let _scores = data
         .archetype_scores
         .get(&(archetype.clone(), phase.clone(), position_group.clone()))
         .ok_or_else(|| {
@@ -131,7 +134,7 @@ fn get_role_scores(
 
     // 4. Build result batch: join filtered + percentiles + scores on uid,
     //    keeping only the columns the frontend needs
-    let result = build_result_batch(&filtered, percentiles, scores, &archetype_def.metrics)?;
+    let result = build_result_batch(&filtered, percentiles, &archetype_def.metrics)?;
 
     let ipc_bytes = serialize_ipc(&result).map_err(|e| e.to_string())?;
     Ok(Response::new(ipc_bytes))
@@ -152,13 +155,10 @@ fn get_archetypes(state: State<AppState>) -> Result<Vec<fm_valuescout::archetype
 fn build_result_batch(
     filtered: &RecordBatch,
     percentiles: &RecordBatch,
-    scores: &RecordBatch,
     archetype_metrics: &[MetricWeight],
 ) -> Result<RecordBatch, String> {
-    // Use `filtered` as the driving batch: its rows define the output order
     let num_rows = filtered.num_rows();
 
-    // ── Resolve column indices ──────────────────────────────────────────
     let uid_idx = filtered
         .schema()
         .index_of("uid")
@@ -196,27 +196,9 @@ fn build_result_batch(
         .index_of("appearances_sub")
         .map_err(|_| "filtered batch missing 'appearances_sub'".to_string())?;
 
-    let quality_idx = scores
-        .schema()
-        .index_of("quality_score")
-        .map_err(|_| "scores batch missing 'quality_score'".to_string())?;
-    let value_idx = scores
-        .schema()
-        .index_of("value_score")
-        .map_err(|_| "scores batch missing 'value_score'".to_string())?;
-
-    // ── Build uid → row_index lookup maps ──────────────────────────────
     let filtered_uids = downcast_uid_array(filtered, uid_idx)?;
-
-    let scores_map = build_uid_index_map(scores)?;
     let pct_map = build_uid_index_map(percentiles)?;
 
-    // ── Column references for value extraction ─────────────────────────
-    let quality_col = downcast_f64_array(scores, quality_idx)?;
-    let value_col = downcast_f64_array(scores, value_idx)?;
-
-    // Resolve which columns in the percentiles batch hold the archetype's
-    // relevant metrics — we only extract what the frontend needs.
     let pct_metric_indices: Vec<usize> = archetype_metrics
         .iter()
         .map(|m| {
@@ -232,7 +214,8 @@ fn build_result_batch(
         })
         .collect::<Result<Vec<_>, String>>()?;
 
-    // ── Build output arrays ────────────────────────────────────────────
+    let cost_pcts = compute_cost_pct_array(filtered);
+
     let mut quality_builder = arrow::array::Float64Builder::with_capacity(num_rows);
     let mut value_builder = arrow::array::Float64Builder::with_capacity(num_rows);
     let mut metric_builders: Vec<arrow::array::Float64Builder> = (0..archetype_metrics.len())
@@ -242,25 +225,22 @@ fn build_result_batch(
     for row in 0..num_rows {
         let uid = filtered_uids.value(row);
 
-        // Look up scores row by uid
-        let &s_row = scores_map.get(&uid).ok_or_else(|| {
-            format!("Player uid {uid} present in filtered data but missing from scores batch")
-        })?;
-        quality_builder.append_value(quality_col.value(s_row));
-        value_builder.append_value(value_col.value(s_row));
-
-        // Look up metric percentiles by uid
         let &p_row = pct_map.get(&uid).ok_or_else(|| {
             format!(
                 "Player uid {uid} present in filtered data but missing from percentiles batch"
             )
         })?;
+
+        let quality = compute_quality_score(archetype_metrics, percentiles, p_row);
+        let value = compute_value_score(quality, cost_pcts.value(row));
+        quality_builder.append_value(quality);
+        value_builder.append_value(value);
+
         for (i, &col_idx) in pct_metric_indices.iter().enumerate() {
             metric_builders[i].append_value(read_f64_at(percentiles, col_idx, p_row));
         }
     }
 
-    // ── Assemble result schema + columns ───────────────────────────────
     let mut fields = vec![
         Field::new("uid", DataType::Int64, false),
         Field::new("name", DataType::Utf8, false),
@@ -307,14 +287,6 @@ fn downcast_uid_array<'a>(batch: &'a RecordBatch, idx: usize) -> Result<&'a Int6
         .as_any()
         .downcast_ref::<Int64Array>()
         .ok_or_else(|| "uid column is not Int64".to_string())
-}
-
-/// Downcast a column to `Float64Array`.
-fn downcast_f64_array<'a>(batch: &'a RecordBatch, idx: usize) -> Result<&'a Float64Array, String> {
-    batch.column(idx)
-        .as_any()
-        .downcast_ref::<Float64Array>()
-        .ok_or_else(|| format!("column '{}' is not Float64", batch.schema().field(idx).name()))
 }
 
 /// Build a `HashMap<uid, row_index>` for a batch that has a `uid` column at index 0.
