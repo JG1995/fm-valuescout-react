@@ -299,7 +299,7 @@ export default function PlayerTable({
             >
               {hg.headers.map((h) => (
                 <th
-                  className={`cursor-pointer select-none overflow-hidden text-ellipsis whitespace-nowrap px-3 py-3 font-medium ${LEFT_ALIGNED.has(h.column.id) ? "" : "text-center"}`}
+                  className={`cursor-pointer select-none px-3 py-3 font-medium ${LEFT_ALIGNED.has(h.column.id) ? "" : "text-center"}`}
                   key={h.id}
                   onClick={h.column.getToggleSortingHandler()}
                   style={{ width: h.getSize() }}
