@@ -1,176 +1,230 @@
-import { User } from "lucide-react";
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useMemo, useRef } from "react";
+import type { PlayerRow } from "@/lib/types";
 
-function getMetricTier(
-  value: number,
-  high: number,
-  mid: number
-): "high" | "mid" | "low" {
-  if (value > high) {
+const columnHelper = createColumnHelper<PlayerRow>();
+
+function getMetricTier(value: number): "high" | "mid" | "low" {
+  if (value > 70) {
     return "high";
   }
-  if (value > mid) {
+  if (value > 40) {
     return "mid";
   }
   return "low";
 }
 
-function MetricBadge({ value }: { value: number }) {
-  const status = getMetricTier(value, 0.8, 0.4);
-
-  const styles = {
+function ScoreBadge({ value }: { value: number }) {
+  const tier = getMetricTier(value);
+  const styles: Record<string, string> = {
     high: "bg-[#00FF88]/10 text-[#00FF88]",
     mid: "bg-[#8E9593]/10 text-[#8E9593]",
     low: "bg-[#FF4D4D]/10 text-[#FF4D4D]",
   };
-
   return (
     <div
-      className={`w-12 rounded py-1 text-center font-bold text-[12px] leading-none ${styles[status]}`}
-    >
-      {value.toFixed(2)}
-    </div>
-  );
-}
-
-function RatingBadge({ value }: { value: number }) {
-  const status = getMetricTier(value, 7.0, 5.0);
-
-  const styles = {
-    high: "bg-[#00FF88]/10 text-[#00FF88]",
-    mid: "bg-[#8E9593]/10 text-[#8E9593]",
-    low: "bg-[#FF4D4D]/10 text-[#FF4D4D]",
-  };
-
-  return (
-    <div
-      className={`w-12 rounded py-1 text-center font-bold text-[12px] leading-none ${styles[status]}`}
+      className={`inline-block min-w-[3rem] rounded px-2 py-1 text-center font-bold text-[12px] leading-none ${styles[tier]}`}
     >
       {value.toFixed(1)}
     </div>
   );
 }
 
-const players = [
-  {
-    id: 1,
-    name: "Erling Haaland",
-    club: "Manchester City",
-    age: 23,
-    pos: "ST (C)",
-    val: "£180M",
-    xG: 0.98,
-    xA: 0.15,
-    xP: 1.13,
-    rat: 8.4,
-  },
-  {
-    id: 2,
-    name: "Kylian Mbappé",
-    club: "Paris SG",
-    age: 25,
-    pos: "AM (L), ST (C)",
-    val: "£160M",
-    xG: 0.85,
-    xA: 0.32,
-    xP: 1.17,
-    rat: 8.3,
-  },
-  {
-    id: 3,
-    name: "Jude Bellingham",
-    club: "R. Madrid",
-    age: 20,
-    pos: "M/AM (C)",
-    val: "£130M",
-    xG: 0.45,
-    xA: 0.28,
-    xP: 0.73,
-    rat: 7.9,
-  },
-  {
-    id: 4,
-    name: "Richarlison",
-    club: "Tottenham",
-    age: 26,
-    pos: "ST (C)",
-    val: "£50M",
-    xG: 0.25,
-    xA: 0.05,
-    xP: 0.3,
-    rat: 6.8,
-  },
-];
+function formatValue(val: number | null): string {
+  if (val === null || val === 0) {
+    return "N/A";
+  }
+  return `€${val}M`;
+}
 
-export default function PlayerTable() {
+function formatApps(start: number, sub: number): string {
+  return `${start} (${sub})`;
+}
+
+export default function PlayerTable({
+  data,
+  metrics,
+}: {
+  data: PlayerRow[];
+  metrics: { metric_name: string; weight: number }[];
+}) {
+  const columns = useMemo(() => {
+    const fixed = [
+      columnHelper.accessor("name", {
+        id: "player",
+        header: "Player",
+        size: 200,
+        cell: (ctx) => {
+          const row = ctx.row.original;
+          return (
+            <div>
+              <div className="font-medium text-[#E1E3E1] text-[13px] leading-none">
+                {row.name}
+              </div>
+              <div className="mt-1 text-[#B9CBB9] text-[11px] leading-none">
+                {row.club}
+              </div>
+            </div>
+          );
+        },
+      }),
+      columnHelper.accessor("nation", {
+        header: "Nat",
+        size: 60,
+        cell: (ctx) => (
+          <span className="text-[#B9CBB9] text-[13px]">{ctx.getValue()}</span>
+        ),
+      }),
+      columnHelper.accessor("positions", {
+        header: "Positions",
+        size: 120,
+        cell: (ctx) => (
+          <span className="rounded border border-[#242928] bg-[#282b29] px-2 py-0.5 font-bold text-[#B9CBB9] text-[11px] leading-none">
+            {ctx.getValue()}
+          </span>
+        ),
+      }),
+      columnHelper.accessor("age", {
+        header: "Age",
+        size: 50,
+        cell: (ctx) => (
+          <span className="text-[#B9CBB9] text-[13px]">{ctx.getValue()}</span>
+        ),
+      }),
+      columnHelper.accessor("transfer_value", {
+        header: "Value",
+        size: 80,
+        cell: (ctx) => (
+          <span className="text-[#B9CBB9] text-[13px]">
+            {formatValue(ctx.getValue())}
+          </span>
+        ),
+      }),
+      columnHelper.display({
+        id: "appearances",
+        header: "Apps",
+        size: 70,
+        cell: (ctx) => {
+          const row = ctx.row.original;
+          return (
+            <span className="text-[#B9CBB9] text-[13px]">
+              {formatApps(row.appearances_start, row.appearances_sub)}
+            </span>
+          );
+        },
+      }),
+      columnHelper.accessor("quality_score", {
+        header: "Quality",
+        size: 80,
+        cell: (ctx) => <ScoreBadge value={ctx.getValue()} />,
+      }),
+      columnHelper.accessor("value_score", {
+        header: "Value",
+        size: 80,
+        cell: (ctx) => <ScoreBadge value={ctx.getValue()} />,
+      }),
+    ];
+
+    const dynamic = metrics.map((m) =>
+      columnHelper.accessor(m.metric_name, {
+        id: m.metric_name,
+        header: m.metric_name,
+        size: 90,
+        cell: (ctx) => {
+          const val = ctx.getValue();
+          return typeof val === "number" ? (
+            <ScoreBadge value={val} />
+          ) : (
+            <span className="text-[#B9CBB9] text-[13px]">—</span>
+          );
+        },
+      })
+    );
+
+    return [...fixed, ...dynamic];
+  }, [metrics]);
+
+  const table = useReactTable({
+    data,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+  });
+
+  const rows = table.getRowModel().rows;
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => containerRef.current,
+    estimateSize: () => 48,
+    overscan: 10,
+  });
+
+  const virtualRows = rowVirtualizer.getVirtualItems();
+  const totalSize = rowVirtualizer.getTotalSize();
+  const paddingTop = virtualRows.length > 0 ? (virtualRows[0]?.start ?? 0) : 0;
+  const paddingBottom =
+    virtualRows.length > 0 ? totalSize - (virtualRows.at(-1)?.end ?? 0) : 0;
+
   return (
-    <div className="w-full overflow-hidden rounded-lg border border-[#242928] bg-[#111413]">
-      <table className="w-full border-collapse text-left">
-        <thead className="border-[#242928] border-b bg-[#111413]">
-          <tr className="font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest">
-            <th className="px-4 py-3 font-medium">Player</th>
-            <th className="px-4 py-3 font-medium">Age</th>
-            <th className="px-4 py-3 font-medium">Pos</th>
-            <th className="px-4 py-3 text-center font-medium">Value</th>
-            <th className="px-2 py-3 text-center font-medium">xG</th>
-            <th className="px-2 py-3 text-center font-medium">xA</th>
-            <th className="px-2 py-3 text-center font-medium">xP</th>
-            <th className="px-2 py-3 text-center font-medium">Rat</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[#242928]">
-          {players.map((player) => (
+    <div
+      className="w-full overflow-auto rounded-lg border border-[#242928] bg-[#111413]"
+      ref={containerRef}
+      style={{ maxHeight: "calc(100vh - 300px)" }}
+    >
+      <table className="w-full table-fixed border-collapse text-left">
+        <thead className="sticky top-0 z-10 border-[#242928] border-b bg-[#111413]">
+          {table.getHeaderGroups().map((hg) => (
             <tr
-              className="transition-colors hover:bg-[#1A1F1E]"
-              key={player.id}
+              className="font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest"
+              key={hg.id}
             >
-              <td className="px-4 py-2">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#282b29] text-[#B9CBB9]">
-                    <User className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="font-medium text-[#E1E3E1] text-[13px] leading-none">
-                      {player.name}
-                    </div>
-                    <div className="mt-1 text-[#B9CBB9] text-[11px] leading-none">
-                      {player.club}
-                    </div>
-                  </div>
-                </div>
-              </td>
-              <td className="px-4 py-2 font-medium text-[#B9CBB9] text-[13px] leading-none">
-                {player.age}
-              </td>
-              <td className="px-4 py-2">
-                <span className="rounded border border-[#242928] bg-[#282b29] px-2 py-0.5 font-bold text-[#B9CBB9] text-[11px] leading-none">
-                  {player.pos}
-                </span>
-              </td>
-              <td className="px-4 py-2 text-center font-medium text-[#B9CBB9] text-[13px] leading-none">
-                {player.val}
-              </td>
-              <td className="px-2 py-2">
-                <div className="flex justify-center">
-                  <MetricBadge value={player.xG} />
-                </div>
-              </td>
-              <td className="px-2 py-2">
-                <div className="flex justify-center">
-                  <MetricBadge value={player.xA} />
-                </div>
-              </td>
-              <td className="px-2 py-2">
-                <div className="flex justify-center">
-                  <MetricBadge value={player.xP} />
-                </div>
-              </td>
-              <td className="px-2 py-2">
-                <div className="flex justify-center">
-                  <RatingBadge value={player.rat} />
-                </div>
-              </td>
+              {hg.headers.map((h) => (
+                <th
+                  className="overflow-hidden text-ellipsis whitespace-nowrap px-3 py-3 font-medium"
+                  key={h.id}
+                  style={{ width: h.getSize() }}
+                >
+                  {flexRender(h.column.columnDef.header, h.getContext())}
+                </th>
+              ))}
             </tr>
           ))}
+        </thead>
+        <tbody>
+          {paddingTop > 0 && (
+            <tr>
+              <td style={{ height: paddingTop }} />
+            </tr>
+          )}
+          {virtualRows.map((vr) => {
+            const row = rows[vr.index];
+            return (
+              <tr className="transition-colors hover:bg-[#1A1F1E]" key={row.id}>
+                {row.getVisibleCells().map((cell) => (
+                  <td
+                    className="overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2"
+                    key={cell.id}
+                    style={{ width: cell.column.getSize() }}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+          {paddingBottom > 0 && (
+            <tr>
+              <td style={{ height: paddingBottom }} />
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

@@ -1,17 +1,219 @@
+import { AlertCircle, ChevronDown, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import PlayerTable from "@/features/scouting-view/player-table";
+import { deserializePlayerData } from "@/lib/arrow";
+import { getArchetypes, getRoleScores } from "@/lib/tauri";
+import type { Archetype, PlayerRow } from "@/lib/types";
+
+type Status = "loading" | "ready" | "no-data" | "results" | "error";
+
+interface ArchetypeOption {
+  label: string;
+  metrics: { metric_name: string; weight: number }[];
+  name: string;
+  phase: string;
+  position_group: string;
+  positions: string[];
+}
 
 export function TransfersPage() {
+  const [status, setStatus] = useState<Status>("loading");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [archetypes, setArchetypes] = useState<Archetype[]>([]);
+  const [selectedGroup, setSelectedGroup] = useState("");
+  const [selectedArchetype, setSelectedArchetype] =
+    useState<ArchetypeOption | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [playerData, setPlayerData] = useState<PlayerRow[]>([]);
+  const fetchedRef = useRef(false);
+
+  useEffect(() => {
+    if (fetchedRef.current) {
+      return;
+    }
+    fetchedRef.current = true;
+
+    getArchetypes()
+      .then((list) => {
+        setArchetypes(list);
+        setStatus("ready");
+      })
+      .catch((err) => {
+        setErrorMessage(String(err));
+        setStatus("error");
+      });
+  }, []);
+
+  const positionGroups = useMemo(
+    () => [...new Set(archetypes.map((a) => a.position_group))].sort(),
+    [archetypes]
+  );
+
+  const archetypeOptions: ArchetypeOption[] = useMemo(
+    () =>
+      archetypes
+        .filter((a) => a.position_group === selectedGroup)
+        .map((a) => ({
+          name: a.name,
+          phase: a.phase,
+          position_group: a.position_group,
+          positions: a.positions,
+          metrics: a.metrics,
+          label: `${a.name} (${a.phase})`,
+        })),
+    [archetypes, selectedGroup]
+  );
+
+  async function handleSearch() {
+    if (!selectedArchetype) {
+      return;
+    }
+
+    setSearchLoading(true);
+    setErrorMessage("");
+    setStatus("ready");
+
+    try {
+      const buffer = await getRoleScores({
+        position: selectedArchetype.positions[0] ?? "",
+        archetype: selectedArchetype.name,
+        phase: selectedArchetype.phase,
+        positionGroup: selectedArchetype.position_group,
+        comparisonPool: "all",
+      });
+      const rows = deserializePlayerData(buffer);
+      setPlayerData(rows);
+      setStatus("results");
+    } catch (err) {
+      const msg = String(err);
+      if (msg.includes("No data imported")) {
+        setStatus("no-data");
+        setErrorMessage("No data imported yet. Go to the import page first.");
+      } else {
+        setStatus("error");
+        setErrorMessage(msg);
+      }
+    } finally {
+      setSearchLoading(false);
+    }
+  }
+
+  const selectClass =
+    "rounded-md border border-[#242928] bg-[#1A1F1E] px-3 py-2 text-[#E1E3E1] text-sm outline-none transition-colors focus:border-[#00FF88]/50 appearance-none w-full pr-8";
+
   return (
-    <div className="p-8">
-      <div className="mb-6 space-y-1">
-        <h1 className="font-semibold text-[#E1E3E1] text-[32px] leading-[1.2] tracking-tight">
+    <div className="h-full overflow-y-auto p-6">
+      <div className="space-y-6">
+        <h1 className="font-semibold text-[#E1E3E1] text-[24px] leading-tight tracking-tight">
           Transfers
         </h1>
-        <p className="text-[#B9CBB9] text-base leading-[1.5]">
-          Scout and evaluate player transfer targets.
-        </p>
+
+        <div className="flex flex-wrap items-end gap-3">
+          {/* Position Group Dropdown */}
+          <div className="relative w-44">
+            <label
+              className="block pb-1 font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest"
+              htmlFor="position-group-select"
+            >
+              Position Group
+            </label>
+            <select
+              className={selectClass}
+              disabled={status === "loading"}
+              id="position-group-select"
+              onChange={(e) => {
+                setSelectedGroup(e.target.value);
+                setSelectedArchetype(null);
+              }}
+              value={selectedGroup}
+            >
+              <option value="">All groups</option>
+              {positionGroups.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 bottom-2.5 h-4 w-4 -translate-y-1/2 text-[#849585]" />
+          </div>
+
+          {/* Archetype Dropdown */}
+          <div className="relative w-64">
+            <label
+              className="block pb-1 font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest"
+              htmlFor="archetype-select"
+            >
+              Archetype
+            </label>
+            <select
+              className={selectClass}
+              disabled={!selectedGroup || archetypeOptions.length === 0}
+              id="archetype-select"
+              onChange={(e) => {
+                const idx = Number(e.target.value);
+                setSelectedArchetype(archetypeOptions[idx] ?? null);
+              }}
+              value={
+                selectedArchetype
+                  ? archetypeOptions.indexOf(selectedArchetype)
+                  : ""
+              }
+            >
+              <option value="">Select archetype</option>
+              {archetypeOptions.map((o, i) => (
+                <option key={`${o.name}-${o.phase}`} value={i}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 bottom-2.5 h-4 w-4 -translate-y-1/2 text-[#849585]" />
+          </div>
+
+          {/* Search Button */}
+          <button
+            className="flex items-center gap-2 rounded-md bg-[#00FF88] px-5 py-2 font-semibold text-black text-sm transition-opacity hover:opacity-90 disabled:opacity-50"
+            disabled={!selectedArchetype || searchLoading}
+            onClick={handleSearch}
+            type="button"
+          >
+            <Search className="h-4 w-4" />
+            {searchLoading ? "Loading…" : "Search"}
+          </button>
+        </div>
+
+        {/* Feedback states */}
+        {status === "loading" && (
+          <p className="text-[#B9CBB9] text-sm">Loading archetypes…</p>
+        )}
+
+        {status === "no-data" && (
+          <div className="flex items-center gap-2 rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4">
+            <AlertCircle className="h-5 w-5 text-[#FF4D4D]" />
+            <p className="text-[#E1E3E1] text-sm">{errorMessage}</p>
+          </div>
+        )}
+
+        {status === "error" && (
+          <div className="flex items-start gap-2 rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF4D4D]" />
+            <p className="text-[#E1E3E1] text-sm">{errorMessage}</p>
+          </div>
+        )}
+
+        {/* Results table */}
+        {status === "results" && playerData.length > 0 && (
+          <PlayerTable
+            data={playerData}
+            metrics={selectedArchetype?.metrics ?? []}
+          />
+        )}
+
+        {status === "results" && playerData.length === 0 && (
+          <p className="text-[#B9CBB9] text-sm">
+            No players found for this selection.
+          </p>
+        )}
       </div>
-      <PlayerTable />
     </div>
   );
 }
