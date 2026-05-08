@@ -23,11 +23,14 @@ const LEFT_ALIGNED = new Set([
   "appearances",
 ]);
 
-function getMetricTier(value: number): "high" | "mid" | "low" {
-  if (value > 70) {
+function getMetricTier(value: number): "high" | "mid" | "low" | "elite" {
+  if (value >= 90) {
+    return "elite";
+  }
+  if (value >= 75) {
     return "high";
   }
-  if (value > 40) {
+  if (value >= 50) {
     return "mid";
   }
   return "low";
@@ -36,6 +39,7 @@ function getMetricTier(value: number): "high" | "mid" | "low" {
 function ScoreBadge({ value }: { value: number }) {
   const tier = getMetricTier(value);
   const styles: Record<string, string> = {
+    elite: "bg-[#FFD700]/10 text-[#FFD700]",
     high: "bg-[#00FF88]/10 text-[#00FF88]",
     mid: "bg-[#8E9593]/10 text-[#8E9593]",
     low: "bg-[#FF4D4D]/10 text-[#FF4D4D]",
