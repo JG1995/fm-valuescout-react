@@ -287,9 +287,8 @@ export default function PlayerTable({
 
   return (
     <div
-      className="w-full overflow-auto rounded-lg border border-[#242928] bg-[#111413]"
+      className="h-full w-full overflow-auto rounded-lg border border-[#242928] bg-[#111413]"
       ref={containerRef}
-      style={{ maxHeight: "calc(100vh - 300px)" }}
     >
       <table className="w-full table-fixed border-collapse text-left">
         <thead className="sticky top-0 z-10 border-[#242928] border-b bg-[#111413]">
