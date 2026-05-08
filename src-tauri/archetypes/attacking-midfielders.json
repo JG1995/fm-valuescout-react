@@ -3,7 +3,7 @@
     "name": "Attacking Midfielder",
     "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
-    "positions": ["AM_C", "AM_L", "AM_R"],
+    "positions": ["AM_C"],
     "tags": ["finds space", "goal threat"],
     "metrics": [
       { "metric_name": "xg_per_90", "weight": 0.3 },
@@ -17,7 +17,7 @@
     "name": "Advanced Playmaker",
     "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
-    "positions": ["AM_C", "AM_L", "AM_R"],
+    "positions": ["AM_C"],
     "tags": ["finds space", "expressive"],
     "metrics": [
       { "metric_name": "xa_per_90", "weight": 0.3 },
@@ -31,7 +31,7 @@
     "name": "Free Role",
     "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
-    "positions": ["AM_C", "AM_L", "AM_R"],
+    "positions": ["AM_C"],
     "tags": ["expressive", "creative threat"],
     "metrics": [
       { "metric_name": "xa_per_90", "weight": 0.25 },
@@ -45,7 +45,7 @@
     "name": "Second Striker",
     "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
-    "positions": ["AM_C", "AM_L", "AM_R"],
+    "positions": ["AM_C"],
     "tags": ["moves to ST", "goal threat"],
     "metrics": [
       { "metric_name": "xg_per_90", "weight": 0.35 },
@@ -59,7 +59,7 @@
     "name": "Channel Midfielder",
     "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
-    "positions": ["AM_C", "AM_L", "AM_R"],
+    "positions": ["AM_C"],
     "tags": ["runs into channels", "creative threat"],
     "metrics": [
       { "metric_name": "key_passes_per_90", "weight": 0.3 },
@@ -73,7 +73,7 @@
     "name": "Attacking Midfielder",
     "position_group": "Attacking Midfielder",
     "phase": "Out-of-Possession",
-    "positions": ["AM_C", "AM_L", "AM_R"],
+    "positions": ["AM_C"],
     "tags": [],
     "metrics": [
       { "metric_name": "pressures_completed_per_90", "weight": 0.3 },
@@ -87,7 +87,7 @@
     "name": "Tracking Attacking Midfielder",
     "position_group": "Attacking Midfielder",
     "phase": "Out-of-Possession",
-    "positions": ["AM_C", "AM_L", "AM_R"],
+    "positions": ["AM_C"],
     "tags": ["tracks back", "supports defence"],
     "metrics": [
       { "metric_name": "distance_covered_per_90", "weight": 0.35 },
@@ -101,7 +101,7 @@
     "name": "Central Outlet Attacking Midfielder",
     "position_group": "Attacking Midfielder",
     "phase": "Out-of-Possession",
-    "positions": ["AM_C", "AM_L", "AM_R"],
+    "positions": ["AM_C"],
     "tags": ["stays high", "counter-attacks"],
     "metrics": [
       { "metric_name": "high_intensity_sprints_per_90", "weight": 0.3 },
@@ -115,7 +115,7 @@
     "name": "Splitting Outlet Attacking Midfielder",
     "position_group": "Attacking Midfielder",
     "phase": "Out-of-Possession",
-    "positions": ["AM_C", "AM_L", "AM_R"],
+    "positions": ["AM_C"],
     "tags": ["stays high", "counter-attacks"],
     "metrics": [
       { "metric_name": "high_intensity_sprints_per_90", "weight": 0.3 },

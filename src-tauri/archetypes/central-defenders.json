@@ -3,7 +3,7 @@
     "name": "Centre-Back",
     "position_group": "Central Defender",
     "phase": "In-Possession",
-    "positions": ["D_C", "D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["holds position"],
     "metrics": [
       { "metric_name": "headers_won_ratio", "weight": 0.3 },
@@ -17,7 +17,7 @@
     "name": "Advanced Centre-Back",
     "position_group": "Central Defender",
     "phase": "In-Possession",
-    "positions": ["D_C", "D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["moves to DM", "expressive"],
     "metrics": [
       { "metric_name": "progressive_passes_per_90", "weight": 0.3 },
@@ -31,7 +31,7 @@
     "name": "Ball-Playing Centre-Back",
     "position_group": "Central Defender",
     "phase": "In-Possession",
-    "positions": ["D_C", "D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["expressive", "holds position"],
     "metrics": [
       { "metric_name": "progressive_passes_per_90", "weight": 0.4 },
@@ -45,7 +45,7 @@
     "name": "No-Nonsense Centre-Back",
     "position_group": "Central Defender",
     "phase": "In-Possession",
-    "positions": ["D_C", "D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["holds position", "careful"],
     "metrics": [
       { "metric_name": "pass_completion_ratio", "weight": 0.35 },
@@ -59,7 +59,7 @@
     "name": "Wide Centre-Back",
     "position_group": "Central Defender",
     "phase": "In-Possession",
-    "positions": ["D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["holds position", "stays wide"],
     "metrics": [
       { "metric_name": "pass_completion_ratio", "weight": 0.3 },
@@ -73,7 +73,7 @@
     "name": "Overlapping Centre-Back",
     "position_group": "Central Defender",
     "phase": "In-Possession",
-    "positions": ["D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["gets further forward", "stays wide"],
     "metrics": [
       { "metric_name": "distance_covered_per_90", "weight": 0.25 },
@@ -87,7 +87,7 @@
     "name": "Centre-Back",
     "position_group": "Central Defender",
     "phase": "Out-of-Possession",
-    "positions": ["D_C", "D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": [],
     "metrics": [
       { "metric_name": "headers_won_ratio", "weight": 0.3 },
@@ -101,7 +101,7 @@
     "name": "Stopping Centre-Back",
     "position_group": "Central Defender",
     "phase": "Out-of-Possession",
-    "positions": ["D_C", "D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["steps out", "aggressive"],
     "metrics": [
       { "metric_name": "pressures_completed_per_90", "weight": 0.35 },
@@ -115,7 +115,7 @@
     "name": "Covering Centre-Back",
     "position_group": "Central Defender",
     "phase": "Out-of-Possession",
-    "positions": ["D_C", "D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["holds position", "careful"],
     "metrics": [
       { "metric_name": "interceptions_per_90", "weight": 0.35 },
@@ -129,7 +129,7 @@
     "name": "Wide Centre-Back",
     "position_group": "Central Defender",
     "phase": "Out-of-Possession",
-    "positions": ["D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": [],
     "metrics": [
       { "metric_name": "headers_won_ratio", "weight": 0.25 },
@@ -143,7 +143,7 @@
     "name": "Wide Stopping Centre-Back",
     "position_group": "Central Defender",
     "phase": "Out-of-Possession",
-    "positions": ["D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["steps out", "aggressive"],
     "metrics": [
       { "metric_name": "high_intensity_sprints_per_90", "weight": 0.3 },
@@ -157,7 +157,7 @@
     "name": "Wide Covering Centre-Back",
     "position_group": "Central Defender",
     "phase": "Out-of-Possession",
-    "positions": ["D_L", "D_R"],
+    "positions": ["D_C"],
     "tags": ["holds position", "careful"],
     "metrics": [
       { "metric_name": "interceptions_per_90", "weight": 0.3 },

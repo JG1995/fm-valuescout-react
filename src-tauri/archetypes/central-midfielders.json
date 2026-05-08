@@ -3,7 +3,7 @@
     "name": "Central Midfielder",
     "position_group": "Central Midfielder",
     "phase": "In-Possession",
-    "positions": ["M_C", "M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": [],
     "metrics": [
       { "metric_name": "pass_completion_ratio", "weight": 0.25 },
@@ -17,7 +17,7 @@
     "name": "Attacking Midfielder",
     "position_group": "Central Midfielder",
     "phase": "In-Possession",
-    "positions": ["M_C", "M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": ["finds space", "goal threat"],
     "metrics": [
       { "metric_name": "xg_per_90", "weight": 0.3 },
@@ -31,7 +31,7 @@
     "name": "Advanced Playmaker",
     "position_group": "Central Midfielder",
     "phase": "In-Possession",
-    "positions": ["M_C", "M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": ["finds space", "expressive"],
     "metrics": [
       { "metric_name": "xa_per_90", "weight": 0.3 },
@@ -45,7 +45,7 @@
     "name": "Wide Central Midfielder",
     "position_group": "Central Midfielder",
     "phase": "In-Possession",
-    "positions": ["M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": ["drifts wide"],
     "metrics": [
       { "metric_name": "pass_completion_ratio", "weight": 0.25 },
@@ -59,7 +59,7 @@
     "name": "Channel Midfielder",
     "position_group": "Central Midfielder",
     "phase": "In-Possession",
-    "positions": ["M_C", "M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": ["runs into channels", "creative threat"],
     "metrics": [
       { "metric_name": "key_passes_per_90", "weight": 0.3 },
@@ -73,7 +73,7 @@
     "name": "Midfield Playmaker",
     "position_group": "Central Midfielder",
     "phase": "In-Possession",
-    "positions": ["M_C", "M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": ["expressive", "creative threat"],
     "metrics": [
       { "metric_name": "progressive_passes_per_90", "weight": 0.35 },
@@ -87,7 +87,7 @@
     "name": "Central Midfielder",
     "position_group": "Central Midfielder",
     "phase": "Out-of-Possession",
-    "positions": ["M_C", "M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": [],
     "metrics": [
       { "metric_name": "tackles_completed_per_90", "weight": 0.3 },
@@ -101,7 +101,7 @@
     "name": "Pressing Central Midfielder",
     "position_group": "Central Midfielder",
     "phase": "Out-of-Possession",
-    "positions": ["M_C", "M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": ["steps out", "aggressive"],
     "metrics": [
       { "metric_name": "pressures_completed_per_90", "weight": 0.35 },
@@ -115,7 +115,7 @@
     "name": "Screening Central Midfielder",
     "position_group": "Central Midfielder",
     "phase": "Out-of-Possession",
-    "positions": ["M_C", "M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": ["holds position", "careful"],
     "metrics": [
       { "metric_name": "tackles_completed_per_90", "weight": 0.3 },
@@ -129,7 +129,7 @@
     "name": "Wide Covering Central Midfielder",
     "position_group": "Central Midfielder",
     "phase": "Out-of-Possession",
-    "positions": ["M_L", "M_R"],
+    "positions": ["M_C"],
     "tags": ["covers flanks"],
     "metrics": [
       { "metric_name": "distance_covered_per_90", "weight": 0.3 },

@@ -45,10 +45,35 @@ export function TransfersPage() {
       });
   }, []);
 
-  const positionGroups = useMemo(
-    () => [...new Set(archetypes.map((a) => a.position_group))].sort(),
-    [archetypes]
-  );
+  const positionGroups = useMemo(() => {
+    const order = [
+      "Goalkeeper",
+      "Central Defender",
+      "Full Back",
+      "Wing Back",
+      "Defensive Midfielder",
+      "Central Midfielder",
+      "Attacking Midfielder",
+      "Wide Midfielder",
+      "Winger",
+      "Striker",
+    ];
+    const groups = [...new Set(archetypes.map((a) => a.position_group))];
+    return groups.sort((a, b) => {
+      const ai = order.indexOf(a);
+      const bi = order.indexOf(b);
+      if (ai === -1 && bi === -1) {
+        return a.localeCompare(b);
+      }
+      if (ai === -1) {
+        return 1;
+      }
+      if (bi === -1) {
+        return -1;
+      }
+      return ai - bi;
+    });
+  }, [archetypes]);
 
   const archetypeOptions: ArchetypeOption[] = useMemo(
     () =>
