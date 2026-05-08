@@ -14,6 +14,15 @@ import type { PlayerRow } from "@/lib/types";
 
 const columnHelper = createColumnHelper<PlayerRow>();
 
+const LEFT_ALIGNED = new Set([
+  "player",
+  "nation",
+  "positions",
+  "age",
+  "transfer_value",
+  "appearances",
+]);
+
 function getMetricTier(value: number): "high" | "mid" | "low" {
   if (value > 70) {
     return "high";
@@ -166,7 +175,7 @@ export default function PlayerTable({
     const dynamic = metrics.map((m) =>
       columnHelper.accessor(m.metric_name, {
         id: m.metric_name,
-        header: m.metric_name,
+        header: m.metric_name.replace(/_/g, " "),
         size: 90,
         cell: (ctx) => {
           const val = ctx.getValue();
@@ -233,7 +242,7 @@ export default function PlayerTable({
             >
               {hg.headers.map((h) => (
                 <th
-                  className="cursor-pointer select-none overflow-hidden text-ellipsis whitespace-nowrap px-3 py-3 font-medium"
+                  className={`cursor-pointer select-none overflow-hidden text-ellipsis whitespace-nowrap px-3 py-3 font-medium ${LEFT_ALIGNED.has(h.column.id) ? "" : "text-center"}`}
                   key={h.id}
                   onClick={h.column.getToggleSortingHandler()}
                   style={{ width: h.getSize() }}
@@ -264,7 +273,7 @@ export default function PlayerTable({
               <tr className="transition-colors hover:bg-[#1A1F1E]" key={row.id}>
                 {row.getVisibleCells().map((cell) => (
                   <td
-                    className="overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2"
+                    className={`overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 ${LEFT_ALIGNED.has(cell.column.id) ? "" : "text-center"}`}
                     key={cell.id}
                     style={{ width: cell.column.getSize() }}
                   >
