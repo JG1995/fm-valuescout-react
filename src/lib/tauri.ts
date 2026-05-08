@@ -7,14 +7,14 @@ export function importCsv(path: string): Promise<ImportResponse> {
 }
 
 export function getRoleScores(params: {
-  position: string;
+  positions: string[];
   archetype: string;
   phase: string;
   positionGroup: string;
   comparisonPool: string;
 }): Promise<ArrayBuffer> {
   return invoke<ArrayBuffer>("get_role_scores", {
-    position: params.position,
+    positions: params.positions,
     archetype: params.archetype,
     phase: params.phase,
     positionGroup: params.positionGroup,

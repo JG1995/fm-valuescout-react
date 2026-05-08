@@ -1,4 +1,4 @@
-import { AlertCircle, ChevronDown, Search } from "lucide-react";
+import { AlertCircle, ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import PlayerTable from "@/features/scouting-view/player-table";
 import { deserializePlayerData } from "@/lib/arrow";
@@ -65,39 +65,58 @@ export function TransfersPage() {
     [archetypes, selectedGroup]
   );
 
-  async function handleSearch() {
+  useEffect(() => {
     if (!selectedArchetype) {
+      setPlayerData([]);
       return;
     }
 
-    setSearchLoading(true);
-    setErrorMessage("");
-    setStatus("ready");
+    const archetype = selectedArchetype;
+    let cancelled = false;
 
-    try {
-      const buffer = await getRoleScores({
-        position: selectedArchetype.positions[0] ?? "",
-        archetype: selectedArchetype.name,
-        phase: selectedArchetype.phase,
-        positionGroup: selectedArchetype.position_group,
-        comparisonPool,
-      });
-      const rows = deserializePlayerData(buffer);
-      setPlayerData(rows);
-      setStatus("results");
-    } catch (err) {
-      const msg = String(err);
-      if (msg.includes("No data imported")) {
-        setStatus("no-data");
-        setErrorMessage("No data imported yet. Go to the import page first.");
-      } else {
-        setStatus("error");
-        setErrorMessage(msg);
+    async function fetchData() {
+      setSearchLoading(true);
+      setErrorMessage("");
+
+      try {
+        const buffer = await getRoleScores({
+          positions: archetype.positions,
+          archetype: archetype.name,
+          phase: archetype.phase,
+          positionGroup: archetype.position_group,
+          comparisonPool,
+        });
+        if (cancelled) {
+          return;
+        }
+        const rows = deserializePlayerData(buffer);
+        setPlayerData(rows);
+        setStatus("results");
+      } catch (err) {
+        if (cancelled) {
+          return;
+        }
+        const msg = String(err);
+        if (msg.includes("No data imported")) {
+          setStatus("no-data");
+          setErrorMessage("No data imported yet. Go to the import page first.");
+        } else {
+          setStatus("error");
+          setErrorMessage(msg);
+        }
+      } finally {
+        if (!cancelled) {
+          setSearchLoading(false);
+        }
       }
-    } finally {
-      setSearchLoading(false);
     }
-  }
+
+    fetchData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedArchetype, comparisonPool]);
 
   const selectClass =
     "rounded-md border border-[#242928] bg-[#1A1F1E] px-3 py-2 text-[#E1E3E1] text-sm outline-none transition-colors focus:border-[#00FF88]/50 appearance-none w-full pr-8";
@@ -170,37 +189,50 @@ export function TransfersPage() {
             <ChevronDown className="pointer-events-none absolute right-2 bottom-2.5 h-4 w-4 -translate-y-1/2 text-[#849585]" />
           </div>
 
-          {/* Comparison Pool Dropdown */}
-          <div className="relative w-44">
-            <label
-              className="block pb-1 font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest"
-              htmlFor="comparison-pool-select"
-            >
+          {/* Comparison Pool Toggle */}
+          <div className="flex flex-col gap-1">
+            <span className="font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest">
               Compare vs
-            </label>
-            <select
-              className={selectClass}
+            </span>
+            <button
+              aria-checked={comparisonPool === "position"}
+              className="relative h-7 w-44 rounded-full bg-[#1A1F1E] ring-1 ring-[#242928]"
               disabled={archetypes.length === 0}
-              id="comparison-pool-select"
-              onChange={(e) => setComparisonPool(e.target.value)}
-              value={comparisonPool}
+              onClick={() =>
+                setComparisonPool(
+                  comparisonPool === "position" ? "all" : "position"
+                )
+              }
+              role="switch"
+              type="button"
             >
-              <option value="position">Same Position</option>
-              <option value="all">All Players</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2 bottom-2.5 h-4 w-4 -translate-y-1/2 text-[#849585]" />
+              <span
+                className={`absolute top-1 h-5 w-20 rounded-full bg-[#00FF88] transition-all duration-200 ${
+                  comparisonPool === "position"
+                    ? "left-1"
+                    : "left-[calc(100%-84px)]"
+                }`}
+              />
+              <span className="absolute inset-0 flex items-center justify-between px-3 font-semibold text-[11px] uppercase tracking-wide">
+                <span
+                  className={
+                    comparisonPool === "position"
+                      ? "text-black"
+                      : "text-[#849585]"
+                  }
+                >
+                  Position
+                </span>
+                <span
+                  className={
+                    comparisonPool === "all" ? "text-black" : "text-[#849585]"
+                  }
+                >
+                  All
+                </span>
+              </span>
+            </button>
           </div>
-
-          {/* Search Button */}
-          <button
-            className="flex items-center gap-2 rounded-md bg-[#00FF88] px-5 py-2 font-semibold text-black text-sm transition-opacity hover:opacity-90 disabled:opacity-50"
-            disabled={!selectedArchetype || searchLoading}
-            onClick={handleSearch}
-            type="button"
-          >
-            <Search className="h-4 w-4" />
-            {searchLoading ? "Loading…" : "Search"}
-          </button>
         </div>
 
         {/* Feedback states */}
@@ -220,6 +252,10 @@ export function TransfersPage() {
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF4D4D]" />
             <p className="text-[#E1E3E1] text-sm">{errorMessage}</p>
           </div>
+        )}
+
+        {searchLoading && (
+          <p className="text-[#B9CBB9] text-sm">Loading player data…</p>
         )}
 
         {/* Results table */}

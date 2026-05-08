@@ -1,6 +1,7 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use arrow::array::{Array, Float64Array, Int32Array, Int64Array};
@@ -15,7 +16,8 @@ use fm_valuescout::archetype_loader::MetricWeight;
 use fm_valuescout::arrow_ipc::serialize_ipc;
 use fm_valuescout::ingest::ingest_csv;
 use fm_valuescout::percentile::{
-    compute_percentiles, compute_percentiles_by_position, filter_by_position, DEFAULT_INVERT_COLUMNS,
+    compute_percentiles, compute_percentiles_by_position, filter_by_positions,
+    DEFAULT_INVERT_COLUMNS,
 };
 use fm_valuescout::scoring::{
     compute_all_archetype_scores, compute_cost_pct_array, compute_quality_score,
@@ -84,7 +86,7 @@ async fn import_csv(
 #[tauri::command]
 fn get_role_scores(
     state: State<AppState>,
-    position: String,
+    positions: Vec<String>,
     archetype: String,
     phase: String,
     position_group: String,
@@ -96,7 +98,6 @@ fn get_role_scores(
         .map_err(|e| format!("State lock error: {e}"))?;
     let data = guard.as_ref().ok_or("No data imported")?;
 
-    // 0. Find the archetype definition — match on all three key fields
     let archetype_def = state
         .archetypes
         .iter()
@@ -109,20 +110,25 @@ fn get_role_scores(
             )
         })?;
 
-    // 1. Filter raw data to the requested position
-    let filtered = filter_by_position(&data.raw, &position);
+    let filtered = filter_by_positions(&data.raw, &positions);
 
-    // 2. Get precomputed percentiles for the chosen comparison pool
     let percentiles = match comparison_pool.as_str() {
-        "all" => &data.percentiles_all,
-        "position" => data
-            .percentiles_by_position
-            .get(&position)
-            .unwrap_or(&data.percentiles_all),
-        _ => &data.percentiles_all,
+        "all" => Cow::Borrowed(&data.percentiles_all),
+        "position" if positions.len() == 1 => {
+            let pos = &positions[0];
+            Cow::Borrowed(
+                data.percentiles_by_position
+                    .get(pos)
+                    .unwrap_or(&data.percentiles_all),
+            )
+        }
+        "position" => {
+            let computed = compute_percentiles(&filtered, &filtered, DEFAULT_INVERT_COLUMNS);
+            Cow::Owned(computed)
+        }
+        _ => Cow::Borrowed(&data.percentiles_all),
     };
 
-    // 3. Validate the archetype has precomputed scores (composite key)
     let _scores = data
         .archetype_scores
         .get(&(archetype.clone(), phase.clone(), position_group.clone()))
@@ -132,9 +138,7 @@ fn get_role_scores(
             )
         })?;
 
-    // 4. Build result batch: join filtered + percentiles + scores on uid,
-    //    keeping only the columns the frontend needs
-    let result = build_result_batch(&filtered, percentiles, &archetype_def.metrics)?;
+    let result = build_result_batch(&filtered, &percentiles, &archetype_def.metrics)?;
 
     let ipc_bytes = serialize_ipc(&result).map_err(|e| e.to_string())?;
     Ok(Response::new(ipc_bytes))
