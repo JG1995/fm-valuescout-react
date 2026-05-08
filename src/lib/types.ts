@@ -24,6 +24,7 @@ export interface PlayerRow {
   nation: string;
   positions: string;
   quality_score: number;
+  second_nation: string;
   transfer_value: number | null;
   uid: number;
   value_score: number;

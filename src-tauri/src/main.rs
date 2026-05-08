@@ -187,6 +187,10 @@ fn build_result_batch(
         .schema()
         .index_of("nation")
         .map_err(|_| "filtered batch missing 'nation'".to_string())?;
+    let second_nation_idx = filtered
+        .schema()
+        .index_of("second_nation")
+        .map_err(|_| "filtered batch missing 'second_nation'".to_string())?;
     let transfer_value_idx = filtered
         .schema()
         .index_of("transfer_value")
@@ -250,6 +254,7 @@ fn build_result_batch(
         Field::new("name", DataType::Utf8, false),
         Field::new("club", DataType::Utf8, false),
         Field::new("nation", DataType::Utf8, false),
+        Field::new("second_nation", DataType::Utf8, false),
         Field::new("positions", DataType::Utf8, false),
         Field::new("age", DataType::Int32, false),
         Field::new("transfer_value", DataType::Int32, true),
@@ -264,6 +269,7 @@ fn build_result_batch(
         filtered.column(name_idx).clone(),
         filtered.column(club_idx).clone(),
         filtered.column(nation_idx).clone(),
+        filtered.column(second_nation_idx).clone(),
         filtered.column(positions_idx).clone(),
         filtered.column(age_idx).clone(),
         filtered.column(transfer_value_idx).clone(),

@@ -9,6 +9,7 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { nationToFlagClass } from "@/lib/nations";
 import type { PlayerRow } from "@/lib/types";
 
 const columnHelper = createColumnHelper<PlayerRow>();
@@ -77,12 +78,33 @@ export default function PlayerTable({
           );
         },
       }),
-      columnHelper.accessor("nation", {
+      columnHelper.display({
+        id: "nation",
         header: "Nat",
-        size: 60,
-        cell: (ctx) => (
-          <span className="text-[#B9CBB9] text-[13px]">{ctx.getValue()}</span>
-        ),
+        size: 70,
+        sortingFn: (rowA, rowB) =>
+          rowA.original.nation.localeCompare(rowB.original.nation),
+        cell: (ctx) => {
+          const { nation, second_nation } = ctx.row.original;
+          const mainClass = nationToFlagClass(nation);
+          const secondClass = second_nation
+            ? nationToFlagClass(second_nation)
+            : null;
+          if (!mainClass) {
+            return <span className="text-[#B9CBB9] text-[13px]">{nation}</span>;
+          }
+          return (
+            <span className="inline-flex items-center gap-1">
+              <span className={mainClass} />
+              {secondClass && (
+                <span
+                  className={secondClass}
+                  style={{ opacity: 0.7, transform: "scale(0.85)" }}
+                />
+              )}
+            </span>
+          );
+        },
       }),
       columnHelper.accessor("positions", {
         header: "Positions",
