@@ -44,7 +44,7 @@ function formatValue(val: number | null): string {
   if (val === null || val === 0) {
     return "N/A";
   }
-  return `€${val}M`;
+  return `€${val.toLocaleString()}`;
 }
 
 function formatApps(start: number, sub: number): string {
@@ -124,7 +124,7 @@ export default function PlayerTable({
       }),
       columnHelper.accessor("transfer_value", {
         header: "Value",
-        size: 80,
+        size: 100,
         cell: (ctx) => (
           <span className="text-[#B9CBB9] text-[13px]">
             {formatValue(ctx.getValue())}
