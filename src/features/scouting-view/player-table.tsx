@@ -53,6 +53,53 @@ function ScoreBadge({ value }: { value: number }) {
   );
 }
 
+function formatMetricValue(value: number, metricName: string): string {
+  if (metricName.endsWith("_ratio")) {
+    return `${(value * 100).toFixed(1)}%`;
+  }
+  if (metricName.endsWith("_percentage")) {
+    return `${value.toFixed(1)}%`;
+  }
+  if (metricName === "average_rating") {
+    return value.toFixed(2);
+  }
+  if (metricName.includes("distance_covered")) {
+    return `${value.toFixed(2)} km`;
+  }
+  if (metricName.includes("_per_90") || metricName.endsWith("_per_shot")) {
+    return value.toFixed(2);
+  }
+  if (Math.abs(value - Math.round(value)) < 1e-6) {
+    return Math.round(value).toString();
+  }
+  return value.toFixed(2);
+}
+
+function MetricCell({
+  rawValue,
+  pctValue,
+  metricName,
+}: {
+  rawValue: number;
+  pctValue?: number;
+  metricName: string;
+}) {
+  const tier = getMetricTier(pctValue ?? 0);
+  const styles: Record<string, string> = {
+    elite: "bg-[#FFD700]/10 text-[#FFD700]",
+    high: "bg-[#00FF88]/10 text-[#00FF88]",
+    mid: "bg-[#8E9593]/10 text-[#8E9593]",
+    low: "bg-[#FF4D4D]/10 text-[#FF4D4D]",
+  };
+  return (
+    <div
+      className={`inline-block min-w-[3rem] rounded px-2 py-1 text-center font-bold text-[12px] leading-none ${styles[tier]}`}
+    >
+      {formatMetricValue(rawValue, metricName)}
+    </div>
+  );
+}
+
 function formatValue(val: PlayerRow["transfer_value"]): string {
   if (val == null || val === 0) {
     return "N/A";
@@ -182,11 +229,18 @@ export default function PlayerTable({
         header: m.metric_name.replace(/_/g, " "),
         size: 90,
         cell: (ctx) => {
-          const val = ctx.getValue();
-          return typeof val === "number" ? (
-            <ScoreBadge value={val} />
-          ) : (
-            <span className="text-[#B9CBB9] text-[13px]">—</span>
+          const rawVal = ctx.getValue();
+          if (typeof rawVal !== "number") {
+            return <span className="text-[#B9CBB9] text-[13px]">—</span>;
+          }
+          const row = ctx.row.original;
+          const pctVal = row[`${m.metric_name}_pct`] as number | undefined;
+          return (
+            <MetricCell
+              metricName={m.metric_name}
+              pctValue={pctVal}
+              rawValue={rawVal}
+            />
           );
         },
       })

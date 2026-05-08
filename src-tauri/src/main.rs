@@ -155,7 +155,8 @@ fn get_archetypes(state: State<AppState>) -> Result<Vec<fm_valuescout::archetype
 ///   - Player identity: uid, name, club, nation, positions, age, transfer_value,
 ///     appearances_start, appearances_sub
 ///   - Scores: quality_score, value_score
-///   - Archetype-relevant metric percentiles (prunes the full 157-column schema)
+///   - Archetype-relevant metric raw values + computed percentile columns
+///     (each metric gets both `{metric_name}` for raw value and `{metric_name}_pct` for percentile)
 fn build_result_batch(
     filtered: &RecordBatch,
     percentiles: &RecordBatch,
@@ -222,11 +223,29 @@ fn build_result_batch(
         })
         .collect::<Result<Vec<_>, String>>()?;
 
+    let raw_metric_indices: Vec<usize> = archetype_metrics
+        .iter()
+        .map(|m| {
+            filtered
+                .schema()
+                .index_of(&m.metric_name)
+                .map_err(|_| {
+                    format!(
+                        "Metric '{}' (from archetype definition) not found in filtered data schema",
+                        m.metric_name
+                    )
+                })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+
     let cost_pcts = compute_cost_pct_array(filtered);
 
     let mut quality_builder = arrow::array::Float64Builder::with_capacity(num_rows);
     let mut value_builder = arrow::array::Float64Builder::with_capacity(num_rows);
-    let mut metric_builders: Vec<arrow::array::Float64Builder> = (0..archetype_metrics.len())
+    let mut pct_metric_builders: Vec<arrow::array::Float64Builder> = (0..archetype_metrics.len())
+        .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
+        .collect();
+    let mut raw_metric_builders: Vec<arrow::array::Float64Builder> = (0..archetype_metrics.len())
         .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
         .collect();
 
@@ -245,7 +264,15 @@ fn build_result_batch(
         value_builder.append_value(value);
 
         for (i, &col_idx) in pct_metric_indices.iter().enumerate() {
-            metric_builders[i].append_value(read_f64_at(percentiles, col_idx, p_row));
+            pct_metric_builders[i].append_value(read_f64_at(percentiles, col_idx, p_row));
+        }
+        for (i, &raw_idx) in raw_metric_indices.iter().enumerate() {
+            let raw_col = filtered.column(raw_idx);
+            if raw_col.is_null(row) {
+                raw_metric_builders[i].append_null();
+            } else {
+                raw_metric_builders[i].append_value(read_f64_at(filtered, raw_idx, row));
+            }
         }
     }
 
@@ -281,7 +308,9 @@ fn build_result_batch(
 
     for (i, mw) in archetype_metrics.iter().enumerate() {
         fields.push(Field::new(&mw.metric_name, DataType::Float64, true));
-        columns.push(Arc::new(metric_builders[i].finish()));
+        columns.push(Arc::new(raw_metric_builders[i].finish()));
+        fields.push(Field::new(&format!("{}_pct", mw.metric_name), DataType::Float64, true));
+        columns.push(Arc::new(pct_metric_builders[i].finish()));
     }
 
     let schema = Arc::new(Schema::new(fields));
