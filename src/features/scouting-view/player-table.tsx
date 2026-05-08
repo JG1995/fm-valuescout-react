@@ -36,7 +36,7 @@ function getMetricTier(value: number): "high" | "mid" | "low" | "elite" {
   return "low";
 }
 
-function ScoreBadge({ value }: { value: number }) {
+export function ScoreBadge({ value }: { value: number }) {
   const tier = getMetricTier(value);
   const styles: Record<string, string> = {
     elite: "bg-[#FFD700]/10 text-[#FFD700]",

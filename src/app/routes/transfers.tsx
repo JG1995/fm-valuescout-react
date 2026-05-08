@@ -1,6 +1,7 @@
 import { AlertCircle, ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import PlayerTable from "@/features/scouting-view/player-table";
+import Podium from "@/features/scouting-view/podium";
 import { deserializePlayerData } from "@/lib/arrow";
 import { getArchetypes, getRoleScores } from "@/lib/tauri";
 import type { Archetype, PlayerRow } from "@/lib/types";
@@ -283,12 +284,21 @@ export function TransfersPage() {
           <p className="text-[#B9CBB9] text-sm">Loading player data…</p>
         )}
 
-        {/* Results table */}
+        {/* Results */}
         {status === "results" && playerData.length > 0 && (
-          <PlayerTable
-            data={playerData}
-            metrics={selectedArchetype?.metrics ?? []}
-          />
+          <>
+            <div className="grid grid-cols-2 gap-6">
+              <div />
+              <Podium
+                archetypeName={selectedArchetype?.label ?? ""}
+                players={playerData}
+              />
+            </div>
+            <PlayerTable
+              data={playerData}
+              metrics={selectedArchetype?.metrics ?? []}
+            />
+          </>
         )}
 
         {status === "results" && playerData.length === 0 && (
