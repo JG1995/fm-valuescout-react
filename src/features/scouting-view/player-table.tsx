@@ -40,9 +40,12 @@ function ScoreBadge({ value }: { value: number }) {
   );
 }
 
-function formatValue(val: number | null): string {
-  if (val === null || val === 0) {
+function formatValue(val: PlayerRow["transfer_value"]): string {
+  if (val == null || val === 0) {
     return "N/A";
+  }
+  if (val === 9_007_199_254_740_991 || val === 9_007_199_254_740_991n) {
+    return "Not for Sale";
   }
   return `€${val.toLocaleString()}`;
 }

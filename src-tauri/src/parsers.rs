@@ -4,19 +4,22 @@ pub fn parse_height(raw: &str) -> Option<i32> {
         .and_then(|without_unit| without_unit.parse().ok())
 }
 
-fn parse_money_amount(raw: &str) -> Option<i32> {
+fn parse_money_amount(raw: &str) -> Option<i64> {
     if let Some(millions) = raw.strip_suffix('M') {
         let parsed: f64 = millions.trim().parse().ok()?;
-        Some((parsed * 1_000_000.0) as i32)
+        Some((parsed * 1_000_000.0) as i64)
     } else if let Some(thousands) = raw.strip_suffix('K') {
         let parsed: f64 = thousands.trim().parse().ok()?;
-        Some((parsed * 1_000.0) as i32)
+        Some((parsed * 1_000.0) as i64)
     } else {
         raw.trim().parse().ok()
     }
 }
 
-pub fn parse_transfer_value(raw: &str) -> Option<i32> {
+pub fn parse_transfer_value(raw: &str) -> Option<i64> {
+    if raw.trim().eq_ignore_ascii_case("not for sale") {
+        return Some(9_007_199_254_740_991);
+    }
     let stripped = raw.trim().strip_prefix('€')?;
     let upper_bound = if let Some((_, high)) = stripped.split_once(" - ") {
         high.trim()
@@ -27,7 +30,7 @@ pub fn parse_transfer_value(raw: &str) -> Option<i32> {
     parse_money_amount(upper_bound)
 }
 
-pub fn parse_wage(raw: &str) -> Option<(i32, Option<String>)> {
+pub fn parse_wage(raw: &str) -> Option<(i64, Option<String>)> {
     let stripped = raw.trim().strip_prefix('€')?;
     let (amount_part, period) = match stripped.split_once(' ') {
         Some((amount, trailing)) if !trailing.starts_with('K') && !trailing.starts_with('M') => {
@@ -213,7 +216,10 @@ mod tests {
 
     #[test]
     fn test_parse_transfer_not_for_sale() {
-        assert_eq!(parse_transfer_value("Not for Sale"), None);
+        assert_eq!(
+            parse_transfer_value("Not for Sale"),
+            Some(9_007_199_254_740_991)
+        );
     }
 
     #[test]

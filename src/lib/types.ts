@@ -25,7 +25,7 @@ export interface PlayerRow {
   positions: string;
   quality_score: number;
   second_nation: string;
-  transfer_value: number | null;
+  transfer_value: number | bigint | null;
   uid: number;
   value_score: number;
   [metric: string]: unknown;

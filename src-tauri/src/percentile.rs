@@ -1,6 +1,6 @@
 use arrow::array::{
-    Array, BooleanArray, BooleanBuilder, Float64Array, Float64Builder, Int32Array, ListArray,
-    StringArray,
+    Array, BooleanArray, BooleanBuilder, Float64Array, Float64Builder, Int32Array, Int64Array,
+    ListArray, StringArray,
 };
 use arrow::compute::filter_record_batch;
 use arrow::datatypes::{DataType, Field, Schema};
@@ -258,6 +258,13 @@ fn extract_f64_values(array: &dyn Array) -> Vec<f64> {
             .iter()
             .map(|v| v.unwrap_or(0) as f64)
             .collect(),
+        DataType::Int64 => array
+            .as_any()
+            .downcast_ref::<Int64Array>()
+            .expect("Int64Array expected")
+            .iter()
+            .map(|v| v.unwrap_or(0) as f64)
+            .collect(),
         DataType::Float64 => array
             .as_any()
             .downcast_ref::<Float64Array>()
@@ -276,6 +283,11 @@ fn get_f64(array: &dyn Array, index: usize) -> f64 {
             .as_any()
             .downcast_ref::<Int32Array>()
             .expect("Int32Array expected")
+            .value(index) as f64,
+        DataType::Int64 => array
+            .as_any()
+            .downcast_ref::<Int64Array>()
+            .expect("Int64Array expected")
             .value(index) as f64,
         DataType::Float64 => array
             .as_any()

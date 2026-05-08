@@ -257,7 +257,7 @@ fn build_result_batch(
         Field::new("second_nation", DataType::Utf8, false),
         Field::new("positions", DataType::Utf8, false),
         Field::new("age", DataType::Int32, false),
-        Field::new("transfer_value", DataType::Int32, true),
+        Field::new("transfer_value", DataType::Int64, true),
         Field::new("appearances_start", DataType::Int32, false),
         Field::new("appearances_sub", DataType::Int32, false),
         Field::new("quality_score", DataType::Float64, false),
@@ -332,6 +332,11 @@ fn read_f64_at(batch: &RecordBatch, col_idx: usize, row: usize) -> f64 {
             .as_any()
             .downcast_ref::<Int32Array>()
             .expect("Int32Array expected")
+            .value(row) as f64,
+        DataType::Int64 => col
+            .as_any()
+            .downcast_ref::<Int64Array>()
+            .expect("Int64Array expected")
             .value(row) as f64,
         _ => 0.0,
     }

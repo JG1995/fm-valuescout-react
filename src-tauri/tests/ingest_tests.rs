@@ -83,8 +83,8 @@ fn test_ingest_happy_path() {
     let name_arr = batch.column(name_idx).as_any().downcast_ref::<StringArray>().unwrap();
     let height_arr = batch.column(height_idx).as_any().downcast_ref::<Int32Array>().unwrap();
     let goals_arr = batch.column(goals_idx).as_any().downcast_ref::<Int32Array>().unwrap();
-    let wage_arr = batch.column(wage_idx).as_any().downcast_ref::<Int32Array>().unwrap();
-    let transfer_arr = batch.column(transfer_idx).as_any().downcast_ref::<Int32Array>().unwrap();
+    let wage_arr = batch.column(wage_idx).as_any().downcast_ref::<Int64Array>().unwrap();
+    let transfer_arr = batch.column(transfer_idx).as_any().downcast_ref::<Int64Array>().unwrap();
     let app_start_arr = batch.column(appearance_start_idx).as_any().downcast_ref::<Int32Array>().unwrap();
     let clean_sheets_arr = batch.column(clean_sheets_idx).as_any().downcast_ref::<Int32Array>().unwrap();
     let passes_attempted_arr = batch.column(passes_attempted_idx).as_any().downcast_ref::<Int32Array>().unwrap();

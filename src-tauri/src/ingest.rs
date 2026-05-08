@@ -42,8 +42,8 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
     let mut right_foot_builder = StringBuilder::new();
     let mut current_ability_builder = Int32Builder::new();
     let mut potential_ability_builder = Int32Builder::new();
-    let mut transfer_value_builder = Int32Builder::new();
-    let mut wage_builder = Int32Builder::new();
+    let mut transfer_value_builder = Int64Builder::new();
+    let mut wage_builder = Int64Builder::new();
     let mut contract_expiry_builder = StringBuilder::new();
     let mut appearances_start_builder = Int32Builder::new();
     let mut appearances_sub_builder = Int32Builder::new();

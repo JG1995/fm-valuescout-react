@@ -98,7 +98,7 @@ fn test_not_for_sale_transfer_value() {
     let row = parse_row("2000115202");
     assert_eq!(row.name, "Désiré Doué");
     assert_eq!(row.positions_list, vec!["AM_C", "AM_L", "AM_R"]);
-    assert_eq!(row.transfer_value, None);
+    assert_eq!(row.transfer_value, Some(9_007_199_254_740_991));
     assert_eq!(row.wage, Some(125_000));
 }
 
