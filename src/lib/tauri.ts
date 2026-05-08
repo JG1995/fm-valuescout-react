@@ -22,6 +22,28 @@ export function getRoleScores(params: {
   });
 }
 
+export function getDualRoleScores(params: {
+  positions: string[];
+  comparisonPool: string;
+  ipArchetype?: string;
+  ipPhase?: string;
+  ipPositionGroup?: string;
+  opArchetype?: string;
+  opPhase?: string;
+  opPositionGroup?: string;
+}): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("get_dual_role_scores", {
+    positions: params.positions,
+    comparisonPool: params.comparisonPool,
+    ipArchetype: params.ipArchetype ?? null,
+    ipPhase: params.ipPhase ?? null,
+    ipPositionGroup: params.ipPositionGroup ?? null,
+    opArchetype: params.opArchetype ?? null,
+    opPhase: params.opPhase ?? null,
+    opPositionGroup: params.opPositionGroup ?? null,
+  });
+}
+
 export function getArchetypes(): Promise<Archetype[]> {
   return invoke<Archetype[]>("get_archetypes");
 }

@@ -116,10 +116,12 @@ function formatApps(start: number, sub: number): string {
 
 export default function PlayerTable({
   data,
-  metrics,
+  inPossession,
+  outPossession,
 }: {
   data: PlayerRow[];
-  metrics: { metric_name: string; weight: number }[];
+  inPossession?: { metrics: { metric_name: string; weight: number }[] };
+  outPossession?: { metrics: { metric_name: string; weight: number }[] };
 }) {
   const columns = useMemo(() => {
     const fixed = [
@@ -223,31 +225,56 @@ export default function PlayerTable({
       }),
     ];
 
-    const dynamic = metrics.map((m) =>
-      columnHelper.accessor(m.metric_name, {
-        id: m.metric_name,
-        header: m.metric_name.replace(/_/g, " "),
-        size: 90,
-        cell: (ctx) => {
-          const rawVal = ctx.getValue();
-          if (typeof rawVal !== "number") {
-            return <span className="text-[#B9CBB9] text-[13px]">—</span>;
-          }
-          const row = ctx.row.original;
-          const pctVal = row[`${m.metric_name}_pct`] as number | undefined;
-          return (
-            <MetricCell
-              metricName={m.metric_name}
-              pctValue={pctVal}
-              rawValue={rawVal}
-            />
-          );
-        },
-      })
-    );
+    function buildMetricColumns(
+      prefix: string,
+      metrics: { metric_name: string; weight: number }[]
+    ) {
+      return metrics.map((m) => {
+        const accessor = `${prefix}${m.metric_name}`;
+        const pctField = `${accessor}_pct`;
+        return columnHelper.accessor(accessor, {
+          id: accessor,
+          header: m.metric_name.replace(/_/g, " "),
+          size: 90,
+          cell: (ctx) => {
+            const rawVal = ctx.getValue();
+            if (typeof rawVal !== "number") {
+              return <span className="text-[#B9CBB9] text-[13px]">—</span>;
+            }
+            const row = ctx.row.original;
+            const pctVal = row[pctField] as number | undefined;
+            return (
+              <MetricCell
+                metricName={m.metric_name}
+                pctValue={pctVal}
+                rawValue={rawVal}
+              />
+            );
+          },
+        });
+      });
+    }
+
+    const ipMetrics = inPossession?.metrics ?? [];
+    const opMetrics = outPossession?.metrics ?? [];
+
+    const ipColumns = buildMetricColumns("ip_", ipMetrics);
+    const opColumns = buildMetricColumns("op_", opMetrics);
+
+    const divider = columnHelper.display({
+      id: "__phase_divider__",
+      header: "",
+      size: 2,
+      cell: () => null,
+    });
+
+    const dynamic =
+      ipColumns.length > 0 && opColumns.length > 0
+        ? [...ipColumns, divider, ...opColumns]
+        : [...ipColumns, ...opColumns];
 
     return [...fixed, ...dynamic];
-  }, [metrics]);
+  }, [inPossession, outPossession]);
 
   const [sorting, setSorting] = useState<SortingState>([
     { id: "quality_score", desc: true },
@@ -299,7 +326,11 @@ export default function PlayerTable({
             >
               {hg.headers.map((h) => (
                 <th
-                  className={`cursor-pointer select-none px-3 py-3 font-medium ${LEFT_ALIGNED.has(h.column.id) ? "" : "text-center"}`}
+                  className={
+                    h.column.id === "__phase_divider__"
+                      ? "w-[2px] min-w-[2px] p-0"
+                      : `cursor-pointer select-none px-3 py-3 font-medium ${LEFT_ALIGNED.has(h.column.id) ? "" : "text-center"}`
+                  }
                   key={h.id}
                   onClick={h.column.getToggleSortingHandler()}
                   style={{ width: h.getSize() }}
@@ -330,7 +361,11 @@ export default function PlayerTable({
               <tr className="transition-colors hover:bg-[#1A1F1E]" key={row.id}>
                 {row.getVisibleCells().map((cell) => (
                   <td
-                    className={`overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 ${LEFT_ALIGNED.has(cell.column.id) ? "" : "text-center"}`}
+                    className={
+                      cell.column.id === "__phase_divider__"
+                        ? "w-[2px] min-w-[2px] bg-[#242928] p-0"
+                        : `overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 ${LEFT_ALIGNED.has(cell.column.id) ? "" : "text-center"}`
+                    }
                     key={cell.id}
                     style={{ width: cell.column.getSize() }}
                   >

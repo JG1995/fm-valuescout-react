@@ -144,6 +144,74 @@ fn get_role_scores(
     Ok(Response::new(ipc_bytes))
 }
 
+#[tauri::command]
+fn get_dual_role_scores(
+    state: State<AppState>,
+    positions: Vec<String>,
+    comparison_pool: String,
+    ip_archetype: Option<String>,
+    ip_phase: Option<String>,
+    ip_position_group: Option<String>,
+    op_archetype: Option<String>,
+    op_phase: Option<String>,
+    op_position_group: Option<String>,
+) -> Result<Response, String> {
+    let guard = state
+        .players
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?;
+    let data = guard.as_ref().ok_or("No data imported")?;
+
+    let filtered = filter_by_positions(&data.raw, &positions);
+
+    let percentiles = match comparison_pool.as_str() {
+        "all" => Cow::Borrowed(&data.percentiles_all),
+        "position" if positions.len() == 1 => {
+            let pos = &positions[0];
+            Cow::Borrowed(
+                data.percentiles_by_position
+                    .get(pos)
+                    .unwrap_or(&data.percentiles_all),
+            )
+        }
+        "position" => {
+            let computed = compute_percentiles(&filtered, &filtered, DEFAULT_INVERT_COLUMNS);
+            Cow::Owned(computed)
+        }
+        _ => Cow::Borrowed(&data.percentiles_all),
+    };
+
+    let ip_metrics: Option<Vec<MetricWeight>> = match (&ip_archetype, &ip_phase, &ip_position_group)
+    {
+        (Some(name), Some(phase), Some(group)) => state
+            .archetypes
+            .iter()
+            .find(|a| a.name == *name && a.phase == *phase && a.position_group == *group)
+            .map(|a| a.metrics.clone()),
+        _ => None,
+    };
+
+    let op_metrics: Option<Vec<MetricWeight>> = match (&op_archetype, &op_phase, &op_position_group)
+    {
+        (Some(name), Some(phase), Some(group)) => state
+            .archetypes
+            .iter()
+            .find(|a| a.name == *name && a.phase == *phase && a.position_group == *group)
+            .map(|a| a.metrics.clone()),
+        _ => None,
+    };
+
+    let result = build_dual_result_batch(
+        &filtered,
+        &percentiles,
+        ip_metrics.as_deref(),
+        op_metrics.as_deref(),
+    )?;
+
+    let ipc_bytes = serialize_ipc(&result).map_err(|e| e.to_string())?;
+    Ok(Response::new(ipc_bytes))
+}
+
 /// Return the full list of loaded archetypes so the frontend can
 /// populate the position-group and archetype dropdowns.
 #[tauri::command]
@@ -318,6 +386,295 @@ fn build_result_batch(
         .map_err(|e| format!("Failed to construct result RecordBatch: {e}"))
 }
 
+/// Build a result batch for two (optionally selected) archetypes.
+/// Returns individual quality/value scores for each archetype so the frontend
+/// can blend them in real time via the weight slider. Metrics from each
+/// archetype are prefixed `ip_` / `op_` and grouped together.
+fn build_dual_result_batch(
+    filtered: &RecordBatch,
+    percentiles: &RecordBatch,
+    ip_metrics: Option<&[MetricWeight]>,
+    op_metrics: Option<&[MetricWeight]>,
+) -> Result<RecordBatch, String> {
+    let num_rows = filtered.num_rows();
+
+    let uid_idx = filtered
+        .schema()
+        .index_of("uid")
+        .map_err(|_| "filtered batch missing 'uid'".to_string())?;
+    let name_idx = filtered
+        .schema()
+        .index_of("name")
+        .map_err(|_| "filtered batch missing 'name'".to_string())?;
+    let age_idx = filtered
+        .schema()
+        .index_of("age")
+        .map_err(|_| "filtered batch missing 'age'".to_string())?;
+    let club_idx = filtered
+        .schema()
+        .index_of("club")
+        .map_err(|_| "filtered batch missing 'club'".to_string())?;
+    let positions_idx = filtered
+        .schema()
+        .index_of("positions")
+        .map_err(|_| "filtered batch missing 'positions'".to_string())?;
+    let nation_idx = filtered
+        .schema()
+        .index_of("nation")
+        .map_err(|_| "filtered batch missing 'nation'".to_string())?;
+    let second_nation_idx = filtered
+        .schema()
+        .index_of("second_nation")
+        .map_err(|_| "filtered batch missing 'second_nation'".to_string())?;
+    let transfer_value_idx = filtered
+        .schema()
+        .index_of("transfer_value")
+        .map_err(|_| "filtered batch missing 'transfer_value'".to_string())?;
+    let appearances_start_idx = filtered
+        .schema()
+        .index_of("appearances_start")
+        .map_err(|_| "filtered batch missing 'appearances_start'".to_string())?;
+    let appearances_sub_idx = filtered
+        .schema()
+        .index_of("appearances_sub")
+        .map_err(|_| "filtered batch missing 'appearances_sub'".to_string())?;
+
+    let filtered_uids = downcast_uid_array(filtered, uid_idx)?;
+    let pct_map = build_uid_index_map(percentiles)?;
+    let cost_pcts = compute_cost_pct_array(filtered);
+
+    // ── Resolve metric column indices for each archetype ──────────────
+    let ip_pct_indices: Option<Vec<usize>> = ip_metrics.map(|m| {
+        m.iter()
+            .map(|mw| {
+                percentiles
+                    .schema()
+                    .index_of(&mw.metric_name)
+                    .map_err(|_| {
+                        format!(
+                            "In-Possession metric '{}' not found in percentiles",
+                            mw.metric_name
+                        )
+                    })
+            })
+            .collect::<Result<Vec<_>, String>>()
+    }).transpose()?;
+
+    let ip_raw_indices: Option<Vec<usize>> = ip_metrics.map(|m| {
+        m.iter()
+            .map(|mw| {
+                filtered
+                    .schema()
+                    .index_of(&mw.metric_name)
+                    .map_err(|_| {
+                        format!(
+                            "In-Possession metric '{}' not found in filtered data",
+                            mw.metric_name
+                        )
+                    })
+            })
+            .collect::<Result<Vec<_>, String>>()
+    }).transpose()?;
+
+    let op_pct_indices: Option<Vec<usize>> = op_metrics.map(|m| {
+        m.iter()
+            .map(|mw| {
+                percentiles
+                    .schema()
+                    .index_of(&mw.metric_name)
+                    .map_err(|_| {
+                        format!(
+                            "Out-of-Possession metric '{}' not found in percentiles",
+                            mw.metric_name
+                        )
+                    })
+            })
+            .collect::<Result<Vec<_>, String>>()
+    }).transpose()?;
+
+    let op_raw_indices: Option<Vec<usize>> = op_metrics.map(|m| {
+        m.iter()
+            .map(|mw| {
+                filtered
+                    .schema()
+                    .index_of(&mw.metric_name)
+                    .map_err(|_| {
+                        format!(
+                            "Out-of-Possession metric '{}' not found in filtered data",
+                            mw.metric_name
+                        )
+                    })
+            })
+            .collect::<Result<Vec<_>, String>>()
+    }).transpose()?;
+
+    // ── Compute quality/value per archetype per row ───────────────────
+    let ip_qualities: Option<Vec<f64>> = ip_metrics.map(|m| {
+        (0..num_rows)
+            .map(|row| {
+                let uid = filtered_uids.value(row);
+                let &p_row = pct_map.get(&uid).expect("uid in pct_map");
+                compute_quality_score(m, percentiles, p_row)
+            })
+            .collect()
+    });
+
+    let ip_values: Option<Vec<f64>> = ip_qualities.as_ref().map(|q| {
+        (0..num_rows)
+            .map(|row| compute_value_score(q[row], cost_pcts.value(row)))
+            .collect()
+    });
+
+    let op_qualities: Option<Vec<f64>> = op_metrics.map(|m| {
+        (0..num_rows)
+            .map(|row| {
+                let uid = filtered_uids.value(row);
+                let &p_row = pct_map.get(&uid).expect("uid in pct_map");
+                compute_quality_score(m, percentiles, p_row)
+            })
+            .collect()
+    });
+
+    let op_values: Option<Vec<f64>> = op_qualities.as_ref().map(|q| {
+        (0..num_rows)
+            .map(|row| compute_value_score(q[row], cost_pcts.value(row)))
+            .collect()
+    });
+
+    // ── Individual archetype score columns ────────────────────────────
+    let mut quality_ip_builder = arrow::array::Float64Builder::with_capacity(num_rows);
+    let mut value_ip_builder = arrow::array::Float64Builder::with_capacity(num_rows);
+    let mut quality_op_builder = arrow::array::Float64Builder::with_capacity(num_rows);
+    let mut value_op_builder = arrow::array::Float64Builder::with_capacity(num_rows);
+
+    for row in 0..num_rows {
+        match ip_qualities.as_ref().map(|v| v[row]) {
+            Some(q) => quality_ip_builder.append_value(q),
+            None => quality_ip_builder.append_null(),
+        }
+        match ip_values.as_ref().map(|v| v[row]) {
+            Some(v) => value_ip_builder.append_value(v),
+            None => value_ip_builder.append_null(),
+        }
+        match op_qualities.as_ref().map(|v| v[row]) {
+            Some(q) => quality_op_builder.append_value(q),
+            None => quality_op_builder.append_null(),
+        }
+        match op_values.as_ref().map(|v| v[row]) {
+            Some(v) => value_op_builder.append_value(v),
+            None => value_op_builder.append_null(),
+        }
+    }
+
+    // ── Build metric columns ──────────────────────────────────────────
+    let ip_count = ip_metrics.map_or(0, |m| m.len());
+    let op_count = op_metrics.map_or(0, |m| m.len());
+
+    let mut ip_raw_builders: Vec<arrow::array::Float64Builder> =
+        (0..ip_count).map(|_| arrow::array::Float64Builder::with_capacity(num_rows)).collect();
+    let mut ip_pct_builders: Vec<arrow::array::Float64Builder> =
+        (0..ip_count).map(|_| arrow::array::Float64Builder::with_capacity(num_rows)).collect();
+    let mut op_raw_builders: Vec<arrow::array::Float64Builder> =
+        (0..op_count).map(|_| arrow::array::Float64Builder::with_capacity(num_rows)).collect();
+    let mut op_pct_builders: Vec<arrow::array::Float64Builder> =
+        (0..op_count).map(|_| arrow::array::Float64Builder::with_capacity(num_rows)).collect();
+
+    for row in 0..num_rows {
+        let uid = filtered_uids.value(row);
+        let &p_row = pct_map.get(&uid).expect("uid in pct_map");
+
+        if let Some(ref indices) = ip_raw_indices {
+            for (i, &idx) in indices.iter().enumerate() {
+                let col = filtered.column(idx);
+                if col.is_null(row) {
+                    ip_raw_builders[i].append_null();
+                } else {
+                    ip_raw_builders[i].append_value(read_f64_at(filtered, idx, row));
+                }
+            }
+        }
+        if let Some(ref indices) = ip_pct_indices {
+            for (i, &idx) in indices.iter().enumerate() {
+                ip_pct_builders[i].append_value(read_f64_at(percentiles, idx, p_row));
+            }
+        }
+        if let Some(ref indices) = op_raw_indices {
+            for (i, &idx) in indices.iter().enumerate() {
+                let col = filtered.column(idx);
+                if col.is_null(row) {
+                    op_raw_builders[i].append_null();
+                } else {
+                    op_raw_builders[i].append_value(read_f64_at(filtered, idx, row));
+                }
+            }
+        }
+        if let Some(ref indices) = op_pct_indices {
+            for (i, &idx) in indices.iter().enumerate() {
+                op_pct_builders[i].append_value(read_f64_at(percentiles, idx, p_row));
+            }
+        }
+    }
+
+    // ── Assemble result ───────────────────────────────────────────────
+    let mut fields = vec![
+        Field::new("uid", DataType::Int64, false),
+        Field::new("name", DataType::Utf8, false),
+        Field::new("club", DataType::Utf8, false),
+        Field::new("nation", DataType::Utf8, false),
+        Field::new("second_nation", DataType::Utf8, false),
+        Field::new("positions", DataType::Utf8, false),
+        Field::new("age", DataType::Int32, false),
+        Field::new("transfer_value", DataType::Int64, true),
+        Field::new("appearances_start", DataType::Int32, false),
+        Field::new("appearances_sub", DataType::Int32, false),
+        Field::new("quality_score_ip", DataType::Float64, true),
+        Field::new("value_score_ip", DataType::Float64, true),
+        Field::new("quality_score_op", DataType::Float64, true),
+        Field::new("value_score_op", DataType::Float64, true),
+    ];
+
+    let mut columns: Vec<Arc<dyn Array>> = vec![
+        filtered.column(uid_idx).clone(),
+        filtered.column(name_idx).clone(),
+        filtered.column(club_idx).clone(),
+        filtered.column(nation_idx).clone(),
+        filtered.column(second_nation_idx).clone(),
+        filtered.column(positions_idx).clone(),
+        filtered.column(age_idx).clone(),
+        filtered.column(transfer_value_idx).clone(),
+        filtered.column(appearances_start_idx).clone(),
+        filtered.column(appearances_sub_idx).clone(),
+        Arc::new(quality_ip_builder.finish()),
+        Arc::new(value_ip_builder.finish()),
+        Arc::new(quality_op_builder.finish()),
+        Arc::new(value_op_builder.finish()),
+    ];
+
+    // In-Possession metric columns
+    if let Some(ref metrics) = ip_metrics {
+        for (i, mw) in metrics.iter().enumerate() {
+            fields.push(Field::new(&format!("ip_{}", mw.metric_name), DataType::Float64, true));
+            columns.push(Arc::new(ip_raw_builders[i].finish()));
+            fields.push(Field::new(&format!("ip_{}_pct", mw.metric_name), DataType::Float64, true));
+            columns.push(Arc::new(ip_pct_builders[i].finish()));
+        }
+    }
+
+    // Out-of-Possession metric columns
+    if let Some(ref metrics) = op_metrics {
+        for (i, mw) in metrics.iter().enumerate() {
+            fields.push(Field::new(&format!("op_{}", mw.metric_name), DataType::Float64, true));
+            columns.push(Arc::new(op_raw_builders[i].finish()));
+            fields.push(Field::new(&format!("op_{}_pct", mw.metric_name), DataType::Float64, true));
+            columns.push(Arc::new(op_pct_builders[i].finish()));
+        }
+    }
+
+    let schema = Arc::new(Schema::new(fields));
+    RecordBatch::try_new(schema, columns)
+        .map_err(|e| format!("Failed to construct dual result RecordBatch: {e}"))
+}
+
 // ── Small helpers ──────────────────────────────────────────────────────
 
 /// Extract the `uid` column as `Int64Array`.
@@ -377,7 +734,7 @@ fn main() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::new())
-        .invoke_handler(tauri::generate_handler![import_csv, get_role_scores, get_archetypes])
+        .invoke_handler(tauri::generate_handler![import_csv, get_role_scores, get_dual_role_scores, get_archetypes])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
