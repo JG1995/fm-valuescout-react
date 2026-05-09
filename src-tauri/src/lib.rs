@@ -1,5 +1,6 @@
 pub mod archetype_loader;
 pub mod arrow_ipc;
+pub mod custom_archetypes;
 pub mod ingest;
 pub mod parsed_row;
 pub mod parsers;

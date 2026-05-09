@@ -20,14 +20,14 @@ pub struct PrecomputedData {
 
 pub struct AppState {
     pub players: RwLock<Option<Arc<PrecomputedData>>>,
-    pub archetypes: Vec<Archetype>,
+    pub archetypes: RwLock<Vec<Archetype>>,
 }
 
 impl AppState {
     pub fn new() -> Self {
         Self {
             players: RwLock::new(None),
-            archetypes: load_default_archetypes(),
+            archetypes: RwLock::new(load_default_archetypes()),
         }
     }
 }

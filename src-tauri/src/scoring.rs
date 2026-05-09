@@ -29,7 +29,7 @@ pub fn compute_all_archetype_scores(
 
     let mut result = HashMap::new();
 
-    for archetype in archetypes {
+    for archetype in archetypes.iter().filter(|a| !a.is_custom) {
         let mut quality_builder = Float64Builder::with_capacity(num_rows);
         let mut value_builder = Float64Builder::with_capacity(num_rows);
 

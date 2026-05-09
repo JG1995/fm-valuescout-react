@@ -9,11 +9,12 @@ use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
 use serde::Serialize;
 use std::collections::HashMap;
-use tauri::{Emitter, State};
+use tauri::{Emitter, Manager, State};
 use tauri::ipc::Response;
 
-use fm_valuescout::archetype_loader::MetricWeight;
+use fm_valuescout::archetype_loader::{Archetype, MetricWeight};
 use fm_valuescout::arrow_ipc::serialize_ipc;
+use fm_valuescout::custom_archetypes;
 use fm_valuescout::ingest::ingest_csv;
 use fm_valuescout::percentile::{
     compute_percentiles, compute_percentiles_by_position, filter_by_positions,
@@ -39,7 +40,11 @@ async fn import_csv(
     state: State<'_, AppState>,
     path: String,
 ) -> Result<ImportResponse, String> {
-    let archetypes = state.archetypes.clone();
+    let archetypes = state
+        .archetypes
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .clone();
     let app_handle = app.clone();
 
     let data = tauri::async_runtime::spawn_blocking(move || {
@@ -100,10 +105,13 @@ fn get_role_scores(
 
     let archetype_def = state
         .archetypes
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
         .iter()
         .find(|a| {
             a.name == archetype && a.phase == phase && a.position_group == position_group
         })
+        .cloned()
         .ok_or_else(|| {
             format!(
                 "Archetype '{archetype}' ({phase}, {position_group}) not found in loaded archetypes"
@@ -129,14 +137,15 @@ fn get_role_scores(
         _ => Cow::Borrowed(&data.percentiles_all),
     };
 
-    let _scores = data
-        .archetype_scores
-        .get(&(archetype.clone(), phase.clone(), position_group.clone()))
-        .ok_or_else(|| {
-            format!(
-                "No scores computed for archetype '{archetype}' ({phase}, {position_group})"
-            )
-        })?;
+    if !archetype_def.is_custom {
+        data.archetype_scores
+            .get(&(archetype.clone(), phase.clone(), position_group.clone()))
+            .ok_or_else(|| {
+                format!(
+                    "No scores computed for archetype '{archetype}' ({phase}, {position_group})"
+                )
+            })?;
+    }
 
     let result = build_result_batch(&filtered, &percentiles, &archetype_def.metrics)?;
 
@@ -181,10 +190,14 @@ fn get_dual_role_scores(
         _ => Cow::Borrowed(&data.percentiles_all),
     };
 
+    let arch_guard = state
+        .archetypes
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?;
+
     let ip_metrics: Option<Vec<MetricWeight>> = match (&ip_archetype, &ip_phase, &ip_position_group)
     {
-        (Some(name), Some(phase), Some(group)) => state
-            .archetypes
+        (Some(name), Some(phase), Some(group)) => arch_guard
             .iter()
             .find(|a| a.name == *name && a.phase == *phase && a.position_group == *group)
             .map(|a| a.metrics.clone()),
@@ -193,13 +206,14 @@ fn get_dual_role_scores(
 
     let op_metrics: Option<Vec<MetricWeight>> = match (&op_archetype, &op_phase, &op_position_group)
     {
-        (Some(name), Some(phase), Some(group)) => state
-            .archetypes
+        (Some(name), Some(phase), Some(group)) => arch_guard
             .iter()
             .find(|a| a.name == *name && a.phase == *phase && a.position_group == *group)
             .map(|a| a.metrics.clone()),
         _ => None,
     };
+
+    drop(arch_guard);
 
     let result = build_dual_result_batch(
         &filtered,
@@ -215,8 +229,12 @@ fn get_dual_role_scores(
 /// Return the full list of loaded archetypes so the frontend can
 /// populate the position-group and archetype dropdowns.
 #[tauri::command]
-fn get_archetypes(state: State<AppState>) -> Result<Vec<fm_valuescout::archetype_loader::Archetype>, String> {
-    Ok(state.archetypes.clone())
+fn get_archetypes(state: State<AppState>) -> Result<Vec<Archetype>, String> {
+    state
+        .archetypes
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))
+        .map(|g| g.clone())
 }
 
 /// Join three row-disjoint batches on `uid`, producing a lean result batch with:
@@ -675,6 +693,148 @@ fn build_dual_result_batch(
         .map_err(|e| format!("Failed to construct dual result RecordBatch: {e}"))
 }
 
+// ── Custom archetype commands ──────────────────────────────────────────
+
+/// Return all available metric column names for the custom-archetype builder UI.
+#[tauri::command]
+fn get_available_metrics() -> Vec<String> {
+    let schema = fm_valuescout::schema::player_schema();
+    let skip: &[&str] = &[
+        "uid", "name", "nation", "second_nation", "club",
+        "positions", "positions_list", "age", "height",
+        "left_foot", "right_foot", "current_ability", "potential_ability",
+        "transfer_value", "wage", "contract_expiry",
+        "appearances_start", "appearances_sub", "minutes",
+    ];
+    schema
+        .fields()
+        .iter()
+        .filter(|f| !skip.contains(&f.name().as_str()))
+        .map(|f| f.name().to_string())
+        .collect()
+}
+
+fn validate_metrics_exist(metrics: &[MetricWeight]) -> Result<(), String> {
+    let available = get_available_metrics();
+    for m in metrics {
+        if !available.contains(&m.metric_name) {
+            return Err(format!("Unknown metric: '{}'", m.metric_name));
+        }
+        if m.weight <= 0.0 {
+            return Err(format!(
+                "Metric '{}' weight must be positive, got {}",
+                m.metric_name, m.weight
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Save a new custom archetype. Validates, persists to disk, and appends
+/// to the in-memory list.
+#[tauri::command]
+fn save_custom_archetype(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    archetype: Archetype,
+) -> Result<(), String> {
+    if archetype.name.trim().is_empty() {
+        return Err("Archetype name cannot be empty".to_string());
+    }
+    if archetype.metrics.is_empty() {
+        return Err("Archetype must have at least one metric".to_string());
+    }
+    validate_metrics_exist(&archetype.metrics)?;
+
+    {
+        let arch_guard = state
+            .archetypes
+            .read()
+            .map_err(|e| format!("State lock error: {e}"))?;
+
+        let key = (&archetype.name, &archetype.phase, &archetype.position_group);
+        if arch_guard.iter().any(|a| {
+            (&a.name, &a.phase, &a.position_group) == key
+        }) {
+            return Err(format!(
+                "Archetype '{}' ({}, {}) already exists",
+                archetype.name, archetype.phase, archetype.position_group
+            ));
+        }
+    }
+
+    let mut archetype = archetype;
+    archetype.is_custom = true;
+
+    {
+        let arch_guard = state
+            .archetypes
+            .read()
+            .map_err(|e| format!("State lock error: {e}"))?;
+
+        let customs: Vec<Archetype> = arch_guard
+            .iter()
+            .filter(|a| a.is_custom)
+            .chain(std::iter::once(&archetype))
+            .cloned()
+            .collect();
+        custom_archetypes::save_custom_archetypes(&app, &customs)?;
+    }
+
+    state
+        .archetypes
+        .write()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .push(archetype);
+    Ok(())
+}
+
+/// Delete a custom archetype identified by (name, phase, position_group).
+#[tauri::command]
+fn delete_custom_archetype(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    name: String,
+    phase: String,
+    position_group: String,
+) -> Result<(), String> {
+    let archs = &state.archetypes;
+    let before = archs
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .len();
+    archs
+        .write()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .retain(|a| {
+            !(a.is_custom && a.name == name && a.phase == phase && a.position_group == position_group)
+        });
+    if archs
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .len() == before
+    {
+        return Err(format!(
+            "Custom archetype '{}' ({}, {}) not found",
+            name, phase, position_group
+        ));
+    }
+
+    let customs: Vec<Archetype> = archs
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .iter()
+        .filter(|a| a.is_custom)
+        .cloned()
+        .collect();
+    if customs.is_empty() {
+        custom_archetypes::delete_custom_archetypes_file(&app)?;
+    } else {
+        custom_archetypes::save_custom_archetypes(&app, &customs)?;
+    }
+    Ok(())
+}
+
 // ── Small helpers ──────────────────────────────────────────────────────
 
 /// Extract the `uid` column as `Int64Array`.
@@ -733,8 +893,26 @@ fn main() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
-        .manage(AppState::new())
-        .invoke_handler(tauri::generate_handler![import_csv, get_role_scores, get_dual_role_scores, get_archetypes])
+        .setup(|app| {
+            let customs = custom_archetypes::load_custom_archetypes(&app.handle());
+            let app_state = AppState::new();
+            app_state
+                .archetypes
+                .write()
+                .map_err(|e| format!("State lock error: {e}"))?
+                .extend(customs);
+            app.manage(app_state);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            import_csv,
+            get_role_scores,
+            get_dual_role_scores,
+            get_archetypes,
+            save_custom_archetype,
+            delete_custom_archetype,
+            get_available_metrics,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

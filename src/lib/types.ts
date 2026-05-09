@@ -8,6 +8,7 @@ export interface ArchetypeMetric {
 }
 
 export interface Archetype {
+  is_custom: boolean;
   metrics: ArchetypeMetric[];
   name: string;
   phase: string;

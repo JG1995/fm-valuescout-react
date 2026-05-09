@@ -9,6 +9,8 @@ pub struct Archetype {
     #[serde(skip)]
     pub tags: Vec<String>,
     pub metrics: Vec<MetricWeight>,
+    #[serde(default)]
+    pub is_custom: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
