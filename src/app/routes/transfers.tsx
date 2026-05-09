@@ -1,5 +1,5 @@
 import { AlertCircle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArchetypeSelector } from "@/features/scouting-view/components/archetype-selector";
 import PlayerTable from "@/features/scouting-view/components/player-table";
 import Podium from "@/features/scouting-view/components/podium";
@@ -33,6 +33,16 @@ export function TransfersPage() {
   } = useDualRoleScores({ selectedIP, selectedOP, comparisonPool });
 
   const blendedData = useBlendedScores(playerData, weight);
+
+  useEffect(() => {
+    if (selectedIP && selectedOP) {
+      setWeight(50);
+    } else if (selectedIP) {
+      setWeight(100);
+    } else if (selectedOP) {
+      setWeight(0);
+    }
+  }, [selectedIP, selectedOP]);
 
   const podiumName = [selectedIP?.label, selectedOP?.label]
     .filter(Boolean)
