@@ -2,6 +2,8 @@ use csv::StringRecord;
 use std::error::Error;
 use std::fmt;
 
+use crate::derived_metrics::{per_90_i32, per_90_f64, from_per_90, ratio};
+
 #[derive(Debug)]
 pub struct ParseError {
     pub message: String,
@@ -289,34 +291,6 @@ impl ParsedRow {
         let games_drawn = parsers::parse_int(val("Games Drawn"));
         let games_lost = parsers::parse_int(val("Games Lost"));
         let team_goals = parsers::parse_int(val("Team Goals"));
-
-        let per_90_i32 = |v: Option<i32>, m: Option<i32>| -> Option<f64> {
-            match (v, m) {
-                (Some(v), Some(m)) if m > 0 => Some(v as f64 * 90.0 / m as f64),
-                _ => None,
-            }
-        };
-
-        let per_90_f64 = |v: Option<f64>, m: Option<i32>| -> Option<f64> {
-            match (v, m) {
-                (Some(v), Some(m)) if m > 0 => Some(v * 90.0 / m as f64),
-                _ => None,
-            }
-        };
-
-        let from_per_90 = |p90: Option<f64>, m: Option<i32>| -> Option<i32> {
-            match (p90, m) {
-                (Some(p90), Some(m)) if m > 0 => Some((p90 * m as f64 / 90.0).round() as i32),
-                _ => None,
-            }
-        };
-
-        let ratio = |num: Option<i32>, den: Option<i32>| -> Option<f64> {
-            match (num, den) {
-                (Some(n), Some(d)) if d > 0 => Some(n as f64 / d as f64),
-                _ => None,
-            }
-        };
 
         let goals_per_90 = per_90_i32(goals, minutes);
         let goals_from_outside_the_box_per_90 = per_90_i32(goals_from_outside_the_box, minutes);

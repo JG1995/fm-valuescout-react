@@ -1,10 +1,13 @@
 pub mod archetype_loader;
 pub mod arrow_ipc;
+pub mod commands;
 pub mod custom_archetypes;
+pub mod derived_metrics;
 pub mod ingest;
 pub mod parsed_row;
 pub mod parsers;
 pub mod percentile;
+pub mod result_builder;
 pub mod schema;
 pub mod scoring;
 pub mod state;
