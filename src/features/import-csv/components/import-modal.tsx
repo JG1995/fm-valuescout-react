@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Loader2, Upload, X } from "lucide-react";
+import { AlertCircle, Loader2, Upload, X } from "lucide-react";
 import { useEffect } from "react";
 import { useImport } from "@/features/import-csv/hooks/use-import";
 
@@ -15,12 +15,11 @@ export function ImportModal({ open, onClose }: ImportModalProps) {
     status,
     progress,
     errorMessage,
-    playerCount,
     handlePickFile,
     handleImport,
     isBusy,
     reset,
-  } = useImport();
+  } = useImport({ onClose });
 
   useEffect(() => {
     if (open) {
@@ -136,15 +135,6 @@ export function ImportModal({ open, onClose }: ImportModalProps) {
                       style={{ width: `${progress}%` }}
                     />
                   </div>
-                </div>
-              )}
-
-              {status === "success" && (
-                <div className="flex items-center gap-2 rounded-md border border-[#00FF88]/30 bg-[#00FF88]/10 p-4">
-                  <CheckCircle2 className="h-5 w-5 text-[#00FF88]" />
-                  <p className="text-[#E1E3E1] text-sm">
-                    {playerCount} players imported. Redirecting…
-                  </p>
                 </div>
               )}
 

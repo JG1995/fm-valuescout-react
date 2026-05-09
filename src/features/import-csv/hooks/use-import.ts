@@ -4,12 +4,11 @@ import { useNavigate } from "react-router";
 import type { ImportStatus } from "@/features/import-csv/types";
 import { importCsv, onImportProgress } from "@/lib/tauri";
 
-export function useImport() {
+export function useImport({ onClose }: { onClose: () => void }) {
   const [filePath, setFilePath] = useState<string | null>(null);
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [progress, setProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState("");
-  const [playerCount, setPlayerCount] = useState(0);
   const navigate = useNavigate();
 
   async function handlePickFile() {
@@ -38,11 +37,10 @@ export function useImport() {
     const unlisten = await onImportProgress((p) => setProgress(p));
 
     try {
-      const result = await importCsv(filePath);
+      await importCsv(filePath);
       unlisten();
-      setPlayerCount(result.player_count);
-      setStatus("success");
-      setTimeout(() => navigate("/transfers"), 1500);
+      onClose();
+      navigate("/transfers");
     } catch (err) {
       unlisten();
       setErrorMessage(String(err));
@@ -57,7 +55,6 @@ export function useImport() {
     setStatus("idle");
     setProgress(0);
     setErrorMessage("");
-    setPlayerCount(0);
   }
 
   return {
@@ -65,7 +62,6 @@ export function useImport() {
     status,
     progress,
     errorMessage,
-    playerCount,
     handlePickFile,
     handleImport,
     isBusy,

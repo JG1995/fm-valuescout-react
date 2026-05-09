@@ -1,6 +1,1 @@
-export type ImportStatus =
-  | "idle"
-  | "picking"
-  | "importing"
-  | "success"
-  | "error";
+export type ImportStatus = "idle" | "picking" | "importing" | "error";
