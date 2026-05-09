@@ -27,7 +27,7 @@ function PodiumRow({ player, rank }: { player: PlayerRow; rank: number }) {
           <span className="truncate">{player.club}</span>
           <span>·</span>
           <span>{player.positions}</span>
-          {flagClass && <span className={flagClass} />}
+          {flagClass && <span className={flagClass} title={player.nation} />}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">

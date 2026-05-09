@@ -101,11 +101,12 @@ export default function PlayerTable({
           }
           return (
             <span className="inline-flex items-center gap-1">
-              <span className={mainClass} />
+              <span className={mainClass} title={nation} />
               {secondClass && (
                 <span
                   className={secondClass}
                   style={{ opacity: 0.7, transform: "scale(0.85)" }}
+                  title={second_nation}
                 />
               )}
             </span>
