@@ -4,18 +4,18 @@ import Sidebar from "@/components/sidebar";
 import { ImportModal } from "@/features/import-csv";
 
 export default function AppLayout() {
-	const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
 
-	return (
-		<div className="flex">
-			<Sidebar onImportClick={() => setImportModalOpen(true)} />
-			<main className="ml-[72px] h-screen w-full overflow-auto">
-				<Outlet />
-			</main>
-			<ImportModal
-				open={importModalOpen}
-				onClose={() => setImportModalOpen(false)}
-			/>
-		</div>
-	);
+  return (
+    <div className="flex">
+      <Sidebar onImportClick={() => setImportModalOpen(true)} />
+      <main className="ml-[72px] h-screen w-full overflow-auto">
+        <Outlet />
+      </main>
+      <ImportModal
+        onClose={() => setImportModalOpen(false)}
+        open={importModalOpen}
+      />
+    </div>
+  );
 }

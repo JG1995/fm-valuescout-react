@@ -1,6 +1,6 @@
 export type ImportStatus =
-	| "idle"
-	| "picking"
-	| "importing"
-	| "success"
-	| "error";
+  | "idle"
+  | "picking"
+  | "importing"
+  | "success"
+  | "error";
