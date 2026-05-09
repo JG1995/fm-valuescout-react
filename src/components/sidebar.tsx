@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   LayoutGrid,
   Search,
+  SlidersHorizontal,
   Upload,
   Users,
 } from "lucide-react";
@@ -48,6 +49,7 @@ const navItems: NavItem[] = [
   { icon: Users, label: "Squad", href: "/squad" },
   { icon: TacticsIcon, label: "Tactics", href: "/tactics" },
   { icon: ArrowLeftRight, label: "Transfers", href: "/transfers" },
+  { icon: SlidersHorizontal, label: "Archetypes", href: "/archetypes" },
 ];
 
 function NavItemButton({

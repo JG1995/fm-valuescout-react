@@ -48,6 +48,26 @@ export function getArchetypes(): Promise<Archetype[]> {
   return invoke<Archetype[]>("get_archetypes");
 }
 
+export function saveCustomArchetype(archetype: Archetype): Promise<void> {
+  return invoke("save_custom_archetype", { archetype });
+}
+
+export function deleteCustomArchetype(
+  name: string,
+  phase: string,
+  positionGroup: string
+): Promise<void> {
+  return invoke("delete_custom_archetype", {
+    name,
+    phase,
+    positionGroup,
+  });
+}
+
+export function getAvailableMetrics(): Promise<string[]> {
+  return invoke<string[]>("get_available_metrics");
+}
+
 export function onImportProgress(
   callback: (progress: number) => void
 ): Promise<UnlistenFn> {

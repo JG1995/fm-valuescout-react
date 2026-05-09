@@ -747,20 +747,17 @@ fn save_custom_archetype(
     validate_metrics_exist(&archetype.metrics)?;
 
     {
-        let arch_guard = state
+        let mut arch_guard = state
             .archetypes
-            .read()
+            .write()
             .map_err(|e| format!("State lock error: {e}"))?;
 
-        let key = (&archetype.name, &archetype.phase, &archetype.position_group);
-        if arch_guard.iter().any(|a| {
-            (&a.name, &a.phase, &a.position_group) == key
-        }) {
-            return Err(format!(
-                "Archetype '{}' ({}, {}) already exists",
-                archetype.name, archetype.phase, archetype.position_group
-            ));
-        }
+        arch_guard.retain(|a| {
+            !(a.is_custom
+                && a.name == archetype.name
+                && a.phase == archetype.phase
+                && a.position_group == archetype.position_group)
+        });
     }
 
     let mut archetype = archetype;
