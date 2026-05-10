@@ -8,6 +8,8 @@ use fm_valuescout::custom_metrics;
 use fm_valuescout::state::AppState;
 
 fn main() {
+    fm_valuescout::league_strength::init();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_process::init())

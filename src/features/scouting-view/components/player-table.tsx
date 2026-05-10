@@ -9,6 +9,11 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ScoreBadge } from "@/features/scouting-view/components/score-badge";
 import {
   formatApps,
@@ -77,9 +82,21 @@ export default function PlayerTable({
               <div className="font-medium text-[#E1E3E1] text-[13px] leading-none">
                 {row.name}
               </div>
-              <div className="mt-1 text-[#B9CBB9] text-[11px] leading-none">
-                {row.club}
-                {row.division ? ` \u00B7 ${row.division}` : ""}
+              <div className="mt-1 flex items-center gap-1 text-[#B9CBB9] text-[11px] leading-none">
+                <span>{row.club}</span>
+                {row.division && (
+                  <>
+                    <span>{" \u00B7 "}</span>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="cursor-default">{row.division}</span>
+                      </TooltipTrigger>
+                      <TooltipContent side="top">
+                        League Modifier: {row.league_multiplier.toFixed(2)}
+                      </TooltipContent>
+                    </Tooltip>
+                  </>
+                )}
               </div>
             </div>
           );

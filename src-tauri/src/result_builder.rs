@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::archetype_loader::MetricWeight;
+use crate::league_strength;
 use crate::scoring::{compute_cost_pct_array, compute_quality_score, compute_value_score};
 
 // ── Precomputed column indices ─────────────────────────────────────────
@@ -104,6 +105,7 @@ pub fn build_result_batch(
     let mut raw_metric_builders: Vec<arrow::array::Float64Builder> = (0..archetype_metrics.len())
         .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
         .collect();
+    let mut mult_builder = arrow::array::Float64Builder::with_capacity(num_rows);
 
     for row in 0..num_rows {
         let uid = filtered_uids.value(row);
@@ -115,9 +117,13 @@ pub fn build_result_batch(
         })?;
 
         let quality = compute_quality_score(archetype_metrics, percentiles, p_row);
+        let division_str = read_str_at(filtered, ids.division, row);
+        let league_mult = league_strength::multiplier(division_str);
+        let quality = quality * league_mult;
         let value = compute_value_score(quality, cost_pcts.value(row));
         quality_builder.append_value(quality);
         value_builder.append_value(value);
+        mult_builder.append_value(league_mult);
 
         for (i, &col_idx) in pct_metric_indices.iter().enumerate() {
             pct_metric_builders[i].append_value(read_f64_at(percentiles, col_idx, p_row));
@@ -154,6 +160,7 @@ pub fn build_result_batch(
         Field::new("appearances_sub", DataType::Int32, false),
         Field::new("quality_score", DataType::Float64, false),
         Field::new("value_score", DataType::Float64, false),
+        Field::new("league_multiplier", DataType::Float64, false),
     ];
 
     let mut columns: Vec<Arc<dyn Array>> = vec![
@@ -170,6 +177,7 @@ pub fn build_result_batch(
         filtered.column(ids.appearances_sub).clone(),
         Arc::new(quality_builder.finish()),
         Arc::new(value_builder.finish()),
+        Arc::new(mult_builder.finish()),
     ];
 
     for (i, mw) in archetype_metrics.iter().enumerate() {
@@ -265,11 +273,6 @@ pub fn build_dual_result_batch(
             .collect()
     });
 
-    let ip_values: Option<Vec<f64>> = ip_qualities.as_ref().map(|q| {
-        (0..num_rows)
-            .map(|row| compute_value_score(q[row], cost_pcts.value(row)))
-            .collect()
-    });
 
     let op_qualities: Option<Vec<f64>> = op_metrics.map(|m| {
         (0..num_rows)
@@ -281,35 +284,38 @@ pub fn build_dual_result_batch(
             .collect()
     });
 
-    let op_values: Option<Vec<f64>> = op_qualities.as_ref().map(|q| {
-        (0..num_rows)
-            .map(|row| compute_value_score(q[row], cost_pcts.value(row)))
-            .collect()
-    });
-
     // ── Individual archetype score columns ────────────────────────────
     let mut quality_ip_builder = arrow::array::Float64Builder::with_capacity(num_rows);
     let mut value_ip_builder = arrow::array::Float64Builder::with_capacity(num_rows);
     let mut quality_op_builder = arrow::array::Float64Builder::with_capacity(num_rows);
     let mut value_op_builder = arrow::array::Float64Builder::with_capacity(num_rows);
+    let mut mult_builder = arrow::array::Float64Builder::with_capacity(num_rows);
 
     for row in 0..num_rows {
-        match ip_qualities.as_ref().map(|v| v[row]) {
-            Some(q) => quality_ip_builder.append_value(q),
-            None => quality_ip_builder.append_null(),
+        let division_str = read_str_at(filtered, ids.division, row);
+        let league_mult = league_strength::multiplier(division_str);
+
+        match ip_qualities.as_ref().map(|v| v[row] * league_mult) {
+            Some(q) => {
+                quality_ip_builder.append_value(q);
+                value_ip_builder.append_value(compute_value_score(q, cost_pcts.value(row)));
+            }
+            None => {
+                quality_ip_builder.append_null();
+                value_ip_builder.append_null();
+            }
         }
-        match ip_values.as_ref().map(|v| v[row]) {
-            Some(v) => value_ip_builder.append_value(v),
-            None => value_ip_builder.append_null(),
+        match op_qualities.as_ref().map(|v| v[row] * league_mult) {
+            Some(q) => {
+                quality_op_builder.append_value(q);
+                value_op_builder.append_value(compute_value_score(q, cost_pcts.value(row)));
+            }
+            None => {
+                quality_op_builder.append_null();
+                value_op_builder.append_null();
+            }
         }
-        match op_qualities.as_ref().map(|v| v[row]) {
-            Some(q) => quality_op_builder.append_value(q),
-            None => quality_op_builder.append_null(),
-        }
-        match op_values.as_ref().map(|v| v[row]) {
-            Some(v) => value_op_builder.append_value(v),
-            None => value_op_builder.append_null(),
-        }
+        mult_builder.append_value(league_mult);
     }
 
     // ── Build metric columns ──────────────────────────────────────────
@@ -404,6 +410,7 @@ pub fn build_dual_result_batch(
         Field::new("value_score_ip", DataType::Float64, true),
         Field::new("quality_score_op", DataType::Float64, true),
         Field::new("value_score_op", DataType::Float64, true),
+        Field::new("league_multiplier", DataType::Float64, false),
     ];
 
     let mut columns: Vec<Arc<dyn Array>> = vec![
@@ -422,6 +429,7 @@ pub fn build_dual_result_batch(
         Arc::new(value_ip_builder.finish()),
         Arc::new(quality_op_builder.finish()),
         Arc::new(value_op_builder.finish()),
+        Arc::new(mult_builder.finish()),
     ];
 
     // In-Possession metric columns
@@ -509,4 +517,15 @@ fn read_f64_at(batch: &RecordBatch, col_idx: usize, row: usize) -> f64 {
             .value(row) as f64,
         _ => 0.0,
     }
+}
+
+fn read_str_at<'a>(batch: &'a RecordBatch, col_idx: usize, row: usize) -> &'a str {
+    let col = batch.column(col_idx);
+    if col.is_null(row) {
+        return "";
+    }
+    col.as_any()
+        .downcast_ref::<arrow::array::StringArray>()
+        .map(|arr| arr.value(row))
+        .unwrap_or("")
 }

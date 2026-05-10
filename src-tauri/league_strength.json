@@ -1,0 +1,1778 @@
+{
+  "fallback": 50.0,
+  "leagues": {
+    "English Premier League": {
+      "strength": 91.8,
+      "aliases": ["English Premier Division", "Premier League"]
+    },
+    "German Bundesliga": {
+      "strength": 86.7,
+      "aliases": ["Bundesliga", "German 1. Bundesliga"]
+    },
+    "Spanish La Liga": {
+      "strength": 86.6,
+      "aliases": ["La Liga", "Spanish Primera División"]
+    },
+    "Italian Serie A": {
+      "strength": 86.0,
+      "aliases": ["Serie A"]
+    },
+    "French Ligue 1": {
+      "strength": 85.5,
+      "aliases": ["Ligue 1", "Ligue 1 Uber Eats"]
+    },
+    "Brazilian Serie A": {
+      "strength": 82.7,
+      "aliases": ["Brasileirão", "Brazilian Série A"]
+    },
+    "Belgian Jupiler Pro League": {
+      "strength": 81.5,
+      "aliases": ["Jupiler Pro League"]
+    },
+    "Portuguese Primeira Liga": {
+      "strength": 81.3,
+      "aliases": ["Primeira Liga", "Liga Portugal"]
+    },
+    "English Championship": {
+      "strength": 81.0,
+      "aliases": ["Championship"]
+    },
+    "Liga Profesional Argentina": {
+      "strength": 80.7,
+      "aliases": ["Liga Profesional de Fútbol"]
+    },
+    "Danish Superligaen": {
+      "strength": 80.1,
+      "aliases": ["Superliga", "Superligaen"]
+    },
+    "Polish Ekstraklasa": {
+      "strength": 79.4,
+      "aliases": ["Ekstraklasa", "PKO Ekstraklasa"]
+    },
+    "Croatia Prva HNL": {
+      "strength": 79.1,
+      "aliases": ["Prva HNL", "HNL"]
+    },
+    "Norwegian Eliteserien": {
+      "strength": 79.0,
+      "aliases": ["Eliteserien"]
+    },
+    "Turkish Super Lig": {
+      "strength": 78.6,
+      "aliases": ["Süper Lig", "Turkish Süper Lig"]
+    },
+    "Ecuador Liga Pro": {
+      "strength": 78.5,
+      "aliases": []
+    },
+    "US Major League Soccer": {
+      "strength": 78.3,
+      "aliases": ["MLS"]
+    },
+    "Dutch Eredivisie": {
+      "strength": 78.2,
+      "aliases": ["Eredivisie"]
+    },
+    "Colombia Primera A": {
+      "strength": 78.0,
+      "aliases": ["Liga BetPlay Dimayor"]
+    },
+    "Liga MX": {
+      "strength": 77.8,
+      "aliases": ["Mexican Liga MX"]
+    },
+    "German Bundesliga Zwei": {
+      "strength": 77.7,
+      "aliases": [
+        "2. Bundesliga",
+        "Bundesliga 2",
+        "Second Bundesliga",
+        "German 2. Bundesliga"
+      ]
+    },
+    "Spanish Segunda Division": {
+      "strength": 77.6,
+      "aliases": ["La Liga 2", "Segunda División"]
+    },
+    "Swiss Super League": {
+      "strength": 77.3,
+      "aliases": ["Credit Suisse Super League"]
+    },
+    "Japanese J1 League": {
+      "strength": 77.2,
+      "aliases": ["J1 League", "J.League 1"]
+    },
+    "Russian Premier League": {
+      "strength": 77.2,
+      "aliases": ["RPL"]
+    },
+    "Division Profesional": {
+      "strength": 77.2,
+      "aliases": []
+    },
+    "Swedish Allsvenskan": {
+      "strength": 77.2,
+      "aliases": ["Allsvenskan"]
+    },
+    "Greek Super League": {
+      "strength": 77.1,
+      "aliases": ["Super League Greece", "Stoiximan Super League"]
+    },
+    "Czech First League": {
+      "strength": 77.0,
+      "aliases": ["Fortuna Liga", "Czech Fortuna Liga"]
+    },
+    "Cypriot Division 1": {
+      "strength": 76.9,
+      "aliases": []
+    },
+    "Chile Primera": {
+      "strength": 76.6,
+      "aliases": ["Campeonato Nacional"]
+    },
+    "Hungarian Liga NB I": {
+      "strength": 76.2,
+      "aliases": ["OTP Bank Liga", "NB I"]
+    },
+    "Liga AUF": {
+      "strength": 76.0,
+      "aliases": []
+    },
+    "Austrian Bundesliga": {
+      "strength": 76.0,
+      "aliases": ["Admiral Bundesliga"]
+    },
+    "Italian Serie B": {
+      "strength": 75.8,
+      "aliases": ["Serie B", "Serie BKT"]
+    },
+    "Botola Pro": {
+      "strength": 75.7,
+      "aliases": []
+    },
+    "French Ligue 2": {
+      "strength": 75.6,
+      "aliases": ["Ligue 2", "Ligue 2 BKT"]
+    },
+    "Romania Liga I": {
+      "strength": 75.5,
+      "aliases": ["SuperLiga"]
+    },
+    "Scottish Premiership": {
+      "strength": 75.4,
+      "aliases": ["cinch Premiership", "Scottish Premier League"]
+    },
+    "Saudi Arabian League": {
+      "strength": 75.2,
+      "aliases": ["Saudi Pro League", "Roshn Saudi League"]
+    },
+    "English League One": {
+      "strength": 75.1,
+      "aliases": ["League One", "Sky Bet League One"]
+    },
+    "Korean K-League 1": {
+      "strength": 74.9,
+      "aliases": ["K League 1"]
+    },
+    "Argentina Primera Nacional": {
+      "strength": 74.7,
+      "aliases": []
+    },
+    "Algerian Ligue 1": {
+      "strength": 74.2,
+      "aliases": []
+    },
+    "Egyptian Premier League": {
+      "strength": 73.9,
+      "aliases": ["Egyptian Premier League"]
+    },
+    "Bolivian Primera División": {
+      "strength": 73.6,
+      "aliases": []
+    },
+    "Venezuela Primera División": {
+      "strength": 73.4,
+      "aliases": []
+    },
+    "Peruvian Liga 1": {
+      "strength": 73.3,
+      "aliases": []
+    },
+    "Slovenia PrvaLiga": {
+      "strength": 73.0,
+      "aliases": ["Prva Liga Telemach"]
+    },
+    "Israeli Ligat Ha'al": {
+      "strength": 72.9,
+      "aliases": ["Ligat Ha'Al", "Ligat Winner"]
+    },
+    "Azerbaijan Premier League": {
+      "strength": 72.5,
+      "aliases": ["Misli Premyer Liqası"]
+    },
+    "Primera División RFEF": {
+      "strength": 72.5,
+      "aliases": ["Primera RFEF"]
+    },
+    "Portuguese Segunda Liga": {
+      "strength": 72.4,
+      "aliases": ["Liga Portugal 2"]
+    },
+    "Slovakia 1. liga": {
+      "strength": 72.4,
+      "aliases": ["Niké Liga"]
+    },
+    "Brazilian Paulista": {
+      "strength": 72.1,
+      "aliases": ["Campeonato Paulista"]
+    },
+    "Ukraine Premier League": {
+      "strength": 71.9,
+      "aliases": ["Ukrainian Premier League", "VBET Liha"]
+    },
+    "Persian Gulf Pro League": {
+      "strength": 71.8,
+      "aliases": []
+    },
+    "South Africa PSL": {
+      "strength": 71.8,
+      "aliases": ["DStv Premiership"]
+    },
+    "Bulgaria First League": {
+      "strength": 71.7,
+      "aliases": ["efbet Liga"]
+    },
+    "Guatemala Liga Nacional": {
+      "strength": 71.7,
+      "aliases": []
+    },
+    "German 3rd Liga": {
+      "strength": 71.6,
+      "aliases": ["3. Liga", "Dritte Liga", "Ligue 1 StarTimes"]
+    },
+    "Australian A-League": {
+      "strength": 71.3,
+      "aliases": ["A-League Men", "Isuzu UTE A-League"]
+    },
+    "Bosnia and Herzegovina Premijer Liga": {
+      "strength": 71.3,
+      "aliases": []
+    },
+    "UAE Pro League": {
+      "strength": 71.0,
+      "aliases": ["ADNOC Pro League"]
+    },
+    "Serbian Super Liga": {
+      "strength": 70.9,
+      "aliases": ["Super liga Srbije", "Mozzart Bet SuperLiga"]
+    },
+    "Chile Primera B": {
+      "strength": 70.8,
+      "aliases": []
+    },
+    "Albanian Kategoria Superiore": {
+      "strength": 70.7,
+      "aliases": ["Kategoria Superiore", "Abissnet Superiore"]
+    },
+    "Kosovan Superliga": {
+      "strength": 70.2,
+      "aliases": ["Superliga e Kosovës"]
+    },
+    "Brazilian Serie B": {
+      "strength": 70.2,
+      "aliases": ["Brasileirão Série B"]
+    },
+    "French National 1": {
+      "strength": 70.1,
+      "aliases": ["Championnat National"]
+    },
+    "Liga Pro Serie B": {
+      "strength": 70.0,
+      "aliases": []
+    },
+    "Honduras Liga Nacional": {
+      "strength": 70.0,
+      "aliases": []
+    },
+    "Qatar Stars League": {
+      "strength": 69.9,
+      "aliases": []
+    },
+    "Liga de Expansión MX": {
+      "strength": 69.8,
+      "aliases": []
+    },
+    "Kazakhstan Premier League": {
+      "strength": 69.7,
+      "aliases": []
+    },
+    "Irish Premier League": {
+      "strength": 69.6,
+      "aliases": ["League of Ireland Premier Division"]
+    },
+    "Japanese J2 League": {
+      "strength": 69.6,
+      "aliases": ["J2 League"]
+    },
+    "Finnish Veikkausliiga": {
+      "strength": 69.5,
+      "aliases": ["Veikkausliiga"]
+    },
+    "English League Two": {
+      "strength": 69.4,
+      "aliases": ["League Two", "Sky Bet League Two"]
+    },
+    "Belgian Challenger Pro League": {
+      "strength": 69.3,
+      "aliases": ["Challenger Pro League"]
+    },
+    "Colombia Primera B": {
+      "strength": 69.1,
+      "aliases": ["Torneo BetPlay Dimayor"]
+    },
+    "Iraqi League": {
+      "strength": 69.1,
+      "aliases": ["Iraq Stars League"]
+    },
+    "Ghana Premier League": {
+      "strength": 69.1,
+      "aliases": []
+    },
+    "Nigerian Premier League": {
+      "strength": 69.1,
+      "aliases": ["NPFL", "NNL Conference A"]
+    },
+    "Armenian Premier League": {
+      "strength": 69.0,
+      "aliases": ["VBET Armenian Premier League"]
+    },
+    "Tunisia Ligue 1": {
+      "strength": 69.0,
+      "aliases": []
+    },
+    "Georgian Premier League": {
+      "strength": 68.9,
+      "aliases": ["Erovnuli Liga"]
+    },
+    "Norwegian 1. divisjon": {
+      "strength": 68.7,
+      "aliases": ["1. divisjon", "OBOS-ligaen"]
+    },
+    "Polish I Liga": {
+      "strength": 68.4,
+      "aliases": ["1. Liga", "Betclic 1 Liga"]
+    },
+    "Belarus Premier League": {
+      "strength": 68.3,
+      "aliases": ["Vysheyshaya Liga"]
+    },
+    "Torneo Federal A": {
+      "strength": 68.1,
+      "aliases": []
+    },
+    "Russian First League": {
+      "strength": 68.1,
+      "aliases": ["FNL"]
+    },
+    "Swiss Challenge League": {
+      "strength": 67.9,
+      "aliases": ["dieci Challenge League"]
+    },
+    "Zambia Super League": {
+      "strength": 67.9,
+      "aliases": []
+    },
+    "Uzbekistan Super League": {
+      "strength": 67.9,
+      "aliases": []
+    },
+    "Spanish Segunda RFEF": {
+      "strength": 67.7,
+      "aliases": ["Segunda Federación"]
+    },
+    "Icelandic Besta deild": {
+      "strength": 67.7,
+      "aliases": ["Besta deild karla"]
+    },
+    "Panama LPF": {
+      "strength": 67.4,
+      "aliases": []
+    },
+    "Jordan League": {
+      "strength": 67.4,
+      "aliases": ["Jordanian Pro League"]
+    },
+    "Mali Première Division": {
+      "strength": 67.3,
+      "aliases": []
+    },
+    "Kuwait Premier League": {
+      "strength": 67.2,
+      "aliases": []
+    },
+    "Zimbabwe Premier Soccer League": {
+      "strength": 67.2,
+      "aliases": []
+    },
+    "Swedish Superettan": {
+      "strength": 67.2,
+      "aliases": ["Superettan"]
+    },
+    "Croatia First NL": {
+      "strength": 67.1,
+      "aliases": ["Prva NL"]
+    },
+    "Ivory Coast Ligue 1": {
+      "strength": 67.0,
+      "aliases": ["Ligue 1 Côte d'Ivoire"]
+    },
+    "Angolan Girabola": {
+      "strength": 66.9,
+      "aliases": []
+    },
+    "Senegal Ligue 1": {
+      "strength": 66.9,
+      "aliases": []
+    },
+    "Paraguay Division Intermedia": {
+      "strength": 66.8,
+      "aliases": []
+    },
+    "Tanzania Ligi kuu Bara": {
+      "strength": 66.8,
+      "aliases": ["Ligi Kuu Tanzania"]
+    },
+    "Thai League 1": {
+      "strength": 66.8,
+      "aliases": []
+    },
+    "Portuguese Liga 3": {
+      "strength": 66.8,
+      "aliases": []
+    },
+    "Lithuanian Toplyga": {
+      "strength": 66.8,
+      "aliases": ["A Lyga"]
+    },
+    "Morocco Botola 2": {
+      "strength": 66.7,
+      "aliases": []
+    },
+    "Turkish 1. Lig": {
+      "strength": 66.6,
+      "aliases": ["Trendyol 1. Lig"]
+    },
+    "Egyptian Second Division A": {
+      "strength": 66.6,
+      "aliases": []
+    },
+    "Czech FNL": {
+      "strength": 66.5,
+      "aliases": []
+    },
+    "Burkina Faso Ligue 1": {
+      "strength": 66.2,
+      "aliases": []
+    },
+    "Macedonian First League": {
+      "strength": 66.2,
+      "aliases": ["1. MFL"]
+    },
+    "Algeria Ligue 2": {
+      "strength": 66.2,
+      "aliases": []
+    },
+    "Chinese Super League": {
+      "strength": 66.1,
+      "aliases": ["CSL"]
+    },
+    "Vietnam V.League 1": {
+      "strength": 66.1,
+      "aliases": []
+    },
+    "Kyrgyzstan Premier League": {
+      "strength": 66.0,
+      "aliases": ["Kyrgyz Premier League"]
+    },
+    "Maltese League": {
+      "strength": 65.9,
+      "aliases": ["Maltese Premier League", "BOV Premier League"]
+    },
+    "Hungarian NB II": {
+      "strength": 65.8,
+      "aliases": ["Merkantil Bank Liga"]
+    },
+    "Danish 1. Division": {
+      "strength": 65.8,
+      "aliases": ["1. Division"]
+    },
+    "Dutch Eerste Divisie": {
+      "strength": 65.8,
+      "aliases": ["Keuken Kampioen Divisie"]
+    },
+    "El Salvador Primera Division": {
+      "strength": 65.7,
+      "aliases": []
+    },
+    "Latvian Virsliga": {
+      "strength": 65.5,
+      "aliases": ["Virsliga"]
+    },
+    "Oman Professional League": {
+      "strength": 65.5,
+      "aliases": []
+    },
+    "Togo Championnat National": {
+      "strength": 65.5,
+      "aliases": []
+    },
+    "Korean K-League 2": {
+      "strength": 65.5,
+      "aliases": ["K League 2"]
+    },
+    "Italian Serie C": {
+      "strength": 65.3,
+      "aliases": ["Serie C"]
+    },
+    "Guinea Ligue 1": {
+      "strength": 65.1,
+      "aliases": []
+    },
+    "Uganda Premier League": {
+      "strength": 65.1,
+      "aliases": ["StarTimes UPL"]
+    },
+    "Syria Premier League": {
+      "strength": 65.0,
+      "aliases": []
+    },
+    "Moldovan Super Liga": {
+      "strength": 65.0,
+      "aliases": ["Super Liga"]
+    },
+    "Nicaragua Primera Division": {
+      "strength": 65.0,
+      "aliases": []
+    },
+    "Montenegro First League": {
+      "strength": 65.0,
+      "aliases": ["Meridianbet 1. CFL"]
+    },
+    "Scottish Championship": {
+      "strength": 64.9,
+      "aliases": []
+    },
+    "Brazilian Carioca": {
+      "strength": 64.5,
+      "aliases": ["Campeonato Carioca"]
+    },
+    "Romania Liga II": {
+      "strength": 64.5,
+      "aliases": ["Liga 2"]
+    },
+    "Jamaican Premier League": {
+      "strength": 64.5,
+      "aliases": []
+    },
+    "Peru Segunda División": {
+      "strength": 64.4,
+      "aliases": []
+    },
+    "French National 2": {
+      "strength": 64.4,
+      "aliases": []
+    },
+    "USL Championship": {
+      "strength": 64.3,
+      "aliases": []
+    },
+    "Austrian 2. Liga": {
+      "strength": 64.3,
+      "aliases": ["Admiral 2. Liga"]
+    },
+    "Libya Premier League": {
+      "strength": 64.3,
+      "aliases": []
+    },
+    "German Regionalliga": {
+      "strength": 64.2,
+      "aliases": [
+        "RL Nord",
+        "RL Nordost",
+        "RL Südwest",
+        "RL West",
+        "Regionalliga Nord",
+        "Regionalliga Nordost",
+        "Regionalliga Südwest",
+        "Regionalliga West"
+      ]
+    },
+    "Israeli Liga Leumit": {
+      "strength": 64.2,
+      "aliases": []
+    },
+    "Iranian Azadegan League": {
+      "strength": 64.0,
+      "aliases": []
+    },
+    "Colombia Segunda División": {
+      "strength": 64.0,
+      "aliases": []
+    },
+    "Luxembourg Division Nationale": {
+      "strength": 63.9,
+      "aliases": ["BGL Ligue"]
+    },
+    "Canadian Premier League": {
+      "strength": 63.9,
+      "aliases": ["CPL"]
+    },
+    "Mauritania Premier League": {
+      "strength": 63.8,
+      "aliases": []
+    },
+    "Peru Liga 2": {
+      "strength": 63.7,
+      "aliases": []
+    },
+    "Ethiopian Premier League": {
+      "strength": 63.5,
+      "aliases": []
+    },
+    "Indonesia Super League": {
+      "strength": 63.5,
+      "aliases": ["Liga 1", "BRI Liga 1"]
+    },
+    "Ecuador Segunda Categoria": {
+      "strength": 63.5,
+      "aliases": []
+    },
+    "Japanese J3 League": {
+      "strength": 63.3,
+      "aliases": ["J3 League"]
+    },
+    "Faroe Islands Premier League": {
+      "strength": 63.3,
+      "aliases": ["Betri deildin"]
+    },
+    "Qatar Second Division": {
+      "strength": 63.2,
+      "aliases": []
+    },
+    "Gabon Championnat D1": {
+      "strength": 63.2,
+      "aliases": []
+    },
+    "Saudi Arabian First Division": {
+      "strength": 63.2,
+      "aliases": ["Yelo League"]
+    },
+    "Haiti Ligue Haïtienne": {
+      "strength": 63.1,
+      "aliases": []
+    },
+    "Dominican Republic Liga Mayor": {
+      "strength": 63.1,
+      "aliases": []
+    },
+    "Benin Championnat National": {
+      "strength": 62.9,
+      "aliases": []
+    },
+    "DR Congo Ligue 1": {
+      "strength": 62.8,
+      "aliases": ["Linafoot"]
+    },
+    "Kenya Premier League": {
+      "strength": 62.8,
+      "aliases": ["FKF Premier League"]
+    },
+    "Cameroon Elite One": {
+      "strength": 62.6,
+      "aliases": ["MTN Elite One"]
+    },
+    "Congo Ligue 1": {
+      "strength": 62.5,
+      "aliases": []
+    },
+    "Chile Segunda División": {
+      "strength": 62.5,
+      "aliases": []
+    },
+    "Grenada Premier Division": {
+      "strength": 62.4,
+      "aliases": []
+    },
+    "Polish II Liga": {
+      "strength": 62.1,
+      "aliases": ["2. Liga"]
+    },
+    "South Africa 1st Division": {
+      "strength": 62.0,
+      "aliases": ["Motsepe Foundation Championship"]
+    },
+    "Cyprus 2. Division": {
+      "strength": 61.9,
+      "aliases": []
+    },
+    "Lebanon Premier League": {
+      "strength": 61.9,
+      "aliases": []
+    },
+    "Brazilian Serie C": {
+      "strength": 61.8,
+      "aliases": ["Brasileirão Série C"]
+    },
+    "Malaysian Super League": {
+      "strength": 61.8,
+      "aliases": ["Liga Super Malaysia"]
+    },
+    "Danish 2. Division": {
+      "strength": 61.8,
+      "aliases": ["2. Division"]
+    },
+    "Estonian Premium liiga": {
+      "strength": 61.6,
+      "aliases": ["Premium Liiga", "A. Le Coq Premium Liiga"]
+    },
+    "Rwanda Premier League": {
+      "strength": 61.6,
+      "aliases": []
+    },
+    "Gambia GFA League": {
+      "strength": 61.4,
+      "aliases": []
+    },
+    "Madagascar Pro League": {
+      "strength": 61.4,
+      "aliases": []
+    },
+    "Guatemala Primera Division": {
+      "strength": 61.3,
+      "aliases": []
+    },
+    "Burundi Ligue A": {
+      "strength": 61.2,
+      "aliases": []
+    },
+    "Bermuda Premier Division": {
+      "strength": 61.0,
+      "aliases": []
+    },
+    "Serbian Prva Liga": {
+      "strength": 61.0,
+      "aliases": ["Prva Liga Srbije", "Mozzart Bet Prva Liga"]
+    },
+    "Cape Verde Campeonato Nacional": {
+      "strength": 61.0,
+      "aliases": []
+    },
+    "Northern Ireland Premiership": {
+      "strength": 61.0,
+      "aliases": ["NIFL Premiership", "Sports Direct Premiership"]
+    },
+    "Malawi Super League": {
+      "strength": 60.9,
+      "aliases": []
+    },
+    "Icelandic 1. Deild": {
+      "strength": 60.9,
+      "aliases": ["Lengjudeildin"]
+    },
+    "Botswana Premier League": {
+      "strength": 60.8,
+      "aliases": []
+    },
+    "Mozambique Moçambola": {
+      "strength": 60.7,
+      "aliases": []
+    },
+    "Slovenia 2. SNL": {
+      "strength": 60.7,
+      "aliases": []
+    },
+    "English National League": {
+      "strength": 60.7,
+      "aliases": ["Vanarama National League"]
+    },
+    "Andorran First Division": {
+      "strength": 60.7,
+      "aliases": ["Primera Divisió"]
+    },
+    "Singapore Premier League": {
+      "strength": 60.6,
+      "aliases": []
+    },
+    "Portuguese Campeonato de Portugal": {
+      "strength": 60.6,
+      "aliases": ["Campeonato de Portugal"]
+    },
+    "Indian Super League": {
+      "strength": 60.6,
+      "aliases": ["ISL"]
+    },
+    "Spanish Tercera RFEF": {
+      "strength": 60.6,
+      "aliases": ["Tercera Federación"]
+    },
+    "Argentina Primera B": {
+      "strength": 60.6,
+      "aliases": ["Primera B Metropolitana"]
+    },
+    "Sierra Leone Premier League": {
+      "strength": 60.3,
+      "aliases": []
+    },
+    "Belgian Division 1": {
+      "strength": 60.3,
+      "aliases": ["Nationale 1"]
+    },
+    "Brazilian Paranaense": {
+      "strength": 60.2,
+      "aliases": ["Campeonato Paranaense"]
+    },
+    "Djibouti Division d'Honneur": {
+      "strength": 60.2,
+      "aliases": []
+    },
+    "Zimbabwe Premier League": {
+      "strength": 60.2,
+      "aliases": []
+    },
+    "Costa Rica Primera Division": {
+      "strength": 60.0,
+      "aliases": ["Liga Promerica"]
+    },
+    "Brazilian Mineiro": {
+      "strength": 60.0,
+      "aliases": ["Campeonato Mineiro"]
+    },
+    "Liberia LFA First Division": {
+      "strength": 60.0,
+      "aliases": []
+    },
+    "French National 3": {
+      "strength": 59.9,
+      "aliases": []
+    },
+    "Swedish Ettan": {
+      "strength": 59.8,
+      "aliases": []
+    },
+    "Greek Super League 2": {
+      "strength": 59.7,
+      "aliases": []
+    },
+    "Brazilian Gaúcho": {
+      "strength": 59.7,
+      "aliases": ["Campeonato Gaúcho"]
+    },
+    "French Guiana Régional 1": {
+      "strength": 59.6,
+      "aliases": []
+    },
+    "Suriname Major League": {
+      "strength": 59.6,
+      "aliases": []
+    },
+    "Dutch Tweede Divisie": {
+      "strength": 59.5,
+      "aliases": []
+    },
+    "Russian Second League A": {
+      "strength": 59.4,
+      "aliases": []
+    },
+    "Aruba Division di Honor": {
+      "strength": 59.3,
+      "aliases": []
+    },
+    "Panama Liga Prom": {
+      "strength": 59.3,
+      "aliases": []
+    },
+    "Bolivia Nacional B": {
+      "strength": 59.2,
+      "aliases": []
+    },
+    "Slovakia 2. liga": {
+      "strength": 59.1,
+      "aliases": ["MONACObet liga"]
+    },
+    "Welsh Premier League": {
+      "strength": 59.0,
+      "aliases": ["JD Cymru Premier"]
+    },
+    "Brazilian Catarinense": {
+      "strength": 58.9,
+      "aliases": ["Campeonato Catarinense"]
+    },
+    "Swiss 1. Liga Promotion": {
+      "strength": 58.9,
+      "aliases": []
+    },
+    "Ghana Division One": {
+      "strength": 58.8,
+      "aliases": []
+    },
+    "Finnish Ykkösliiga": {
+      "strength": 58.8,
+      "aliases": []
+    },
+    "Puerto Rico Liga Puerto Rico": {
+      "strength": 58.8,
+      "aliases": []
+    },
+    "Albanian 1st Division": {
+      "strength": 58.7,
+      "aliases": ["Kategoria e Parë"]
+    },
+    "Turkish 2. Lig": {
+      "strength": 58.5,
+      "aliases": []
+    },
+    "Sudanese Premier League": {
+      "strength": 58.5,
+      "aliases": []
+    },
+    "Ukraine Persha Liga": {
+      "strength": 58.2,
+      "aliases": []
+    },
+    "Tunisian Ligue 2": {
+      "strength": 58.0,
+      "aliases": []
+    },
+    "Italian Serie D": {
+      "strength": 57.9,
+      "aliases": []
+    },
+    "Israeli Liga Alef": {
+      "strength": 57.7,
+      "aliases": []
+    },
+    "Hong Kong Premier League": {
+      "strength": 57.7,
+      "aliases": []
+    },
+    "Turkmenistan Ýokary Liga": {
+      "strength": 57.6,
+      "aliases": []
+    },
+    "Azerbaijan Birinci Desta": {
+      "strength": 57.5,
+      "aliases": []
+    },
+    "Brazilian Goiano": {
+      "strength": 57.5,
+      "aliases": ["Campeonato Goiano"]
+    },
+    "Czech 3. liga": {
+      "strength": 57.5,
+      "aliases": ["ČFL", "MSFL"]
+    },
+    "Brazilian Baiano": {
+      "strength": 57.4,
+      "aliases": ["Campeonato Baiano"]
+    },
+    "USL League One": {
+      "strength": 57.4,
+      "aliases": []
+    },
+    "Korean K3 League": {
+      "strength": 57.4,
+      "aliases": []
+    },
+    "Honduras Liga de Ascenso": {
+      "strength": 57.3,
+      "aliases": []
+    },
+    "Kuwait Division 1": {
+      "strength": 57.3,
+      "aliases": []
+    },
+    "Mauritian League": {
+      "strength": 57.2,
+      "aliases": []
+    },
+    "Georgian Erovnuli Liga 2": {
+      "strength": 57.2,
+      "aliases": []
+    },
+    "Bosnia and Herzegovina 1st League": {
+      "strength": 57.0,
+      "aliases": ["Prva Liga FBiH", "Prva Liga RS"]
+    },
+    "Philippines PFL": {
+      "strength": 57.0,
+      "aliases": ["Philippines Football League"]
+    },
+    "Brazilian Cearense": {
+      "strength": 57.0,
+      "aliases": ["Campeonato Cearense"]
+    },
+    "Cameroon Elite Two": {
+      "strength": 56.9,
+      "aliases": []
+    },
+    "Sao Tome and Principe Campeonato Nacional": {
+      "strength": 56.8,
+      "aliases": []
+    },
+    "Brazilian Pernambucano": {
+      "strength": 56.7,
+      "aliases": ["Campeonato Pernambucano"]
+    },
+    "Bulgaria Second League": {
+      "strength": 56.4,
+      "aliases": []
+    },
+    "Saint Kitts and Nevis Premier League": {
+      "strength": 56.4,
+      "aliases": []
+    },
+    "Australia Championship": {
+      "strength": 56.3,
+      "aliases": []
+    },
+    "Scottish League One": {
+      "strength": 56.3,
+      "aliases": []
+    },
+    "British Virgin Islands National League": {
+      "strength": 55.9,
+      "aliases": []
+    },
+    "Irish First Division": {
+      "strength": 55.8,
+      "aliases": []
+    },
+    "Tajikistan Vysshaya Liga": {
+      "strength": 55.8,
+      "aliases": []
+    },
+    "MLS Next Pro": {
+      "strength": 55.8,
+      "aliases": []
+    },
+    "Saudi Arabia Division 2": {
+      "strength": 55.7,
+      "aliases": []
+    },
+    "Polish III Liga": {
+      "strength": 55.6,
+      "aliases": []
+    },
+    "Thai League 2": {
+      "strength": 55.6,
+      "aliases": []
+    },
+    "Palestine 1st Division": {
+      "strength": 55.5,
+      "aliases": []
+    },
+    "UAE Division 1": {
+      "strength": 55.3,
+      "aliases": []
+    },
+    "Trinidad and Tobago Premier League": {
+      "strength": 55.1,
+      "aliases": ["TT Premier League"]
+    },
+    "Austrian Regionalliga": {
+      "strength": 55.1,
+      "aliases": []
+    },
+    "Vietnam V.League 2": {
+      "strength": 55.0,
+      "aliases": []
+    },
+    "Reunion Division d'Honneur": {
+      "strength": 54.6,
+      "aliases": []
+    },
+    "Maldives First Division League": {
+      "strength": 54.3,
+      "aliases": []
+    },
+    "German Oberliga": {
+      "strength": 54.2,
+      "aliases": ["Oberliga Niedersachsen", "Oberliga"]
+    },
+    "Saint Lucia Division 1": {
+      "strength": 54.1,
+      "aliases": []
+    },
+    "Brazilian Serie D": {
+      "strength": 54.1,
+      "aliases": ["Brasileirão Série D"]
+    },
+    "Dominica Pro League": {
+      "strength": 54.0,
+      "aliases": []
+    },
+    "Hungarian NB III": {
+      "strength": 53.9,
+      "aliases": []
+    },
+    "Armenian First League": {
+      "strength": 53.9,
+      "aliases": []
+    },
+    "Ethiopian Higher League": {
+      "strength": 53.8,
+      "aliases": []
+    },
+    "Belgian Division 2": {
+      "strength": 53.7,
+      "aliases": []
+    },
+    "Liga Premier Serie A": {
+      "strength": 53.7,
+      "aliases": []
+    },
+    "Gibraltar Premier Division": {
+      "strength": 53.6,
+      "aliases": ["Gibraltar Football League"]
+    },
+    "Serbian Srpska Liga": {
+      "strength": 53.5,
+      "aliases": []
+    },
+    "Montenegro Second League": {
+      "strength": 53.5,
+      "aliases": []
+    },
+    "Croatia Second NL": {
+      "strength": 53.4,
+      "aliases": ["Druga NL"]
+    },
+    "Japan Football League": {
+      "strength": 53.4,
+      "aliases": ["JFL"]
+    },
+    "Torneo Regional Federal Amateur": {
+      "strength": 53.2,
+      "aliases": []
+    },
+    "Kazakhstan 1. Division": {
+      "strength": 53.1,
+      "aliases": []
+    },
+    "North Macedonia Second League": {
+      "strength": 53.1,
+      "aliases": ["Vtora MFL"]
+    },
+    "Curaçao Promé Divishon": {
+      "strength": 52.8,
+      "aliases": []
+    },
+    "Azerbaijan I. Division": {
+      "strength": 52.4,
+      "aliases": []
+    },
+    "Swiss 1. Liga Classic": {
+      "strength": 52.3,
+      "aliases": []
+    },
+    "English National League North/South": {
+      "strength": 52.2,
+      "aliases": [
+        "Vanarama National League North",
+        "Vanarama National League South"
+      ]
+    },
+    "Brazilian Alagoano": {
+      "strength": 52.2,
+      "aliases": ["Campeonato Alagoano"]
+    },
+    "Brazilian Paraense": {
+      "strength": 52.1,
+      "aliases": ["Campeonato Paraense"]
+    },
+    "Brazilian Amazonense": {
+      "strength": 52.0,
+      "aliases": ["Campeonato Amazonense"]
+    },
+    "Anguilla Premier League": {
+      "strength": 52.0,
+      "aliases": []
+    },
+    "Lithuanian I Lyga": {
+      "strength": 51.9,
+      "aliases": []
+    },
+    "Danish 3. Division": {
+      "strength": 51.8,
+      "aliases": ["3. Division"]
+    },
+    "Tunisian Second Division": {
+      "strength": 51.7,
+      "aliases": []
+    },
+    "Indonesia Championship": {
+      "strength": 51.7,
+      "aliases": []
+    },
+    "Brazilian Matogrossense": {
+      "strength": 51.5,
+      "aliases": ["Campeonato Mato-Grossense"]
+    },
+    "Slovakia 3. liga": {
+      "strength": 51.4,
+      "aliases": ["3. liga"]
+    },
+    "Chinese Football League 1": {
+      "strength": 51.3,
+      "aliases": ["China League One"]
+    },
+    "Italian Eccellenza": {
+      "strength": 51.3,
+      "aliases": []
+    },
+    "New Zealand National League": {
+      "strength": 51.2,
+      "aliases": []
+    },
+    "Finnish Ykkönen": {
+      "strength": 51.1,
+      "aliases": []
+    },
+    "Brazilian Maranhense": {
+      "strength": 50.9,
+      "aliases": ["Campeonato Maranhense"]
+    },
+    "Swedish Division 2": {
+      "strength": 50.9,
+      "aliases": []
+    },
+    "Maltese Challenge League": {
+      "strength": 50.9,
+      "aliases": []
+    },
+    "Moldovan Premier League": {
+      "strength": 50.7,
+      "aliases": []
+    },
+    "Myanmar National League": {
+      "strength": 50.5,
+      "aliases": []
+    },
+    "Brazilian Sergipano": {
+      "strength": 50.5,
+      "aliases": ["Campeonato Sergipano"]
+    },
+    "Romania Liga III": {
+      "strength": 50.3,
+      "aliases": []
+    },
+    "Turkish 3. Lig": {
+      "strength": 50.3,
+      "aliases": []
+    },
+    "Kenya Super League": {
+      "strength": 50.3,
+      "aliases": []
+    },
+    "Dutch Derde Divisie": {
+      "strength": 50.2,
+      "aliases": []
+    },
+    "Cambodia Premier League": {
+      "strength": 50.2,
+      "aliases": []
+    },
+    "Brazilian Paraibano": {
+      "strength": 50.1,
+      "aliases": ["Campeonato Paraibano"]
+    },
+    "Martinique Regionale 1": {
+      "strength": 50.1,
+      "aliases": []
+    },
+    "Bermuda Premier League": {
+      "strength": 50.0,
+      "aliases": []
+    },
+    "Cayman Islands Premier League": {
+      "strength": 49.9,
+      "aliases": []
+    },
+    "Brazilian Brasiliense": {
+      "strength": 49.9,
+      "aliases": ["Campeonato Brasiliense"]
+    },
+    "Guam Premier League": {
+      "strength": 49.8,
+      "aliases": []
+    },
+    "Scottish League Two": {
+      "strength": 49.6,
+      "aliases": []
+    },
+    "Somali Premier League": {
+      "strength": 49.6,
+      "aliases": []
+    },
+    "Russian Second League B": {
+      "strength": 49.6,
+      "aliases": []
+    },
+    "Slovenia 3. SNL": {
+      "strength": 49.6,
+      "aliases": []
+    },
+    "Taiwan Football Premier League": {
+      "strength": 49.5,
+      "aliases": []
+    },
+    "Spanish Autonómicas": {
+      "strength": 49.4,
+      "aliases": []
+    },
+    "Brazilian Piauiense": {
+      "strength": 49.2,
+      "aliases": ["Campeonato Piauiense"]
+    },
+    "Korean K4 League": {
+      "strength": 49.2,
+      "aliases": []
+    },
+    "Cyprus 3. Division": {
+      "strength": 49.1,
+      "aliases": []
+    },
+    "Israeli Liga Bet": {
+      "strength": 48.9,
+      "aliases": []
+    },
+    "Chile Tercera A": {
+      "strength": 48.9,
+      "aliases": []
+    },
+    "Luxembourg Promotion d'Honneur": {
+      "strength": 48.7,
+      "aliases": []
+    },
+    "Monaco Ligue 1": {
+      "strength": 48.6,
+      "aliases": []
+    },
+    "Faroe Islands 1. Deild": {
+      "strength": 48.5,
+      "aliases": []
+    },
+    "Icelandic 2. Deild": {
+      "strength": 48.4,
+      "aliases": []
+    },
+    "Nepal National League": {
+      "strength": 48.4,
+      "aliases": []
+    },
+    "Thai League 3": {
+      "strength": 48.2,
+      "aliases": []
+    },
+    "Indian Football League": {
+      "strength": 48.1,
+      "aliases": []
+    },
+    "Northern Ireland Championship": {
+      "strength": 48.0,
+      "aliases": []
+    },
+    "Bangladesh Premier League": {
+      "strength": 47.8,
+      "aliases": []
+    },
+    "Brazilian Capixaba": {
+      "strength": 47.5,
+      "aliases": ["Campeonato Capixaba"]
+    },
+    "Belgian Division 3": {
+      "strength": 47.4,
+      "aliases": []
+    },
+    "Uruguay Primera Divisional C": {
+      "strength": 47.4,
+      "aliases": []
+    },
+    "Polish IV Liga": {
+      "strength": 47.2,
+      "aliases": []
+    },
+    "New Caledonia Super Ligue": {
+      "strength": 47.2,
+      "aliases": []
+    },
+    "Czech 4. liga": {
+      "strength": 46.8,
+      "aliases": []
+    },
+    "Latvian 1. Liga": {
+      "strength": 46.8,
+      "aliases": []
+    },
+    "Australia NSW NPL": {
+      "strength": 46.8,
+      "aliases": ["NPL NSW"]
+    },
+    "Austrian Landesliga": {
+      "strength": 46.5,
+      "aliases": []
+    },
+    "Canadian Alberta Premier League": {
+      "strength": 46.4,
+      "aliases": []
+    },
+    "Argentina Primera C": {
+      "strength": 46.4,
+      "aliases": ["Primera C Metropolitana"]
+    },
+    "Croatia Third NL": {
+      "strength": 46.4,
+      "aliases": ["Treća NL"]
+    },
+    "Malaysia Liga A1": {
+      "strength": 46.4,
+      "aliases": []
+    },
+    "Canada British Columbia Premier League": {
+      "strength": 46.2,
+      "aliases": []
+    },
+    "Indonesia Liga Nusantara": {
+      "strength": 46.2,
+      "aliases": []
+    },
+    "Brazilian Amapaense": {
+      "strength": 46.2,
+      "aliases": ["Campeonato Amapaense"]
+    },
+    "Maldives Dhivehi Premier League": {
+      "strength": 46.1,
+      "aliases": []
+    },
+    "Leinster Senior League": {
+      "strength": 46.0,
+      "aliases": []
+    },
+    "Finnish Kakkonen": {
+      "strength": 45.8,
+      "aliases": []
+    },
+    "Australia Victoria NPL": {
+      "strength": 45.8,
+      "aliases": ["NPL Victoria"]
+    },
+    "FAW Championship": {
+      "strength": 45.7,
+      "aliases": ["JD Cymru North", "JD Cymru South"]
+    },
+    "Sao Tome and Principe Premier League": {
+      "strength": 45.4,
+      "aliases": []
+    },
+    "Hong Kong HKFA 1st Division": {
+      "strength": 45.2,
+      "aliases": []
+    },
+    "Brazilian Acreano": {
+      "strength": 45.2,
+      "aliases": ["Campeonato Acreano"]
+    },
+    "Canada Ontario Premier League": {
+      "strength": 45.1,
+      "aliases": []
+    },
+    "Bulgaria Third League": {
+      "strength": 45.0,
+      "aliases": []
+    },
+    "Canada Ligue 1 Québec": {
+      "strength": 45.0,
+      "aliases": []
+    },
+    "Swiss 2. Liga Interregional": {
+      "strength": 44.9,
+      "aliases": []
+    },
+    "Greek Gamma Ethniki": {
+      "strength": 44.7,
+      "aliases": []
+    },
+    "Estonian Esiliiga A": {
+      "strength": 44.5,
+      "aliases": []
+    },
+    "Ireland Munster Senior League": {
+      "strength": 44.5,
+      "aliases": []
+    },
+    "English Non League Premier": {
+      "strength": 44.4,
+      "aliases": []
+    },
+    "Georgia Liga 3": {
+      "strength": 44.2,
+      "aliases": []
+    },
+    "Macau Primeira Divisão": {
+      "strength": 44.1,
+      "aliases": []
+    },
+    "Aruba National Football League": {
+      "strength": 43.8,
+      "aliases": []
+    },
+    "Albanian 2nd Division": {
+      "strength": 43.8,
+      "aliases": ["Kategoria e Dytë"]
+    },
+    "Liga Premier Serie B": {
+      "strength": 43.7,
+      "aliases": []
+    },
+    "Dutch Vierde Divisie": {
+      "strength": 43.6,
+      "aliases": []
+    },
+    "Ukraine Druha Liga": {
+      "strength": 43.6,
+      "aliases": []
+    },
+    "Vietnam Second Division": {
+      "strength": 43.5,
+      "aliases": []
+    },
+    "Denmark Series": {
+      "strength": 43.5,
+      "aliases": []
+    },
+    "German State Leagues": {
+      "strength": 43.1,
+      "aliases": []
+    },
+    "Slovakia 4. liga": {
+      "strength": 43.1,
+      "aliases": []
+    },
+    "San Marino Campionato": {
+      "strength": 42.8,
+      "aliases": ["Campionato Sammarinese"]
+    },
+    "Japanese Regional Leagues": {
+      "strength": 42.7,
+      "aliases": []
+    },
+    "Turkish Bölgesel Amatör Lig": {
+      "strength": 42.6,
+      "aliases": ["BAL"]
+    },
+    "Icelandic 3. Deild": {
+      "strength": 41.9,
+      "aliases": []
+    },
+    "Dominica DFA Premier League": {
+      "strength": 41.5,
+      "aliases": []
+    },
+    "Trinidad and Tobago Premier League 2": {
+      "strength": 41.3,
+      "aliases": []
+    },
+    "USL League Two": {
+      "strength": 41.2,
+      "aliases": []
+    },
+    "Portuguese 2a Divisão": {
+      "strength": 41.1,
+      "aliases": []
+    },
+    "Australia Western Australia NPL": {
+      "strength": 40.9,
+      "aliases": ["NPL Western Australia"]
+    },
+    "Chinese Football League 2": {
+      "strength": 40.8,
+      "aliases": ["China League Two"]
+    },
+    "Australia Queensland NPL": {
+      "strength": 40.3,
+      "aliases": ["NPL Queensland"]
+    },
+    "Australia Northern NSW NPL": {
+      "strength": 40.1,
+      "aliases": ["NPL Northern NSW"]
+    },
+    "US NPSL": {
+      "strength": 40.0,
+      "aliases": []
+    },
+    "Belgian Provincial": {
+      "strength": 40.0,
+      "aliases": []
+    },
+    "Australia Capital Territory NPL": {
+      "strength": 39.7,
+      "aliases": ["NPL Capital Football"]
+    },
+    "Brunei Super League": {
+      "strength": 39.6,
+      "aliases": []
+    },
+    "Maltese National Amateur League": {
+      "strength": 39.1,
+      "aliases": []
+    },
+    "Luxembourg 1. Division": {
+      "strength": 39.1,
+      "aliases": []
+    },
+    "Micronesia G League": {
+      "strength": 38.8,
+      "aliases": []
+    },
+    "Russian Third League": {
+      "strength": 38.7,
+      "aliases": []
+    },
+    "Indian I-League 2": {
+      "strength": 38.0,
+      "aliases": []
+    },
+    "Torneo Promocional Amateur": {
+      "strength": 37.3,
+      "aliases": []
+    },
+    "English Non League Div One": {
+      "strength": 36.9,
+      "aliases": []
+    },
+    "Northern Ireland Premier Intermediate League": {
+      "strength": 36.7,
+      "aliases": []
+    },
+    "Dutch Eerste Klasse": {
+      "strength": 36.4,
+      "aliases": []
+    },
+    "Papua New Guinea National Soccer League": {
+      "strength": 35.8,
+      "aliases": []
+    },
+    "Finnish Kolmonen": {
+      "strength": 35.5,
+      "aliases": []
+    },
+    "Canada PCSL": {
+      "strength": 35.5,
+      "aliases": []
+    },
+    "Canadian Soccer League": {
+      "strength": 33.9,
+      "aliases": []
+    },
+    "Barbados Liga 2": {
+      "strength": 33.9,
+      "aliases": []
+    },
+    "Icelandic 4. Deild": {
+      "strength": 33.8,
+      "aliases": []
+    },
+    "Australia Western Australia State League 1": {
+      "strength": 33.7,
+      "aliases": []
+    },
+    "Australia NSW League One": {
+      "strength": 32.9,
+      "aliases": []
+    },
+    "Finnish 2. Deild": {
+      "strength": 32.8,
+      "aliases": []
+    },
+    "Australia Victoria PL 1": {
+      "strength": 32.4,
+      "aliases": []
+    },
+    "Scottish Highland/Lowland": {
+      "strength": 32.4,
+      "aliases": ["Highland League", "Lowland League"]
+    },
+    "Indian Calcutta Premier Division": {
+      "strength": 31.5,
+      "aliases": []
+    },
+    "Mexican Liga TDP": {
+      "strength": 31.4,
+      "aliases": []
+    },
+    "Australia Queensland Premier League": {
+      "strength": 31.0,
+      "aliases": []
+    },
+    "Estonian Esiliiga B": {
+      "strength": 31.0,
+      "aliases": []
+    },
+    "Seychelles Premier League": {
+      "strength": 30.7,
+      "aliases": []
+    },
+    "Bhutan Premier League": {
+      "strength": 30.1,
+      "aliases": []
+    },
+    "English Counties Leagues": {
+      "strength": 29.0,
+      "aliases": []
+    },
+    "Australia Victoria PL 2": {
+      "strength": 25.5,
+      "aliases": []
+    },
+    "Lao League": {
+      "strength": 25.1,
+      "aliases": []
+    },
+    "Australia NSW League Two": {
+      "strength": 24.7,
+      "aliases": []
+    },
+    "Australia Queensland Premier League 2": {
+      "strength": 23.0,
+      "aliases": []
+    },
+    "Malta Gozo First Division": {
+      "strength": 22.9,
+      "aliases": []
+    },
+    "Australia Western Australia State League 1 Reserves": {
+      "strength": 22.7,
+      "aliases": []
+    },
+    "Scottish Regional Leagues": {
+      "strength": 19.3,
+      "aliases": []
+    },
+    "Estonian II Liiga": {
+      "strength": 19.0,
+      "aliases": []
+    },
+    "Australia FQPL 3 Metro": {
+      "strength": 16.9,
+      "aliases": []
+    },
+    "Bhutan Super League": {
+      "strength": 13.3,
+      "aliases": []
+    },
+    "Martinique Round Cup": {
+      "strength": 11.9,
+      "aliases": []
+    }
+  }
+}
