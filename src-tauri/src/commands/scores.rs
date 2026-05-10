@@ -5,7 +5,7 @@ use tauri::ipc::Response;
 use crate::archetype_loader::MetricWeight;
 use crate::arrow_ipc::serialize_ipc;
 use crate::custom_metrics::compute_derived_metrics;
-use crate::percentile::{compute_percentiles, filter_by_positions, DEFAULT_INVERT_COLUMNS};
+use crate::percentile::{compute_percentiles, filter_by_positions, filter_by_all_positions, DEFAULT_INVERT_COLUMNS};
 use crate::result_builder::{build_result_batch, build_dual_result_batch};
 use crate::state::AppState;
 
@@ -15,7 +15,6 @@ pub fn get_role_scores(
     positions: Vec<String>,
     archetype: String,
     phase: String,
-    position_group: String,
     comparison_pool: String,
 ) -> Result<Response, String> {
     let guard = state
@@ -36,12 +35,12 @@ pub fn get_role_scores(
         .map_err(|e| format!("State lock error: {e}"))?
         .iter()
         .find(|a| {
-            a.name == archetype && a.phase == phase && a.position_group == position_group
+            a.name == archetype && a.phase == phase
         })
         .cloned()
         .ok_or_else(|| {
             format!(
-                "Archetype '{archetype}' ({phase}, {position_group}) not found in loaded archetypes"
+                "Archetype '{archetype}' ({phase}) not found in loaded archetypes"
             )
         })?;
 
@@ -68,10 +67,10 @@ pub fn get_role_scores(
 
     if !archetype_def.is_custom {
         data.archetype_scores
-            .get(&(archetype.clone(), phase.clone(), position_group.clone()))
+            .get(&(archetype.clone(), phase.clone()))
             .ok_or_else(|| {
                 format!(
-                    "No scores computed for archetype '{archetype}' ({phase}, {position_group})"
+                    "No scores computed for archetype '{archetype}' ({phase})"
                 )
             })?;
     }
@@ -87,12 +86,11 @@ pub fn get_dual_role_scores(
     state: State<AppState>,
     positions: Vec<String>,
     comparison_pool: String,
+    require_all_positions: bool,
     ip_archetype: Option<String>,
     ip_phase: Option<String>,
-    ip_position_group: Option<String>,
     op_archetype: Option<String>,
     op_phase: Option<String>,
-    op_position_group: Option<String>,
 ) -> Result<Response, String> {
     let guard = state
         .players
@@ -106,7 +104,11 @@ pub fn get_dual_role_scores(
         .map_err(|e| format!("State lock error: {e}"))?
         .clone();
 
-    let filtered = filter_by_positions(&data.raw, &positions);
+    let filtered = if require_all_positions {
+        filter_by_all_positions(&data.raw, &positions)
+    } else {
+        filter_by_positions(&data.raw, &positions)
+    };
 
     let percentiles = match comparison_pool.as_str() {
         "all" => Cow::Borrowed(&data.percentiles_all),
@@ -132,20 +134,20 @@ pub fn get_dual_role_scores(
         .read()
         .map_err(|e| format!("State lock error: {e}"))?;
 
-    let ip_metrics: Option<Vec<MetricWeight>> = match (&ip_archetype, &ip_phase, &ip_position_group)
+    let ip_metrics: Option<Vec<MetricWeight>> = match (&ip_archetype, &ip_phase)
     {
-        (Some(name), Some(phase), Some(group)) => arch_guard
+        (Some(name), Some(phase)) => arch_guard
             .iter()
-            .find(|a| a.name == *name && a.phase == *phase && a.position_group == *group)
+            .find(|a| a.name == *name && a.phase == *phase)
             .map(|a| a.metrics.clone()),
         _ => None,
     };
 
-    let op_metrics: Option<Vec<MetricWeight>> = match (&op_archetype, &op_phase, &op_position_group)
+    let op_metrics: Option<Vec<MetricWeight>> = match (&op_archetype, &op_phase)
     {
-        (Some(name), Some(phase), Some(group)) => arch_guard
+        (Some(name), Some(phase)) => arch_guard
             .iter()
-            .find(|a| a.name == *name && a.phase == *phase && a.position_group == *group)
+            .find(|a| a.name == *name && a.phase == *phase)
             .map(|a| a.metrics.clone()),
         _ => None,
     };

@@ -61,7 +61,6 @@ pub fn compute_all_archetype_scores(
         let key: ArchetypeKey = (
             archetype.name.clone(),
             archetype.phase.clone(),
-            archetype.position_group.clone(),
         );
         result.insert(key, batch);
     }
@@ -178,18 +177,17 @@ mod tests {
         archetypes: &'a [Archetype],
         name: &str,
         phase: &str,
-        position_group: &str,
     ) -> &'a Archetype {
         archetypes
             .iter()
-            .find(|a| a.name == name && a.phase == phase && a.position_group == position_group)
+            .find(|a| a.name == name && a.phase == phase)
             .unwrap_or_else(|| {
-                panic!("archetype '{name}' ({phase}, {position_group}) not found")
+                panic!("archetype '{name}' ({phase}) not found")
             })
     }
 
     fn archetype_key(a: &Archetype) -> ArchetypeKey {
-        (a.name.clone(), a.phase.clone(), a.position_group.clone())
+        (a.name.clone(), a.phase.clone())
     }
 
     // --- compute_quality_score ---
@@ -313,10 +311,10 @@ mod tests {
         let archetypes = load_default_archetypes();
         let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
 
-        let gk = find_archetype(&archetypes, "Traditional Goalkeeper", "In-Possession", "Goalkeeper");
+        let gk = find_archetype(&archetypes, "Traditional Goalkeeper", "In-Possession");
         let gk_batch = map
             .get(&archetype_key(gk))
-            .expect("Traditional Goalkeeper (In-Possession, Goalkeeper) should exist");
+            .expect("Traditional Goalkeeper (In-Possession) should exist");
 
         assert_eq!(gk_batch.num_rows(), raw.num_rows());
         assert_eq!(gk_batch.num_columns(), 5);
@@ -336,9 +334,9 @@ mod tests {
         let archetypes = load_default_archetypes();
         let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
 
-        let centre_forward = find_archetype(&archetypes, "Centre Forward", "In-Possession", "Striker");
+        let centre_forward = find_archetype(&archetypes, "Centre Forward", "In-Possession");
         let batch = map.get(&archetype_key(centre_forward))
-            .expect("Centre Forward (In-Possession, Striker) should exist");
+            .expect("Centre Forward (In-Possession) should exist");
         let uid_col = batch.column(0).as_any().downcast_ref::<Int64Array>().unwrap();
         let quality_col = batch.column(3).as_any().downcast_ref::<Float64Array>().unwrap();
 
@@ -362,9 +360,9 @@ mod tests {
         let archetypes = load_default_archetypes();
         let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
 
-        let traditional_gk = find_archetype(&archetypes, "Traditional Goalkeeper", "Out-of-Possession", "Goalkeeper");
+        let traditional_gk = find_archetype(&archetypes, "Traditional Goalkeeper", "Out-of-Possession");
         let batch = map.get(&archetype_key(traditional_gk))
-            .expect("Traditional Goalkeeper (Out-of-Possession, Goalkeeper) should exist");
+            .expect("Traditional Goalkeeper (Out-of-Possession) should exist");
         let uid_col = batch.column(0).as_any().downcast_ref::<Int64Array>().unwrap();
         let quality_col = batch.column(3).as_any().downcast_ref::<Float64Array>().unwrap();
 
@@ -412,37 +410,28 @@ mod tests {
         }
     }
 
-    /// Verify that duplicate archetype names across position groups produce
-    /// separate entries (e.g. "Winger" exists in both "Winger" and
-    /// "Wide Midfielder" position groups).
+    /// After merging Winger-group and Wide-Midfielder-group "Winger"
+    /// archetypes, verify the canonical version has all four winger positions
+    /// and produces a single score entry.
     #[test]
-    fn test_duplicate_names_produce_separate_entries() {
+    fn test_merged_winger_has_expanded_positions() {
         let raw = load_batch();
         let pct = load_percentiles();
         let archetypes = load_default_archetypes();
+
+        let winger = find_archetype(&archetypes, "Winger", "In-Possession");
+        let mut expected = vec!["AM_L", "AM_R", "M_L", "M_R"];
+        expected.sort();
+        let mut actual = winger.positions.clone();
+        actual.sort();
+        assert_eq!(
+            actual, expected,
+            "Merged Winger should be eligible for all four winger positions"
+        );
+
         let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
-
-        // "Winger" + "In-Possession" exists in both "Winger" and "Wide Midfielder"
-        let winger_winger = map.get(&(
-            "Winger".to_string(),
-            "In-Possession".to_string(),
-            "Winger".to_string(),
-        ));
-        let winger_wide_mid = map.get(&(
-            "Winger".to_string(),
-            "In-Possession".to_string(),
-            "Wide Midfielder".to_string(),
-        ));
-
-        assert!(winger_winger.is_some(), "Winger (Winger, In-Possession) should exist");
-        assert!(winger_wide_mid.is_some(), "Winger (Wide Midfielder, In-Possession) should exist");
-        assert_ne!(
-            winger_winger.unwrap().num_rows(),
-            0,
-        );
-        assert_ne!(
-            winger_wide_mid.unwrap().num_rows(),
-            0,
-        );
+        let winger_entry = map.get(&("Winger".to_string(), "In-Possession".to_string()));
+        assert!(winger_entry.is_some(), "Winger (In-Possession) should exist");
+        assert_ne!(winger_entry.unwrap().num_rows(), 0);
     }
 }

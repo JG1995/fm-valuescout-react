@@ -88,8 +88,7 @@ pub fn save_custom_archetype(
         arch_guard.retain(|a| {
             !(a.is_custom
                 && a.name == archetype.name
-                && a.phase == archetype.phase
-                && a.position_group == archetype.position_group)
+                && a.phase == archetype.phase)
         });
     }
 
@@ -126,7 +125,6 @@ pub fn delete_custom_archetype(
     state: State<'_, AppState>,
     name: String,
     phase: String,
-    position_group: String,
 ) -> Result<(), String> {
     let archs = &state.archetypes;
     let before = archs
@@ -137,7 +135,7 @@ pub fn delete_custom_archetype(
         .write()
         .map_err(|e| format!("State lock error: {e}"))?
         .retain(|a| {
-            !(a.is_custom && a.name == name && a.phase == phase && a.position_group == position_group)
+            !(a.is_custom && a.name == name && a.phase == phase)
         });
     if archs
         .read()
@@ -145,8 +143,8 @@ pub fn delete_custom_archetype(
         .len() == before
     {
         return Err(format!(
-            "Custom archetype '{}' ({}, {}) not found",
-            name, phase, position_group
+            "Custom archetype '{}' ({}) not found",
+            name, phase
         ));
     }
 

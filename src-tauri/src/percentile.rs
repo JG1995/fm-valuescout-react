@@ -147,6 +147,37 @@ pub fn filter_by_positions(batch: &RecordBatch, positions: &[String]) -> RecordB
     filter_record_batch(batch, &final_mask).expect("filter_by_positions should succeed")
 }
 
+/// Filter to rows whose positions_list contains ALL of the given position
+/// tokens. Uses AND-logic across positions (unlike filter_by_positions which
+/// uses OR-logic).
+pub fn filter_by_all_positions(batch: &RecordBatch, positions: &[String]) -> RecordBatch {
+    if positions.is_empty() {
+        return batch.clone();
+    }
+    let mut mask: Option<BooleanArray> = None;
+    for pos in positions {
+        let pos_mask = build_position_mask(batch, pos);
+        mask = match mask {
+            Some(existing) => {
+                let mut builder = BooleanBuilder::with_capacity(batch.num_rows());
+                for i in 0..batch.num_rows() {
+                    builder.append_value(existing.value(i) && pos_mask.value(i));
+                }
+                Some(builder.finish())
+            }
+            None => Some(pos_mask),
+        };
+    }
+    let final_mask = mask.unwrap_or_else(|| {
+        let mut b = BooleanBuilder::with_capacity(batch.num_rows());
+        for _ in 0..batch.num_rows() {
+            b.append_value(false);
+        }
+        b.finish()
+    });
+    filter_record_batch(batch, &final_mask).expect("filter_by_all_positions should succeed")
+}
+
 /// Compute per-position percentiles for every unique position token found in
 /// the `positions_list` column. Pools with fewer than 2 players are skipped.
 ///

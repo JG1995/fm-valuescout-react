@@ -23,8 +23,8 @@ fn load_percentiles() -> RecordBatch {
     compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS)
 }
 
-fn archetype_key(a: &Archetype) -> (String, String, String) {
-    (a.name.clone(), a.phase.clone(), a.position_group.clone())
+fn archetype_key(a: &Archetype) -> (String, String) {
+    (a.name.clone(), a.phase.clone())
 }
 
 // ── Default archetype checks ───────────────────────────────────────────
@@ -43,7 +43,6 @@ fn test_default_archetypes_are_not_custom() {
 fn test_default_archetypes_deserialize_without_is_custom() {
     let json = r#"{
         "name": "Test",
-        "position_group": "Striker",
         "phase": "In-Possession",
         "positions": ["ST"],
         "tags": [],
@@ -64,7 +63,6 @@ fn test_eager_precomputation_skips_custom_archetypes() {
     // Add a custom archetype alongside the defaults
     let custom = Archetype {
         name: "xG Hunter".into(),
-        position_group: "Striker".into(),
         phase: "In-Possession".into(),
         positions: vec!["ST".into()],
         tags: vec![],
@@ -82,7 +80,6 @@ fn test_eager_precomputation_skips_custom_archetypes() {
     let custom_key = (
         "xG Hunter".to_string(),
         "In-Possession".to_string(),
-        "Striker".to_string(),
     );
     assert!(
         !map.contains_key(&custom_key),
@@ -304,7 +301,6 @@ fn test_custom_archetype_scores_all_players_in_range() {
 fn test_custom_archetype_serde_roundtrip() {
     let original = Archetype {
         name: "Test Arch".into(),
-        position_group: "Midfielder".into(),
         phase: "In-Possession".into(),
         positions: vec!["CM".into(), "AM".into()],
         tags: vec![],
@@ -319,7 +315,6 @@ fn test_custom_archetype_serde_roundtrip() {
     let deserialized: Archetype = serde_json::from_str(&json).unwrap();
 
     assert_eq!(deserialized.name, "Test Arch");
-    assert_eq!(deserialized.position_group, "Midfielder");
     assert_eq!(deserialized.phase, "In-Possession");
     assert_eq!(deserialized.positions, vec!["CM", "AM"]);
     assert_eq!(deserialized.metrics.len(), 2);
@@ -336,7 +331,6 @@ fn test_load_default_archetypes_roundtrip_unchanged() {
     for (original, loaded) in archs.iter().zip(deserialized.iter()) {
         assert_eq!(original.name, loaded.name);
         assert_eq!(original.phase, loaded.phase);
-        assert_eq!(original.position_group, loaded.position_group);
         assert_eq!(original.positions, loaded.positions);
         assert_eq!(original.metrics.len(), loaded.metrics.len());
         // tags are skip-serialized, so they won't match
