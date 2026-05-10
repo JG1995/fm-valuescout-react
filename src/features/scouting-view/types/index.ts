@@ -12,6 +12,5 @@ export interface ArchetypeOption {
   metrics: Archetype["metrics"];
   name: Archetype["name"];
   phase: Archetype["phase"];
-  position_group: Archetype["position_group"];
   positions: Archetype["positions"];
 }

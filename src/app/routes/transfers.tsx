@@ -9,11 +9,8 @@ import { useDualRoleScores } from "@/features/scouting-view/hooks/use-dual-role-
 
 export function TransfersPage() {
   const {
-    positionGroups,
     ipOptions,
     opOptions,
-    selectedGroup,
-    handleGroupChange,
     selectedIP,
     setSelectedIP,
     selectedOP,
@@ -24,13 +21,19 @@ export function TransfersPage() {
 
   const [comparisonPool, setComparisonPool] = useState("position");
   const [weight, setWeight] = useState(50);
+  const [requireAllPositions, setRequireAllPositions] = useState(false);
 
   const {
     playerData,
     loading: searchLoading,
     error: fetchError,
     fetchStatus,
-  } = useDualRoleScores({ selectedIP, selectedOP, comparisonPool });
+  } = useDualRoleScores({
+    selectedIP,
+    selectedOP,
+    comparisonPool,
+    requireAllPositions,
+  });
 
   const blendedData = useBlendedScores(playerData, weight);
 
@@ -65,13 +68,14 @@ export function TransfersPage() {
                 comparisonPool === "position" ? "all" : "position"
               )
             }
-            onGroupChange={handleGroupChange}
             onIPChange={setSelectedIP}
             onOPChange={setSelectedOP}
+            onRequireAllPositionsToggle={() =>
+              setRequireAllPositions((v) => !v)
+            }
             onWeightChange={setWeight}
             opOptions={opOptions}
-            positionGroups={positionGroups}
-            selectedGroup={selectedGroup}
+            requireAllPositions={requireAllPositions}
             selectedIP={selectedIP}
             selectedOP={selectedOP}
             weight={weight}

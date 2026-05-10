@@ -6,22 +6,18 @@ export interface ArchetypeSelectorProps {
   disabled: boolean;
   ipOptions: ArchetypeOption[];
   onComparisonPoolToggle: () => void;
-  onGroupChange: (group: string) => void;
   onIPChange: (option: ArchetypeOption | null) => void;
   onOPChange: (option: ArchetypeOption | null) => void;
+  onRequireAllPositionsToggle: () => void;
   onWeightChange: (weight: number) => void;
   opOptions: ArchetypeOption[];
-  positionGroups: string[];
-  selectedGroup: string;
+  requireAllPositions: boolean;
   selectedIP: ArchetypeOption | null;
   selectedOP: ArchetypeOption | null;
   weight: number;
 }
 
 export function ArchetypeSelector({
-  positionGroups,
-  selectedGroup,
-  onGroupChange,
   ipOptions,
   selectedIP,
   onIPChange,
@@ -32,6 +28,8 @@ export function ArchetypeSelector({
   onWeightChange,
   comparisonPool,
   onComparisonPoolToggle,
+  requireAllPositions,
+  onRequireAllPositionsToggle,
   disabled,
 }: ArchetypeSelectorProps) {
   const selectClass =
@@ -39,30 +37,6 @@ export function ArchetypeSelector({
 
   return (
     <div className="mt-6 flex flex-wrap items-end gap-3">
-      <div className="relative w-44">
-        <label
-          className="block pb-1 font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest"
-          htmlFor="position-group-select"
-        >
-          Position Group
-        </label>
-        <select
-          className={selectClass}
-          disabled={disabled}
-          id="position-group-select"
-          onChange={(e) => onGroupChange(e.target.value)}
-          value={selectedGroup}
-        >
-          <option value="">All groups</option>
-          {positionGroups.map((g) => (
-            <option key={g} value={g}>
-              {g}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-2 bottom-2.5 h-4 w-4 -translate-y-1/2 text-[#849585]" />
-      </div>
-
       <div className="relative w-56">
         <label
           className="block pb-1 font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest"
@@ -72,7 +46,7 @@ export function ArchetypeSelector({
         </label>
         <select
           className={selectClass}
-          disabled={!selectedGroup || ipOptions.length === 0}
+          disabled={ipOptions.length === 0}
           id="ip-archetype-select"
           onChange={(e) => {
             const idx = Number(e.target.value);
@@ -99,7 +73,7 @@ export function ArchetypeSelector({
         </label>
         <select
           className={selectClass}
-          disabled={!selectedGroup || opOptions.length === 0}
+          disabled={opOptions.length === 0}
           id="op-archetype-select"
           onChange={(e) => {
             const idx = Number(e.target.value);
@@ -137,6 +111,38 @@ export function ArchetypeSelector({
             OP
           </span>
         </div>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <span className="font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest">
+          Positions
+        </span>
+        <button
+          aria-checked={requireAllPositions}
+          className="relative h-7 w-44 rounded-full bg-[#1A1F1E] ring-1 ring-[#242928]"
+          disabled={disabled}
+          onClick={onRequireAllPositionsToggle}
+          role="switch"
+          type="button"
+        >
+          <span
+            className={`absolute top-1 h-5 w-20 rounded-full bg-[#00FF88] transition-all duration-200 ${
+              requireAllPositions ? "left-[calc(100%-84px)]" : "left-1"
+            }`}
+          />
+          <span className="absolute inset-0 flex items-center justify-between px-3 font-semibold text-[11px] uppercase tracking-wide">
+            <span
+              className={requireAllPositions ? "text-[#849585]" : "text-black"}
+            >
+              Any
+            </span>
+            <span
+              className={requireAllPositions ? "text-black" : "text-[#849585]"}
+            >
+              All
+            </span>
+          </span>
+        </button>
       </div>
 
       <div className="flex flex-col gap-1">

@@ -4,5 +4,5 @@ export interface BuilderFormData {
   metrics: { metric_name: string; weight: number }[];
   name: string;
   phase: BuilderPhase | "";
-  positionGroup: string;
+  positions: string[];
 }
