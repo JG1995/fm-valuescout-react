@@ -4,6 +4,7 @@
 use tauri::Manager;
 
 use fm_valuescout::custom_archetypes;
+use fm_valuescout::custom_metrics;
 use fm_valuescout::state::AppState;
 
 fn main() {
@@ -13,12 +14,18 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let customs = custom_archetypes::load_custom_archetypes(&app.handle());
+            let saved_metrics = custom_metrics::load(&app.handle());
             let app_state = AppState::new();
             app_state
                 .archetypes
                 .write()
                 .map_err(|e| format!("State lock error: {e}"))?
                 .extend(customs);
+            app_state
+                .custom_metrics
+                .write()
+                .map_err(|e| format!("State lock error: {e}"))?
+                .extend(saved_metrics);
             app.manage(app_state);
             Ok(())
         })
@@ -30,6 +37,9 @@ fn main() {
             fm_valuescout::commands::archetypes::save_custom_archetype,
             fm_valuescout::commands::archetypes::delete_custom_archetype,
             fm_valuescout::commands::archetypes::get_available_metrics,
+            fm_valuescout::commands::custom_metrics::get_custom_metrics,
+            fm_valuescout::commands::custom_metrics::save_custom_metric,
+            fm_valuescout::commands::custom_metrics::delete_custom_metric,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

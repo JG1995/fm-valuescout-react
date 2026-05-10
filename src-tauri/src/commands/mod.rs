@@ -1,3 +1,4 @@
+pub mod archetypes;
+pub mod custom_metrics;
 pub mod import;
 pub mod scores;
-pub mod archetypes;

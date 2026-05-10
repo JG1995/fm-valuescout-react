@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   LayoutGrid,
   Search,
+  Sigma,
   SlidersHorizontal,
   Upload,
   Users,
@@ -50,6 +51,7 @@ const navItems: NavItem[] = [
   { icon: TacticsIcon, label: "Tactics", href: "/tactics" },
   { icon: ArrowLeftRight, label: "Transfers", href: "/transfers" },
   { icon: SlidersHorizontal, label: "Archetypes", href: "/archetypes" },
+  { icon: Sigma, label: "Custom Metrics", href: "/custom-metrics" },
 ];
 
 function NavItemButton({

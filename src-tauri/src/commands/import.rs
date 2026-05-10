@@ -6,6 +6,7 @@ use crate::state::{AppState, PrecomputedData};
 use crate::ingest::ingest_csv;
 use crate::percentile::{compute_percentiles, compute_percentiles_by_position, DEFAULT_INVERT_COLUMNS};
 use crate::scoring::compute_all_archetype_scores;
+use crate::custom_metrics::compute_derived_metrics;
 
 /// Lightweight confirmation returned after a successful CSV import.
 /// The frontend should call `get_role_scores` to retrieve actual player data
@@ -26,6 +27,13 @@ pub async fn import_csv(
         .read()
         .map_err(|e| format!("State lock error: {e}"))?
         .clone();
+
+    let custom_metrics = state
+        .custom_metrics
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .clone();
+
     let app_handle = app.clone();
 
     let data = tauri::async_runtime::spawn_blocking(move || {
@@ -36,6 +44,11 @@ pub async fn import_csv(
 
         let percentiles_all = compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS);
         app_handle.emit("import-progress", 50).ok();
+
+        let percentiles_all =
+            compute_derived_metrics(&percentiles_all, &custom_metrics)
+                .map_err(|e| format!("Derived metrics: {e}"))?;
+        app_handle.emit("import-progress", 55).ok();
 
         let percentiles_by_position = compute_percentiles_by_position(&raw, DEFAULT_INVERT_COLUMNS);
         app_handle.emit("import-progress", 70).ok();

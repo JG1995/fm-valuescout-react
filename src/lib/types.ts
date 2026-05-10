@@ -16,6 +16,12 @@ export interface Archetype {
   positions: string[];
 }
 
+export interface CustomMetric {
+  description?: string | null;
+  formula: string;
+  name: string;
+}
+
 export interface PlayerRow {
   age: number;
   appearances_start: number;

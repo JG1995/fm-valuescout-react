@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 
 use crate::archetype_loader::{load_default_archetypes, Archetype};
+use crate::custom_metrics::CustomMetric;
 
 /// Composite key for archetype scores: (name, phase, position_group).
 /// Archetype names can repeat across phases and position groups
@@ -21,6 +22,7 @@ pub struct PrecomputedData {
 pub struct AppState {
     pub players: RwLock<Option<Arc<PrecomputedData>>>,
     pub archetypes: RwLock<Vec<Archetype>>,
+    pub custom_metrics: RwLock<Vec<CustomMetric>>,
 }
 
 impl AppState {
@@ -28,6 +30,7 @@ impl AppState {
         Self {
             players: RwLock::new(None),
             archetypes: RwLock::new(load_default_archetypes()),
+            custom_metrics: RwLock::new(Vec::new()),
         }
     }
 }

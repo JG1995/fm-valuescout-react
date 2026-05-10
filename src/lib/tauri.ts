@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import type { Archetype, ImportResponse } from "./types";
+import type { Archetype, CustomMetric, ImportResponse } from "./types";
 
 export function importCsv(path: string): Promise<ImportResponse> {
   return invoke<ImportResponse>("import_csv", { path });
@@ -74,4 +74,16 @@ export function onImportProgress(
   return listen<number>("import-progress", (event) => {
     callback(event.payload);
   });
+}
+
+export function getCustomMetrics(): Promise<CustomMetric[]> {
+  return invoke<CustomMetric[]>("get_custom_metrics");
+}
+
+export function saveCustomMetric(metric: CustomMetric): Promise<void> {
+  return invoke("save_custom_metric", { metric });
+}
+
+export function deleteCustomMetric(name: string): Promise<void> {
+  return invoke("delete_custom_metric", { name });
 }

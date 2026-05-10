@@ -4,6 +4,7 @@ use tauri::ipc::Response;
 
 use crate::archetype_loader::MetricWeight;
 use crate::arrow_ipc::serialize_ipc;
+use crate::custom_metrics::compute_derived_metrics;
 use crate::percentile::{compute_percentiles, filter_by_positions, DEFAULT_INVERT_COLUMNS};
 use crate::result_builder::{build_result_batch, build_dual_result_batch};
 use crate::state::AppState;
@@ -22,6 +23,12 @@ pub fn get_role_scores(
         .read()
         .map_err(|e| format!("State lock error: {e}"))?;
     let data = guard.as_ref().ok_or("No data imported")?;
+
+    let custom_metrics = state
+        .custom_metrics
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .clone();
 
     let archetype_def = state
         .archetypes
@@ -44,15 +51,17 @@ pub fn get_role_scores(
         "all" => Cow::Borrowed(&data.percentiles_all),
         "position" if positions.len() == 1 => {
             let pos = &positions[0];
-            Cow::Borrowed(
-                data.percentiles_by_position
-                    .get(pos)
-                    .unwrap_or(&data.percentiles_all),
-            )
+            let pct = data
+                .percentiles_by_position
+                .get(pos)
+                .unwrap_or(&data.percentiles_all);
+            Cow::Owned(compute_derived_metrics(pct, &custom_metrics)
+                .map_err(|e| format!("Derived metrics: {e}"))?)
         }
         "position" => {
             let computed = compute_percentiles(&filtered, &filtered, DEFAULT_INVERT_COLUMNS);
-            Cow::Owned(computed)
+            Cow::Owned(compute_derived_metrics(&computed, &custom_metrics)
+                .map_err(|e| format!("Derived metrics: {e}"))?)
         }
         _ => Cow::Borrowed(&data.percentiles_all),
     };
@@ -91,21 +100,29 @@ pub fn get_dual_role_scores(
         .map_err(|e| format!("State lock error: {e}"))?;
     let data = guard.as_ref().ok_or("No data imported")?;
 
+    let custom_metrics = state
+        .custom_metrics
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .clone();
+
     let filtered = filter_by_positions(&data.raw, &positions);
 
     let percentiles = match comparison_pool.as_str() {
         "all" => Cow::Borrowed(&data.percentiles_all),
         "position" if positions.len() == 1 => {
             let pos = &positions[0];
-            Cow::Borrowed(
-                data.percentiles_by_position
-                    .get(pos)
-                    .unwrap_or(&data.percentiles_all),
-            )
+            let pct = data
+                .percentiles_by_position
+                .get(pos)
+                .unwrap_or(&data.percentiles_all);
+            Cow::Owned(compute_derived_metrics(pct, &custom_metrics)
+                .map_err(|e| format!("Derived metrics: {e}"))?)
         }
         "position" => {
             let computed = compute_percentiles(&filtered, &filtered, DEFAULT_INVERT_COLUMNS);
-            Cow::Owned(computed)
+            Cow::Owned(compute_derived_metrics(&computed, &custom_metrics)
+                .map_err(|e| format!("Derived metrics: {e}"))?)
         }
         _ => Cow::Borrowed(&data.percentiles_all),
     };

@@ -2,6 +2,7 @@ pub mod archetype_loader;
 pub mod arrow_ipc;
 pub mod commands;
 pub mod custom_archetypes;
+pub mod custom_metrics;
 pub mod derived_metrics;
 pub mod ingest;
 pub mod parsed_row;

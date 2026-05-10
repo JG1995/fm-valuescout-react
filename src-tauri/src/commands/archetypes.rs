@@ -16,8 +16,21 @@ pub fn get_archetypes(state: State<AppState>) -> Result<Vec<Archetype>, String> 
 }
 
 /// Return all available metric column names for the custom-archetype builder UI.
+/// Includes both built-in metrics and custom derived metrics.
 #[tauri::command]
-pub fn get_available_metrics() -> Vec<String> {
+pub fn get_available_metrics(state: State<AppState>) -> Vec<String> {
+    let cm_guard = state.custom_metrics.read().ok();
+    let custom_names: Vec<String> = cm_guard
+        .map(|g| g.iter().map(|cm| cm.name.clone()).collect())
+        .unwrap_or_default();
+    let mut metrics = builtin_metric_names();
+    metrics.extend(custom_names);
+    metrics.sort();
+    metrics.dedup();
+    metrics
+}
+
+pub(crate) fn builtin_metric_names() -> Vec<String> {
     let schema = crate::schema::player_schema();
     let skip: &[&str] = &[
         "uid", "name", "nation", "second_nation", "club",
@@ -34,8 +47,8 @@ pub fn get_available_metrics() -> Vec<String> {
         .collect()
 }
 
-fn validate_metrics_exist(metrics: &[MetricWeight]) -> Result<(), String> {
-    let available = get_available_metrics();
+fn validate_metrics_exist(metrics: &[MetricWeight], state: &State<AppState>) -> Result<(), String> {
+    let available = get_available_metrics(state.clone());
     for m in metrics {
         if !available.contains(&m.metric_name) {
             return Err(format!("Unknown metric: '{}'", m.metric_name));
@@ -64,7 +77,7 @@ pub fn save_custom_archetype(
     if archetype.metrics.is_empty() {
         return Err("Archetype must have at least one metric".to_string());
     }
-    validate_metrics_exist(&archetype.metrics)?;
+    validate_metrics_exist(&archetype.metrics, &state)?;
 
     {
         let mut arch_guard = state

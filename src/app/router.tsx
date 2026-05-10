@@ -13,6 +13,10 @@ const createAppRouter = () =>
         { path: "tactics", lazy: () => import("@/app/routes/tactics") },
         { path: "transfers", lazy: () => import("@/app/routes/transfers") },
         { path: "archetypes", lazy: () => import("@/app/routes/archetypes") },
+        {
+          path: "custom-metrics",
+          lazy: () => import("@/app/routes/custom-metrics"),
+        },
         { path: "settings", lazy: () => import("@/app/routes/settings") },
         { path: "help", lazy: () => import("@/app/routes/help") },
         { path: "*", lazy: () => import("@/app/routes/not-found") },

@@ -85,20 +85,10 @@ pub fn build_result_batch(
         })
         .collect::<Result<Vec<_>, String>>()?;
 
-    let raw_metric_indices: Vec<usize> = archetype_metrics
+    let raw_metric_indices: Vec<Option<usize>> = archetype_metrics
         .iter()
-        .map(|m| {
-            filtered
-                .schema()
-                .index_of(&m.metric_name)
-                .map_err(|_| {
-                    format!(
-                        "Metric '{}' (from archetype definition) not found in filtered data schema",
-                        m.metric_name
-                    )
-                })
-        })
-        .collect::<Result<Vec<_>, String>>()?;
+        .map(|m| filtered.schema().index_of(&m.metric_name).ok())
+        .collect();
 
     let cost_pcts = compute_cost_pct_array(filtered);
 
@@ -129,11 +119,18 @@ pub fn build_result_batch(
             pct_metric_builders[i].append_value(read_f64_at(percentiles, col_idx, p_row));
         }
         for (i, &raw_idx) in raw_metric_indices.iter().enumerate() {
-            let raw_col = filtered.column(raw_idx);
-            if raw_col.is_null(row) {
-                raw_metric_builders[i].append_null();
-            } else {
-                raw_metric_builders[i].append_value(read_f64_at(filtered, raw_idx, row));
+            match raw_idx {
+                Some(idx) => {
+                    let raw_col = filtered.column(idx);
+                    if raw_col.is_null(row) {
+                        raw_metric_builders[i].append_null();
+                    } else {
+                        raw_metric_builders[i].append_value(read_f64_at(filtered, idx, row));
+                    }
+                }
+                None => {
+                    raw_metric_builders[i].append_null();
+                }
             }
         }
     }
@@ -218,23 +215,12 @@ pub fn build_dual_result_batch(
         })
         .transpose()?;
 
-    let ip_raw_indices: Option<Vec<usize>> = ip_metrics
+    let ip_raw_indices: Option<Vec<Option<usize>>> = ip_metrics
         .map(|m| {
             m.iter()
-                .map(|mw| {
-                    filtered
-                        .schema()
-                        .index_of(&mw.metric_name)
-                        .map_err(|_| {
-                            format!(
-                                "In-Possession metric '{}' not found in filtered data",
-                                mw.metric_name
-                            )
-                        })
-                })
-                .collect::<Result<Vec<_>, String>>()
-        })
-        .transpose()?;
+                .map(|mw| filtered.schema().index_of(&mw.metric_name).ok())
+                .collect()
+        });
 
     let op_pct_indices: Option<Vec<usize>> = op_metrics
         .map(|m| {
@@ -254,23 +240,12 @@ pub fn build_dual_result_batch(
         })
         .transpose()?;
 
-    let op_raw_indices: Option<Vec<usize>> = op_metrics
+    let op_raw_indices: Option<Vec<Option<usize>>> = op_metrics
         .map(|m| {
             m.iter()
-                .map(|mw| {
-                    filtered
-                        .schema()
-                        .index_of(&mw.metric_name)
-                        .map_err(|_| {
-                            format!(
-                                "Out-of-Possession metric '{}' not found in filtered data",
-                                mw.metric_name
-                            )
-                        })
-                })
-                .collect::<Result<Vec<_>, String>>()
-        })
-        .transpose()?;
+                .map(|mw| filtered.schema().index_of(&mw.metric_name).ok())
+                .collect()
+        });
 
     // ── Compute quality/value per archetype per row ───────────────────
     let ip_qualities: Option<Vec<f64>> = ip_metrics.map(|m| {
@@ -352,12 +327,19 @@ pub fn build_dual_result_batch(
         let &p_row = pct_map.get(&uid).expect("uid in pct_map");
 
         if let Some(ref indices) = ip_raw_indices {
-            for (i, &idx) in indices.iter().enumerate() {
-                let col = filtered.column(idx);
-                if col.is_null(row) {
-                    ip_raw_builders[i].append_null();
-                } else {
-                    ip_raw_builders[i].append_value(read_f64_at(filtered, idx, row));
+            for (i, idx_opt) in indices.iter().enumerate() {
+                match *idx_opt {
+                    Some(idx) => {
+                        let col = filtered.column(idx);
+                        if col.is_null(row) {
+                            ip_raw_builders[i].append_null();
+                        } else {
+                            ip_raw_builders[i].append_value(read_f64_at(filtered, idx, row));
+                        }
+                    }
+                    None => {
+                        ip_raw_builders[i].append_null();
+                    }
                 }
             }
         }
@@ -367,12 +349,19 @@ pub fn build_dual_result_batch(
             }
         }
         if let Some(ref indices) = op_raw_indices {
-            for (i, &idx) in indices.iter().enumerate() {
-                let col = filtered.column(idx);
-                if col.is_null(row) {
-                    op_raw_builders[i].append_null();
-                } else {
-                    op_raw_builders[i].append_value(read_f64_at(filtered, idx, row));
+            for (i, idx_opt) in indices.iter().enumerate() {
+                match *idx_opt {
+                    Some(idx) => {
+                        let col = filtered.column(idx);
+                        if col.is_null(row) {
+                            op_raw_builders[i].append_null();
+                        } else {
+                            op_raw_builders[i].append_value(read_f64_at(filtered, idx, row));
+                        }
+                    }
+                    None => {
+                        op_raw_builders[i].append_null();
+                    }
                 }
             }
         }
