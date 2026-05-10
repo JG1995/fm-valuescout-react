@@ -1,9 +1,8 @@
 [
   {
     "name": "Winger",
-    "position_group": "Winger",
     "phase": "In-Possession",
-    "positions": ["AM_L", "AM_R"],
+    "positions": ["AM_L", "AM_R", "M_L", "M_R"],
     "tags": ["stays wide", "creative threat"],
     "metrics": [
       { "metric_name": "crosses_completed_per_90", "weight": 0.3 },
@@ -15,7 +14,6 @@
   },
   {
     "name": "Inside Forward",
-    "position_group": "Winger",
     "phase": "In-Possession",
     "positions": ["AM_L", "AM_R"],
     "tags": ["moves inside", "goal threat"],
@@ -29,9 +27,8 @@
   },
   {
     "name": "Playmaking Winger",
-    "position_group": "Winger",
     "phase": "In-Possession",
-    "positions": ["AM_L", "AM_R"],
+    "positions": ["AM_L", "AM_R", "M_L", "M_R"],
     "tags": ["moves inside", "expressive"],
     "metrics": [
       { "metric_name": "xa_per_90", "weight": 0.3 },
@@ -43,7 +40,6 @@
   },
   {
     "name": "Wide Forward",
-    "position_group": "Winger",
     "phase": "In-Possession",
     "positions": ["AM_L", "AM_R"],
     "tags": ["stays wide", "goal threat"],
@@ -57,9 +53,8 @@
   },
   {
     "name": "Inside Winger",
-    "position_group": "Winger",
     "phase": "In-Possession",
-    "positions": ["AM_L", "AM_R"],
+    "positions": ["AM_L", "AM_R", "M_L", "M_R"],
     "tags": ["moves inside", "creative threat"],
     "metrics": [
       { "metric_name": "xa_per_90", "weight": 0.3 },
@@ -71,7 +66,6 @@
   },
   {
     "name": "Winger",
-    "position_group": "Winger",
     "phase": "Out-of-Possession",
     "positions": ["AM_L", "AM_R"],
     "tags": [],
@@ -85,7 +79,6 @@
   },
   {
     "name": "Tracking Winger",
-    "position_group": "Winger",
     "phase": "Out-of-Possession",
     "positions": ["AM_L", "AM_R"],
     "tags": ["tracks back", "supports defence"],
@@ -99,7 +92,6 @@
   },
   {
     "name": "Inside Outlet Winger",
-    "position_group": "Winger",
     "phase": "Out-of-Possession",
     "positions": ["AM_L", "AM_R"],
     "tags": ["stays high", "counter-attacks"],
@@ -113,7 +105,6 @@
   },
   {
     "name": "Wide Outlet Winger",
-    "position_group": "Winger",
     "phase": "Out-of-Possession",
     "positions": ["AM_L", "AM_R"],
     "tags": ["stays high", "counter-attacks"],

@@ -67,7 +67,6 @@ mod tests {
     fn test_mark_custom_on_load() {
         let a = Archetype {
             name: "Test".into(),
-            position_group: "Striker".into(),
             phase: "In-Possession".into(),
             positions: vec!["ST".into()],
             tags: vec![],
@@ -89,7 +88,6 @@ mod tests {
 
         let a = Archetype {
             name: "Test Arch".into(),
-            position_group: "Striker".into(),
             phase: "In-Possession".into(),
             positions: vec!["ST".into()],
             tags: vec![],

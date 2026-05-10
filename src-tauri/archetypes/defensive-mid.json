@@ -1,7 +1,6 @@
 [
   {
     "name": "Defensive Midfielder",
-    "position_group": "Defensive Midfielder",
     "phase": "In-Possession",
     "positions": ["DM"],
     "tags": ["holds position", "careful"],
@@ -15,7 +14,6 @@
   },
   {
     "name": "Deep-Lying Playmaker",
-    "position_group": "Defensive Midfielder",
     "phase": "In-Possession",
     "positions": ["DM"],
     "tags": ["holds position", "expressive"],
@@ -29,7 +27,6 @@
   },
   {
     "name": "Box-to-Box Midfielder",
-    "position_group": "Defensive Midfielder",
     "phase": "In-Possession",
     "positions": ["DM"],
     "tags": ["moves to AMC", "goal threat"],
@@ -43,7 +40,6 @@
   },
   {
     "name": "Half-Back",
-    "position_group": "Defensive Midfielder",
     "phase": "In-Possession",
     "positions": ["DM"],
     "tags": ["moves to DC", "careful"],
@@ -57,7 +53,6 @@
   },
   {
     "name": "Box-to-Box Playmaker",
-    "position_group": "Defensive Midfielder",
     "phase": "In-Possession",
     "positions": ["DM"],
     "tags": ["moves to AMC", "creative threat"],
@@ -71,7 +66,6 @@
   },
   {
     "name": "Defensive Midfielder",
-    "position_group": "Defensive Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["DM"],
     "tags": [],
@@ -85,7 +79,6 @@
   },
   {
     "name": "Dropping Defensive Midfielder",
-    "position_group": "Defensive Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["DM"],
     "tags": ["moves to DC"],
@@ -99,7 +92,6 @@
   },
   {
     "name": "Pressing Defensive Midfielder",
-    "position_group": "Defensive Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["DM"],
     "tags": ["steps out", "aggressive"],
@@ -113,7 +105,6 @@
   },
   {
     "name": "Screening Defensive Midfielder",
-    "position_group": "Defensive Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["DM"],
     "tags": ["holds position", "careful"],
@@ -127,7 +118,6 @@
   },
   {
     "name": "Wide Covering Defensive Midfielder",
-    "position_group": "Defensive Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["DM"],
     "tags": ["covers flanks"],

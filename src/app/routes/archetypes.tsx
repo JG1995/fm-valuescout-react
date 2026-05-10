@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArchetypeForm,
   ArchetypeList,
@@ -15,13 +15,13 @@ import {
 import type { Archetype } from "@/lib/types";
 
 function makeKey(a: Archetype): string {
-  return `${a.name}::${a.phase}::${a.position_group}`;
+  return `${a.name}::${a.phase}`;
 }
 
 const EMPTY_FORM: BuilderFormData = {
   name: "",
   phase: "",
-  positionGroup: "",
+  positions: [],
   metrics: [],
 };
 
@@ -51,33 +51,11 @@ export function ArchetypesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const positionMapping = useMemo(() => {
-    const map: Record<string, string[]> = {};
-    for (const a of archetypes) {
-      if (a.is_custom) {
-        continue;
-      }
-      if (!map[a.position_group]) {
-        map[a.position_group] = [];
-      }
-      map[a.position_group].push(...a.positions);
-    }
-    for (const key of Object.keys(map)) {
-      map[key] = [...new Set(map[key])];
-    }
-    return map;
-  }, [archetypes]);
-
-  const totalWeight = useMemo(
-    () => form.metrics.reduce((s, m) => s + m.weight, 0),
-    [form.metrics]
-  );
-
   function handleSelect(arch: Archetype) {
     setForm({
       name: arch.name,
       phase: arch.phase as BuilderFormData["phase"],
-      positionGroup: arch.position_group,
+      positions: arch.positions,
       metrics: arch.metrics.map((m) => ({
         metric_name: m.metric_name,
         weight: m.weight,
@@ -106,19 +84,17 @@ export function ArchetypesPage() {
   }
 
   async function doSave() {
-    if (!(form.phase && form.positionGroup)) {
+    if (!(form.phase && form.positions.length > 0)) {
       return;
     }
     setSaving(true);
     setError("");
 
     try {
-      const positions = positionMapping[form.positionGroup] ?? [];
       await saveCustomArchetype({
         name: form.name,
         phase: form.phase,
-        position_group: form.positionGroup,
-        positions,
+        positions: form.positions,
         metrics: form.metrics.map((m) => ({
           metric_name: m.metric_name,
           weight: m.weight,
@@ -127,7 +103,7 @@ export function ArchetypesPage() {
       });
       const archs = await getArchetypes();
       setArchetypes(archs);
-      setEditingId(`${form.name}::${form.phase}::${form.positionGroup}`);
+      setEditingId(`${form.name}::${form.phase}`);
     } catch (err) {
       setError(String(err));
     } finally {
@@ -137,11 +113,7 @@ export function ArchetypesPage() {
 
   function handleSave() {
     const matchesExisting = archetypes.some(
-      (a) =>
-        a.is_custom &&
-        a.name === form.name &&
-        a.phase === form.phase &&
-        a.position_group === form.positionGroup
+      (a) => a.is_custom && a.name === form.name && a.phase === form.phase
     );
     if (matchesExisting) {
       setConfirmOpen(true);
@@ -154,9 +126,9 @@ export function ArchetypesPage() {
     if (!editingId) {
       return;
     }
-    const [name, phase, group] = editingId.split("::");
+    const [name, phase] = editingId.split("::");
     try {
-      await deleteCustomArchetype(name, phase, group);
+      await deleteCustomArchetype(name, phase);
       const archs = await getArchetypes();
       setArchetypes(archs);
       handleNew();
@@ -208,7 +180,7 @@ export function ArchetypesPage() {
             onDelete={handleDelete}
             onSave={handleSave}
             saving={saving}
-            totalWeight={totalWeight}
+            totalWeight={form.metrics.reduce((s, m) => s + m.weight, 0)}
           />
         </main>
       </div>

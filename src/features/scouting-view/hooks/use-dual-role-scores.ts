@@ -8,10 +8,12 @@ export function useDualRoleScores({
   selectedIP,
   selectedOP,
   comparisonPool,
+  requireAllPositions,
 }: {
   selectedIP: ArchetypeOption | null;
   selectedOP: ArchetypeOption | null;
   comparisonPool: string;
+  requireAllPositions: boolean;
 }) {
   const [playerData, setPlayerData] = useState<PlayerRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -36,16 +38,17 @@ export function useDualRoleScores({
       setError("");
 
       try {
-        const positions = (ip ?? op)?.positions ?? [];
+        const ipPositions = ip?.positions ?? [];
+        const opPositions = op?.positions ?? [];
+        const positions = [...new Set([...ipPositions, ...opPositions])];
         const buffer = await getDualRoleScores({
           positions,
           comparisonPool,
+          requireAllPositions,
           ipArchetype: ip?.name,
           ipPhase: ip?.phase,
-          ipPositionGroup: ip?.position_group,
           opArchetype: op?.name,
           opPhase: op?.phase,
-          opPositionGroup: op?.position_group,
         });
         if (cancelled) {
           return;
@@ -77,7 +80,7 @@ export function useDualRoleScores({
     return () => {
       cancelled = true;
     };
-  }, [selectedIP, selectedOP, comparisonPool]);
+  }, [selectedIP, selectedOP, comparisonPool, requireAllPositions]);
 
   return { playerData, loading, error, fetchStatus };
 }

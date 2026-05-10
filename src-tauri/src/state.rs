@@ -5,11 +5,9 @@ use std::sync::{Arc, RwLock};
 use crate::archetype_loader::{load_default_archetypes, Archetype};
 use crate::custom_metrics::CustomMetric;
 
-/// Composite key for archetype scores: (name, phase, position_group).
-/// Archetype names can repeat across phases and position groups
-/// (e.g. "Centre Forward" exists in both In-Possession and Out-of-Possession),
-/// so all three fields are required for unique identification.
-pub type ArchetypeKey = (String, String, String);
+/// Composite key for archetype scores: (name, phase).
+/// Archetype names must be unique within a given phase.
+pub type ArchetypeKey = (String, String);
 
 #[derive(Clone)]
 pub struct PrecomputedData {

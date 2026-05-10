@@ -2,18 +2,22 @@ import { Plus } from "lucide-react";
 import type { BuilderFormData, BuilderPhase } from "../types";
 import { MetricWeightRow } from "./metric-weight-row";
 
-const POSITION_GROUP_ORDER = [
-  "Goalkeeper",
-  "Central Defender",
-  "Full Back",
-  "Wing Back",
-  "Defensive Midfielder",
-  "Central Midfielder",
-  "Attacking Midfielder",
-  "Wide Midfielder",
-  "Winger",
-  "Striker",
-];
+const ALL_POSITIONS = [
+  "GK",
+  "D_R",
+  "D_C",
+  "D_L",
+  "WB_R",
+  "WB_L",
+  "DM",
+  "M_C",
+  "M_L",
+  "M_R",
+  "AM_C",
+  "AM_L",
+  "AM_R",
+  "ST",
+] as const;
 
 const PHASES: BuilderPhase[] = ["In-Possession", "Out-of-Possession"];
 
@@ -43,9 +47,9 @@ export function ArchetypeForm({
 }: ArchetypeFormProps) {
   const hasName = form.name.trim().length > 0;
   const hasPhase = form.phase !== "";
-  const hasGroup = form.positionGroup !== "";
+  const hasPositions = form.positions.length > 0;
   const hasMetrics = form.metrics.length > 0;
-  const canSave = hasName && hasPhase && hasGroup && hasMetrics && !saving;
+  const canSave = hasName && hasPhase && hasPositions && hasMetrics && !saving;
   let saveLabel = "Save";
   if (saving) {
     saveLabel = "Saving...";
@@ -118,26 +122,45 @@ export function ArchetypeForm({
       </div>
 
       <div>
-        <label
-          className="mb-1.5 block font-bold text-[#849585] text-[11px] uppercase tracking-widest"
-          htmlFor="arch-position-group"
-        >
-          Position Group
-        </label>
-        <div className="relative">
-          <select
-            className={`${inputBaseClass} appearance-none pr-8`}
-            id="arch-position-group"
-            onChange={(e) => update("positionGroup", e.target.value)}
-            value={form.positionGroup}
-          >
-            <option value="">Select group</option>
-            {POSITION_GROUP_ORDER.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </select>
+        <span className="mb-1.5 block font-bold text-[#849585] text-[11px] uppercase tracking-widest">
+          Eligible Positions
+          {form.positions.length > 0 && (
+            <span className="ml-2 font-normal text-[#849585]/60">
+              ({form.positions.length})
+            </span>
+          )}
+        </span>
+        <div className="grid grid-cols-4 gap-1">
+          {ALL_POSITIONS.map((pos) => {
+            const checked = form.positions.includes(pos);
+            return (
+              <label
+                className={`flex cursor-pointer items-center gap-1.5 rounded px-2 py-1.5 text-xs transition-colors ${
+                  checked
+                    ? "bg-[#00FF88]/10 text-[#00FF88]"
+                    : "text-[#849585] hover:text-[#E1E3E1]"
+                }`}
+                key={pos}
+              >
+                <input
+                  checked={checked}
+                  className="accent-[#00FF88]"
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      update("positions", [...form.positions, pos]);
+                    } else {
+                      update(
+                        "positions",
+                        form.positions.filter((p) => p !== pos)
+                      );
+                    }
+                  }}
+                  type="checkbox"
+                />
+                {pos}
+              </label>
+            );
+          })}
         </div>
       </div>
 
@@ -207,7 +230,7 @@ export function ArchetypeForm({
               onChange({
                 name: "",
                 phase: "",
-                positionGroup: "",
+                positions: [],
                 metrics: [],
               });
             }}

@@ -9,7 +9,7 @@ export interface ArchetypeListProps {
 }
 
 function makeKey(a: Archetype): string {
-  return `${a.name}::${a.phase}::${a.position_group}`;
+  return `${a.name}::${a.phase}`;
 }
 
 export function ArchetypeList({
@@ -54,7 +54,7 @@ export function ArchetypeList({
             >
               <div className="truncate font-medium">{a.name}</div>
               <div className="mt-0.5 truncate text-[#849585] text-[11px]">
-                {a.phase} &middot; {a.position_group}
+                {a.phase} &middot; {a.positions.join(", ")}
               </div>
             </button>
           );

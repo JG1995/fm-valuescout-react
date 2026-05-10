@@ -10,14 +10,12 @@ export function getRoleScores(params: {
   positions: string[];
   archetype: string;
   phase: string;
-  positionGroup: string;
   comparisonPool: string;
 }): Promise<ArrayBuffer> {
   return invoke<ArrayBuffer>("get_role_scores", {
     positions: params.positions,
     archetype: params.archetype,
     phase: params.phase,
-    positionGroup: params.positionGroup,
     comparisonPool: params.comparisonPool,
   });
 }
@@ -25,22 +23,20 @@ export function getRoleScores(params: {
 export function getDualRoleScores(params: {
   positions: string[];
   comparisonPool: string;
+  requireAllPositions: boolean;
   ipArchetype?: string;
   ipPhase?: string;
-  ipPositionGroup?: string;
   opArchetype?: string;
   opPhase?: string;
-  opPositionGroup?: string;
 }): Promise<ArrayBuffer> {
   return invoke<ArrayBuffer>("get_dual_role_scores", {
     positions: params.positions,
     comparisonPool: params.comparisonPool,
+    requireAllPositions: params.requireAllPositions,
     ipArchetype: params.ipArchetype ?? null,
     ipPhase: params.ipPhase ?? null,
-    ipPositionGroup: params.ipPositionGroup ?? null,
     opArchetype: params.opArchetype ?? null,
     opPhase: params.opPhase ?? null,
-    opPositionGroup: params.opPositionGroup ?? null,
   });
 }
 
@@ -54,13 +50,11 @@ export function saveCustomArchetype(archetype: Archetype): Promise<void> {
 
 export function deleteCustomArchetype(
   name: string,
-  phase: string,
-  positionGroup: string
+  phase: string
 ): Promise<void> {
   return invoke("delete_custom_archetype", {
     name,
     phase,
-    positionGroup,
   });
 }
 

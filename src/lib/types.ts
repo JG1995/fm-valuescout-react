@@ -12,7 +12,6 @@ export interface Archetype {
   metrics: ArchetypeMetric[];
   name: string;
   phase: string;
-  position_group: string;
   positions: string[];
 }
 

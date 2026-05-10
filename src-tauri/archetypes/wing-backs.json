@@ -1,7 +1,6 @@
 [
   {
     "name": "Wing-Back",
-    "position_group": "Wing Back",
     "phase": "In-Possession",
     "positions": ["WB_L", "WB_R"],
     "tags": ["gets further forward", "stays wide"],
@@ -15,7 +14,6 @@
   },
   {
     "name": "Advanced Wing-Back",
-    "position_group": "Wing Back",
     "phase": "In-Possession",
     "positions": ["WB_L", "WB_R"],
     "tags": ["gets further forward", "stays wide"],
@@ -29,7 +27,6 @@
   },
   {
     "name": "Inside Wing-Back",
-    "position_group": "Wing Back",
     "phase": "In-Possession",
     "positions": ["WB_L", "WB_R"],
     "tags": ["holds position", "moves to DM"],
@@ -43,7 +40,6 @@
   },
   {
     "name": "Playmaking Wing-Back",
-    "position_group": "Wing Back",
     "phase": "In-Possession",
     "positions": ["WB_L", "WB_R"],
     "tags": ["moves to DM", "expressive"],
@@ -57,7 +53,6 @@
   },
   {
     "name": "Wing-Back",
-    "position_group": "Wing Back",
     "phase": "Out-of-Possession",
     "positions": ["WB_L", "WB_R"],
     "tags": [],
@@ -71,7 +66,6 @@
   },
   {
     "name": "Pressing Wing-Back",
-    "position_group": "Wing Back",
     "phase": "Out-of-Possession",
     "positions": ["WB_L", "WB_R"],
     "tags": ["steps out", "aggressive"],
@@ -85,7 +79,6 @@
   },
   {
     "name": "Holding Wing-Back",
-    "position_group": "Wing Back",
     "phase": "Out-of-Possession",
     "positions": ["WB_L", "WB_R"],
     "tags": ["holds position", "careful"],

@@ -1,7 +1,6 @@
 [
   {
     "name": "Full-Back",
-    "position_group": "Full Back",
     "phase": "In-Possession",
     "positions": ["D_L", "D_R"],
     "tags": ["holds position", "stays wide"],
@@ -15,7 +14,6 @@
   },
   {
     "name": "Wing-Back",
-    "position_group": "Full Back",
     "phase": "In-Possession",
     "positions": ["D_L", "D_R"],
     "tags": ["gets further forward", "stays wide"],
@@ -29,7 +27,6 @@
   },
   {
     "name": "Inside Wing-Back",
-    "position_group": "Full Back",
     "phase": "In-Possession",
     "positions": ["D_L", "D_R"],
     "tags": ["holds position", "moves to DM"],
@@ -43,7 +40,6 @@
   },
   {
     "name": "Inside Full-Back",
-    "position_group": "Full Back",
     "phase": "In-Possession",
     "positions": ["D_L", "D_R"],
     "tags": ["holds position", "moves to DC"],
@@ -57,7 +53,6 @@
   },
   {
     "name": "Playmaking Wing-Back",
-    "position_group": "Full Back",
     "phase": "In-Possession",
     "positions": ["D_L", "D_R"],
     "tags": ["moves to DM", "expressive"],
@@ -71,7 +66,6 @@
   },
   {
     "name": "Full-Back",
-    "position_group": "Full Back",
     "phase": "Out-of-Possession",
     "positions": ["D_L", "D_R"],
     "tags": [],
@@ -85,7 +79,6 @@
   },
   {
     "name": "Pressing Full-Back",
-    "position_group": "Full Back",
     "phase": "Out-of-Possession",
     "positions": ["D_L", "D_R"],
     "tags": ["steps out", "aggressive"],
@@ -99,7 +92,6 @@
   },
   {
     "name": "Holding Full-Back",
-    "position_group": "Full Back",
     "phase": "Out-of-Possession",
     "positions": ["D_L", "D_R"],
     "tags": ["holds position", "careful"],

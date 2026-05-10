@@ -1,7 +1,6 @@
 [
   {
     "name": "Centre-Back",
-    "position_group": "Central Defender",
     "phase": "In-Possession",
     "positions": ["D_C"],
     "tags": ["holds position"],
@@ -15,7 +14,6 @@
   },
   {
     "name": "Advanced Centre-Back",
-    "position_group": "Central Defender",
     "phase": "In-Possession",
     "positions": ["D_C"],
     "tags": ["moves to DM", "expressive"],
@@ -29,7 +27,6 @@
   },
   {
     "name": "Ball-Playing Centre-Back",
-    "position_group": "Central Defender",
     "phase": "In-Possession",
     "positions": ["D_C"],
     "tags": ["expressive", "holds position"],
@@ -43,7 +40,6 @@
   },
   {
     "name": "No-Nonsense Centre-Back",
-    "position_group": "Central Defender",
     "phase": "In-Possession",
     "positions": ["D_C"],
     "tags": ["holds position", "careful"],
@@ -57,7 +53,6 @@
   },
   {
     "name": "Wide Centre-Back",
-    "position_group": "Central Defender",
     "phase": "In-Possession",
     "positions": ["D_C"],
     "tags": ["holds position", "stays wide"],
@@ -71,7 +66,6 @@
   },
   {
     "name": "Overlapping Centre-Back",
-    "position_group": "Central Defender",
     "phase": "In-Possession",
     "positions": ["D_C"],
     "tags": ["gets further forward", "stays wide"],
@@ -85,7 +79,6 @@
   },
   {
     "name": "Centre-Back",
-    "position_group": "Central Defender",
     "phase": "Out-of-Possession",
     "positions": ["D_C"],
     "tags": [],
@@ -99,7 +92,6 @@
   },
   {
     "name": "Stopping Centre-Back",
-    "position_group": "Central Defender",
     "phase": "Out-of-Possession",
     "positions": ["D_C"],
     "tags": ["steps out", "aggressive"],
@@ -113,7 +105,6 @@
   },
   {
     "name": "Covering Centre-Back",
-    "position_group": "Central Defender",
     "phase": "Out-of-Possession",
     "positions": ["D_C"],
     "tags": ["holds position", "careful"],
@@ -127,7 +118,6 @@
   },
   {
     "name": "Wide Centre-Back",
-    "position_group": "Central Defender",
     "phase": "Out-of-Possession",
     "positions": ["D_C"],
     "tags": [],
@@ -141,7 +131,6 @@
   },
   {
     "name": "Wide Stopping Centre-Back",
-    "position_group": "Central Defender",
     "phase": "Out-of-Possession",
     "positions": ["D_C"],
     "tags": ["steps out", "aggressive"],
@@ -155,7 +144,6 @@
   },
   {
     "name": "Wide Covering Centre-Back",
-    "position_group": "Central Defender",
     "phase": "Out-of-Possession",
     "positions": ["D_C"],
     "tags": ["holds position", "careful"],

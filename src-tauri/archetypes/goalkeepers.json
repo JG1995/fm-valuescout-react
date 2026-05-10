@@ -1,7 +1,6 @@
 [
   {
     "name": "Traditional Goalkeeper",
-    "position_group": "Goalkeeper",
     "phase": "In-Possession",
     "positions": ["GK"],
     "tags": [],
@@ -15,7 +14,6 @@
   },
   {
     "name": "Ball-Playing Goalkeeper",
-    "position_group": "Goalkeeper",
     "phase": "In-Possession",
     "positions": ["GK"],
     "tags": ["expressive", "roaming"],
@@ -29,7 +27,6 @@
   },
   {
     "name": "No-Nonsense Goalkeeper",
-    "position_group": "Goalkeeper",
     "phase": "In-Possession",
     "positions": ["GK"],
     "tags": ["careful", "holds position"],
@@ -43,7 +40,6 @@
   },
   {
     "name": "Traditional Goalkeeper",
-    "position_group": "Goalkeeper",
     "phase": "Out-of-Possession",
     "positions": ["GK"],
     "tags": [],
@@ -57,7 +53,6 @@
   },
   {
     "name": "Sweeper Keeper",
-    "position_group": "Goalkeeper",
     "phase": "Out-of-Possession",
     "positions": ["GK"],
     "tags": ["come off line"],
@@ -71,7 +66,6 @@
   },
   {
     "name": "Line-Holding Keeper",
-    "position_group": "Goalkeeper",
     "phase": "Out-of-Possession",
     "positions": ["GK"],
     "tags": ["stays on line"],
