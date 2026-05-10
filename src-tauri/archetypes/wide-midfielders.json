@@ -1,7 +1,6 @@
 [
   {
     "name": "Wide Midfielder",
-    "position_group": "Wide Midfielder",
     "phase": "In-Possession",
     "positions": ["M_L", "M_R"],
     "tags": ["holds position", "stays wide"],
@@ -14,50 +13,7 @@
     ]
   },
   {
-    "name": "Winger",
-    "position_group": "Wide Midfielder",
-    "phase": "In-Possession",
-    "positions": ["M_L", "M_R"],
-    "tags": ["stays wide", "creative threat"],
-    "metrics": [
-      { "metric_name": "crosses_completed_per_90", "weight": 0.3 },
-      { "metric_name": "xa_per_90", "weight": 0.25 },
-      { "metric_name": "key_passes_per_90", "weight": 0.2 },
-      { "metric_name": "dribbles_made_per_90", "weight": 0.15 },
-      { "metric_name": "distance_covered_per_90", "weight": 0.1 }
-    ]
-  },
-  {
-    "name": "Playmaking Winger",
-    "position_group": "Wide Midfielder",
-    "phase": "In-Possession",
-    "positions": ["M_L", "M_R"],
-    "tags": ["moves inside", "expressive"],
-    "metrics": [
-      { "metric_name": "xa_per_90", "weight": 0.3 },
-      { "metric_name": "key_passes_per_90", "weight": 0.25 },
-      { "metric_name": "progressive_passes_per_90", "weight": 0.2 },
-      { "metric_name": "dribbles_made_per_90", "weight": 0.15 },
-      { "metric_name": "pass_completion_ratio", "weight": 0.1 }
-    ]
-  },
-  {
-    "name": "Inside Winger",
-    "position_group": "Wide Midfielder",
-    "phase": "In-Possession",
-    "positions": ["M_L", "M_R"],
-    "tags": ["moves inside", "creative threat"],
-    "metrics": [
-      { "metric_name": "xa_per_90", "weight": 0.3 },
-      { "metric_name": "key_passes_per_90", "weight": 0.25 },
-      { "metric_name": "progressive_passes_per_90", "weight": 0.2 },
-      { "metric_name": "dribbles_made_per_90", "weight": 0.15 },
-      { "metric_name": "open_play_crosses_completed_per_90", "weight": 0.1 }
-    ]
-  },
-  {
     "name": "Wide Midfielder",
-    "position_group": "Wide Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["M_L", "M_R"],
     "tags": [],
@@ -71,7 +27,6 @@
   },
   {
     "name": "Tracking Wide Midfielder",
-    "position_group": "Wide Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["M_L", "M_R"],
     "tags": ["tracks back", "supports defence"],
@@ -85,7 +40,6 @@
   },
   {
     "name": "Wide Outlet Wide Midfielder",
-    "position_group": "Wide Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["M_L", "M_R"],
     "tags": ["stays high", "counter-attacks"],

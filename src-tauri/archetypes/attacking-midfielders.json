@@ -1,7 +1,6 @@
 [
   {
     "name": "Attacking Midfielder",
-    "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
     "positions": ["AM_C"],
     "tags": ["finds space", "goal threat"],
@@ -15,7 +14,6 @@
   },
   {
     "name": "Advanced Playmaker",
-    "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
     "positions": ["AM_C"],
     "tags": ["finds space", "expressive"],
@@ -29,7 +27,6 @@
   },
   {
     "name": "Free Role",
-    "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
     "positions": ["AM_C"],
     "tags": ["expressive", "creative threat"],
@@ -43,7 +40,6 @@
   },
   {
     "name": "Second Striker",
-    "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
     "positions": ["AM_C"],
     "tags": ["moves to ST", "goal threat"],
@@ -57,7 +53,6 @@
   },
   {
     "name": "Channel Midfielder",
-    "position_group": "Attacking Midfielder",
     "phase": "In-Possession",
     "positions": ["AM_C"],
     "tags": ["runs into channels", "creative threat"],
@@ -71,7 +66,6 @@
   },
   {
     "name": "Attacking Midfielder",
-    "position_group": "Attacking Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["AM_C"],
     "tags": [],
@@ -85,7 +79,6 @@
   },
   {
     "name": "Tracking Attacking Midfielder",
-    "position_group": "Attacking Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["AM_C"],
     "tags": ["tracks back", "supports defence"],
@@ -99,7 +92,6 @@
   },
   {
     "name": "Central Outlet Attacking Midfielder",
-    "position_group": "Attacking Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["AM_C"],
     "tags": ["stays high", "counter-attacks"],
@@ -113,7 +105,6 @@
   },
   {
     "name": "Splitting Outlet Attacking Midfielder",
-    "position_group": "Attacking Midfielder",
     "phase": "Out-of-Possession",
     "positions": ["AM_C"],
     "tags": ["stays high", "counter-attacks"],
