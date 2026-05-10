@@ -79,6 +79,7 @@ export default function PlayerTable({
               </div>
               <div className="mt-1 text-[#B9CBB9] text-[11px] leading-none">
                 {row.club}
+                {row.division ? ` \u00B7 ${row.division}` : ""}
               </div>
             </div>
           );

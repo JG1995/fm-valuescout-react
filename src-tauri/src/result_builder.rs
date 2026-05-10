@@ -14,6 +14,7 @@ struct IdentityIndices {
     name: usize,
     age: usize,
     club: usize,
+    division: usize,
     positions: usize,
     nation: usize,
     second_nation: usize,
@@ -36,6 +37,9 @@ fn resolve_identity_indices(schema: &Schema) -> Result<IdentityIndices, String> 
         club: schema
             .index_of("club")
             .map_err(|_| "filtered batch missing 'club'".to_string())?,
+        division: schema
+            .index_of("division")
+            .map_err(|_| "filtered batch missing 'division'".to_string())?,
         positions: schema
             .index_of("positions")
             .map_err(|_| "filtered batch missing 'positions'".to_string())?,
@@ -140,6 +144,7 @@ pub fn build_result_batch(
         Field::new("uid", DataType::Int64, false),
         Field::new("name", DataType::Utf8, false),
         Field::new("club", DataType::Utf8, false),
+        Field::new("division", DataType::Utf8, false),
         Field::new("nation", DataType::Utf8, false),
         Field::new("second_nation", DataType::Utf8, false),
         Field::new("positions", DataType::Utf8, false),
@@ -155,6 +160,7 @@ pub fn build_result_batch(
         filtered.column(ids.uid).clone(),
         filtered.column(ids.name).clone(),
         filtered.column(ids.club).clone(),
+        filtered.column(ids.division).clone(),
         filtered.column(ids.nation).clone(),
         filtered.column(ids.second_nation).clone(),
         filtered.column(ids.positions).clone(),
@@ -386,6 +392,7 @@ pub fn build_dual_result_batch(
         Field::new("uid", DataType::Int64, false),
         Field::new("name", DataType::Utf8, false),
         Field::new("club", DataType::Utf8, false),
+        Field::new("division", DataType::Utf8, false),
         Field::new("nation", DataType::Utf8, false),
         Field::new("second_nation", DataType::Utf8, false),
         Field::new("positions", DataType::Utf8, false),
@@ -403,6 +410,7 @@ pub fn build_dual_result_batch(
         filtered.column(ids.uid).clone(),
         filtered.column(ids.name).clone(),
         filtered.column(ids.club).clone(),
+        filtered.column(ids.division).clone(),
         filtered.column(ids.nation).clone(),
         filtered.column(ids.second_nation).clone(),
         filtered.column(ids.positions).clone(),

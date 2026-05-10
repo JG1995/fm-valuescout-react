@@ -27,6 +27,7 @@ export interface PlayerRow {
   appearances_start: number;
   appearances_sub: number;
   club: string;
+  division: string;
   name: string;
   nation: string;
   positions: string;

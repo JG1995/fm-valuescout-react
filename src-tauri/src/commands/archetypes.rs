@@ -33,7 +33,7 @@ pub fn get_available_metrics(state: State<AppState>) -> Vec<String> {
 pub(crate) fn builtin_metric_names() -> Vec<String> {
     let schema = crate::schema::player_schema();
     let skip: &[&str] = &[
-        "uid", "name", "nation", "second_nation", "club",
+        "uid", "name", "nation", "second_nation", "club", "division",
         "positions", "positions_list", "age", "height",
         "left_foot", "right_foot", "current_ability", "potential_ability",
         "transfer_value", "wage", "contract_expiry",

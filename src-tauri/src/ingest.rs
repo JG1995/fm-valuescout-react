@@ -34,6 +34,7 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
     let mut nation_builder = StringBuilder::new();
     let mut second_nation_builder = StringBuilder::new();
     let mut club_builder = StringBuilder::new();
+    let mut division_builder = StringBuilder::new();
     let mut positions_builder = StringBuilder::new();
     let mut positions_list_builder = ListBuilder::new(StringBuilder::new());
     let mut age_builder = Int32Builder::new();
@@ -197,6 +198,7 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
         nation_builder.append_value(&row.nation);
         second_nation_builder.append_value(&row.second_nation);
         club_builder.append_value(&row.club);
+        division_builder.append_value(&row.division);
         positions_builder.append_value(&row.positions);
         for pos in &row.positions_list {
             positions_list_builder.values().append_value(pos);
@@ -362,6 +364,7 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
             Arc::new(nation_builder.finish()),
             Arc::new(second_nation_builder.finish()),
             Arc::new(club_builder.finish()),
+            Arc::new(division_builder.finish()),
             Arc::new(positions_builder.finish()),
             Arc::new(positions_list_builder.finish()),
             Arc::new(age_builder.finish()),

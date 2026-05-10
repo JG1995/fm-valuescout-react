@@ -10,6 +10,7 @@ pub fn player_schema() -> Schema {
         Field::new("nation", DataType::Utf8, false),
         Field::new("second_nation", DataType::Utf8, false),
         Field::new("club", DataType::Utf8, false),
+        Field::new("division", DataType::Utf8, false),
         Field::new("positions", DataType::Utf8, false),
         Field::new(
             "positions_list",
