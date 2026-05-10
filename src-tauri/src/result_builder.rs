@@ -129,7 +129,8 @@ pub fn build_result_batch(
                     }
                 }
                 None => {
-                    raw_metric_builders[i].append_null();
+                    let col_idx = pct_metric_indices[i];
+                    raw_metric_builders[i].append_value(read_f64_at(percentiles, col_idx, p_row));
                 }
             }
         }
@@ -338,7 +339,11 @@ pub fn build_dual_result_batch(
                         }
                     }
                     None => {
-                        ip_raw_builders[i].append_null();
+                        if let Some(ref pct_indices) = ip_pct_indices {
+                            ip_raw_builders[i].append_value(read_f64_at(percentiles, pct_indices[i], p_row));
+                        } else {
+                            ip_raw_builders[i].append_null();
+                        }
                     }
                 }
             }
@@ -360,7 +365,11 @@ pub fn build_dual_result_batch(
                         }
                     }
                     None => {
-                        op_raw_builders[i].append_null();
+                        if let Some(ref pct_indices) = op_pct_indices {
+                            op_raw_builders[i].append_value(read_f64_at(percentiles, pct_indices[i], p_row));
+                        } else {
+                            op_raw_builders[i].append_null();
+                        }
                     }
                 }
             }
