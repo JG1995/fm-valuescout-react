@@ -20,9 +20,6 @@ function footednessLabel(left: string, right: string): string {
 
 export function ProfileHeader({ profile }: { profile: PlayerProfile }) {
   const mainFlag = nationToFlagClass(profile.nation);
-  const secondFlag = profile.second_nation
-    ? nationToFlagClass(profile.second_nation)
-    : null;
 
   return (
     <div className="rounded-lg border border-[#242928] bg-[#111413] p-5">
@@ -32,13 +29,6 @@ export function ProfileHeader({ profile }: { profile: PlayerProfile }) {
             <span className={`${mainFlag} text-lg`} title={profile.nation} />
           ) : (
             <span className="text-[#849585] text-sm">{profile.nation}</span>
-          )}
-          {secondFlag && (
-            <span
-              className={`${secondFlag} text-base`}
-              style={{ opacity: 0.7 }}
-              title={profile.second_nation ?? undefined}
-            />
           )}
         </div>
 

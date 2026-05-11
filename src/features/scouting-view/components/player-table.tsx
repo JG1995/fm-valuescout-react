@@ -27,14 +27,26 @@ import { useScoutingStore } from "@/stores/scouting-store";
 
 const columnHelper = createColumnHelper<PlayerRow>();
 
-const LEFT_ALIGNED = new Set([
+const IDENTITY_COLUMNS = new Set([
   "player",
   "nation",
   "positions",
   "age",
   "transfer_value",
   "appearances",
+  "quality_score",
+  "value_score",
 ]);
+
+function cellClassName(columnId: string): string {
+  if (columnId === "__phase_divider__") {
+    return "w-[2px] min-w-[2px] bg-[#242928] p-0";
+  }
+  if (IDENTITY_COLUMNS.has(columnId)) {
+    return "overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2";
+  }
+  return "overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 text-center";
+}
 
 function MetricCell({
   rawValue,
@@ -78,6 +90,7 @@ export default function PlayerTable({
         id: "player",
         header: "Player",
         size: 200,
+        minSize: 200,
         cell: (ctx) => {
           const row = ctx.row.original;
           return (
@@ -109,50 +122,52 @@ export default function PlayerTable({
         id: "nation",
         header: "Nat",
         size: 70,
+        minSize: 70,
         sortingFn: (rowA, rowB) =>
           rowA.original.nation.localeCompare(rowB.original.nation),
         cell: (ctx) => {
-          const { nation, second_nation } = ctx.row.original;
+          const { nation } = ctx.row.original;
           const mainClass = nationToFlagClass(nation);
-          const secondClass = second_nation
-            ? nationToFlagClass(second_nation)
-            : null;
           if (!mainClass) {
             return <span className="text-[#B9CBB9] text-[13px]">{nation}</span>;
           }
           return (
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center">
               <span className={mainClass} title={nation} />
-              {secondClass && (
-                <span
-                  className={secondClass}
-                  style={{ opacity: 0.7, transform: "scale(0.85)" }}
-                  title={second_nation}
-                />
-              )}
             </span>
           );
         },
       }),
       columnHelper.accessor("positions", {
         header: "Positions",
-        size: 120,
-        cell: (ctx) => (
-          <span className="rounded border border-[#242928] bg-[#282b29] px-2 py-0.5 font-bold text-[#B9CBB9] text-[11px] leading-none">
-            {ctx.getValue()}
-          </span>
-        ),
+        size: 200,
+        minSize: 200,
+        cell: (ctx) => {
+          const pos = ctx.getValue<string>();
+          return (
+            <Tooltip delayDuration={700}>
+              <TooltipTrigger asChild>
+                <span className="rounded border border-[#242928] bg-[#282b29] px-2 py-0.5 font-bold text-[#B9CBB9] text-[11px] leading-none">
+                  {pos}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="top">{pos}</TooltipContent>
+            </Tooltip>
+          );
+        },
       }),
       columnHelper.accessor("age", {
         header: "Age",
         size: 50,
+        minSize: 50,
         cell: (ctx) => (
           <span className="text-[#B9CBB9] text-[13px]">{ctx.getValue()}</span>
         ),
       }),
       columnHelper.accessor("transfer_value", {
         header: "Value",
-        size: 100,
+        size: 110,
+        minSize: 110,
         cell: (ctx) => (
           <span className="text-[#B9CBB9] text-[13px]">
             {formatValue(ctx.getValue())}
@@ -162,7 +177,8 @@ export default function PlayerTable({
       columnHelper.display({
         id: "appearances",
         header: "Apps",
-        size: 70,
+        size: 80,
+        minSize: 80,
         sortingFn: (rowA, rowB) =>
           rowA.original.appearances_start +
           rowA.original.appearances_sub -
@@ -179,11 +195,13 @@ export default function PlayerTable({
       columnHelper.accessor("quality_score", {
         header: "Quality",
         size: 80,
+        minSize: 80,
         cell: (ctx) => <ScoreBadge value={ctx.getValue()} />,
       }),
       columnHelper.accessor("value_score", {
         header: "Value",
         size: 80,
+        minSize: 80,
         cell: (ctx) => <ScoreBadge value={ctx.getValue()} />,
       }),
     ];
@@ -286,11 +304,15 @@ export default function PlayerTable({
                   className={
                     h.column.id === "__phase_divider__"
                       ? "w-[2px] min-w-[2px] p-0"
-                      : `cursor-pointer select-none px-3 py-3 font-medium ${LEFT_ALIGNED.has(h.column.id) ? "" : "text-center"}`
+                      : `cursor-pointer select-none px-3 py-3 font-medium ${IDENTITY_COLUMNS.has(h.column.id) ? "" : "text-center"}`
                   }
                   key={h.id}
                   onClick={h.column.getToggleSortingHandler()}
-                  style={{ width: h.getSize() }}
+                  style={
+                    IDENTITY_COLUMNS.has(h.column.id)
+                      ? { width: h.getSize() }
+                      : undefined
+                  }
                 >
                   <span className="inline-flex items-center gap-1">
                     {flexRender(h.column.columnDef.header, h.getContext())}
@@ -329,13 +351,13 @@ export default function PlayerTable({
               >
                 {row.getVisibleCells().map((cell) => (
                   <td
-                    className={
-                      cell.column.id === "__phase_divider__"
-                        ? "w-[2px] min-w-[2px] bg-[#242928] p-0"
-                        : `overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 ${LEFT_ALIGNED.has(cell.column.id) ? "" : "text-center"}`
-                    }
+                    className={cellClassName(cell.column.id)}
                     key={cell.id}
-                    style={{ width: cell.column.getSize() }}
+                    style={
+                      IDENTITY_COLUMNS.has(cell.column.id)
+                        ? { width: cell.column.getSize() }
+                        : undefined
+                    }
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
