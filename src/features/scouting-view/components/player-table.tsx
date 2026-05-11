@@ -9,7 +9,7 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import {
   Tooltip,
   TooltipContent,
@@ -70,6 +70,8 @@ export default function PlayerTable({
   inPossession?: { metrics: { metric_name: string; weight: number }[] };
   outPossession?: { metrics: { metric_name: string; weight: number }[] };
 }) {
+  const navigate = useNavigate();
+
   const columns = useMemo(() => {
     const fixed = [
       columnHelper.accessor("name", {
@@ -80,30 +82,17 @@ export default function PlayerTable({
           const row = ctx.row.original;
           return (
             <div>
-              <Link
-                className="font-medium text-[#E1E3E1] text-[13px] leading-none transition-colors hover:text-[#00FF88]"
-                to={`/player/${row.uid}`}
-              >
+              <span className="font-medium text-[#E1E3E1] text-[13px] leading-none">
                 {row.name}
-              </Link>
+              </span>
               <div className="mt-1 flex items-center gap-1 text-[#B9CBB9] text-[11px] leading-none">
-                <Link
-                  className="transition-colors hover:text-[#00FF88]"
-                  to={`/player/${row.uid}`}
-                >
-                  {row.club}
-                </Link>
+                <span>{row.club}</span>
                 {row.division && (
                   <>
                     <span>{" \u00B7 "}</span>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Link
-                          className="cursor-default transition-colors hover:text-[#00FF88]"
-                          to={`/player/${row.uid}`}
-                        >
-                          {row.division}
-                        </Link>
+                        <span className="cursor-default">{row.division}</span>
                       </TooltipTrigger>
                       <TooltipContent side="top">
                         League Modifier: {row.league_multiplier.toFixed(2)}
@@ -332,7 +321,18 @@ export default function PlayerTable({
           {virtualRows.map((vr) => {
             const row = rows[vr.index];
             return (
-              <tr className="transition-colors hover:bg-[#1A1F1E]" key={row.id}>
+              <tr
+                className="cursor-pointer transition-colors hover:bg-[#1A1F1E]"
+                key={row.id}
+                onClick={() => navigate(`/player/${row.original.uid}`)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(`/player/${row.original.uid}`);
+                  }
+                }}
+                tabIndex={0}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <td
                     className={
