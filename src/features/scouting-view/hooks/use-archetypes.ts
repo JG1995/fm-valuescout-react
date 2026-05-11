@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ArchetypeOption } from "@/features/scouting-view/types";
 import { getArchetypes } from "@/lib/tauri";
 import type { Archetype } from "@/lib/types";
 
@@ -9,8 +8,6 @@ export function useArchetypes() {
     "loading"
   );
   const [error, setError] = useState("");
-  const [selectedIP, setSelectedIP] = useState<ArchetypeOption | null>(null);
-  const [selectedOP, setSelectedOP] = useState<ArchetypeOption | null>(null);
   const fetchedRef = useRef(false);
 
   useEffect(() => {
@@ -62,10 +59,6 @@ export function useArchetypes() {
     archetypes,
     ipOptions,
     opOptions,
-    selectedIP,
-    setSelectedIP,
-    selectedOP,
-    setSelectedOP,
     status,
     error,
   };

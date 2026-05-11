@@ -1,27 +1,32 @@
 import { AlertCircle } from "lucide-react";
-import { useEffect, useState } from "react";
 import { ArchetypeSelector } from "@/features/scouting-view/components/archetype-selector";
 import PlayerTable from "@/features/scouting-view/components/player-table";
 import Podium from "@/features/scouting-view/components/podium";
 import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
 import { useBlendedScores } from "@/features/scouting-view/hooks/use-blended-scores";
 import { useDualRoleScores } from "@/features/scouting-view/hooks/use-dual-role-scores";
+import { useScoutingStore } from "@/stores/scouting-store";
 
 export function TransfersPage() {
   const {
     ipOptions,
     opOptions,
-    selectedIP,
-    setSelectedIP,
-    selectedOP,
-    setSelectedOP,
     status: archetypeStatus,
     error: archetypeError,
   } = useArchetypes();
 
-  const [comparisonPool, setComparisonPool] = useState("position");
-  const [weight, setWeight] = useState(50);
-  const [requireAllPositions, setRequireAllPositions] = useState(false);
+  const selectedIP = useScoutingStore((s) => s.selectedIP);
+  const selectedOP = useScoutingStore((s) => s.selectedOP);
+  const setSelectedIP = useScoutingStore((s) => s.setSelectedIP);
+  const setSelectedOP = useScoutingStore((s) => s.setSelectedOP);
+  const comparisonPool = useScoutingStore((s) => s.comparisonPool);
+  const setComparisonPool = useScoutingStore((s) => s.setComparisonPool);
+  const weight = useScoutingStore((s) => s.weight);
+  const setWeight = useScoutingStore((s) => s.setWeight);
+  const requireAllPositions = useScoutingStore((s) => s.requireAllPositions);
+  const setRequireAllPositions = useScoutingStore(
+    (s) => s.setRequireAllPositions
+  );
 
   const {
     playerData,
@@ -36,16 +41,6 @@ export function TransfersPage() {
   });
 
   const blendedData = useBlendedScores(playerData, weight);
-
-  useEffect(() => {
-    if (selectedIP && selectedOP) {
-      setWeight(50);
-    } else if (selectedIP) {
-      setWeight(100);
-    } else if (selectedOP) {
-      setWeight(0);
-    }
-  }, [selectedIP, selectedOP]);
 
   const podiumName = [selectedIP?.label, selectedOP?.label]
     .filter(Boolean)
@@ -71,7 +66,7 @@ export function TransfersPage() {
             onIPChange={setSelectedIP}
             onOPChange={setSelectedOP}
             onRequireAllPositionsToggle={() =>
-              setRequireAllPositions((v) => !v)
+              setRequireAllPositions(!requireAllPositions)
             }
             onWeightChange={setWeight}
             opOptions={opOptions}

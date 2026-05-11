@@ -3,12 +3,11 @@ import {
   flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import {
   Tooltip,
@@ -24,6 +23,7 @@ import {
 } from "@/features/scouting-view/utils/formatting";
 import { nationToFlagClass } from "@/lib/nations";
 import type { PlayerRow } from "@/lib/types";
+import { useScoutingStore } from "@/stores/scouting-store";
 
 const columnHelper = createColumnHelper<PlayerRow>();
 
@@ -239,14 +239,8 @@ export default function PlayerTable({
     return [...fixed, ...dynamic];
   }, [inPossession, outPossession]);
 
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: "quality_score", desc: true },
-  ]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset sorting when new data arrives
-  useEffect(() => {
-    setSorting([{ id: "quality_score", desc: true }]);
-  }, [data]);
+  const sorting = useScoutingStore((s) => s.sorting);
+  const setSorting = useScoutingStore((s) => s.setSorting);
 
   const table = useReactTable({
     data,
