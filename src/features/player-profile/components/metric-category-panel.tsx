@@ -1,4 +1,6 @@
+import { METRIC_LABEL_CLASS } from "@/features/player-profile/constants/metric-categories";
 import type { PlayerProfile } from "@/lib/types";
+import { CombinedMetricRow } from "./combined-metric-row";
 import { MetricRow } from "./metric-row";
 
 interface MetricCategoryPanelProps {
@@ -23,40 +25,97 @@ export function MetricCategoryPanel({
         ]
       : undefined;
 
+  const getPct = (key: string) =>
+    mode === "position" && pctSource
+      ? pctSource[key]
+      : profile.percentiles_all[key];
+
+  const metricsSet = new Set(metrics);
+
   return (
-    <div className="rounded-lg border border-[#242928] bg-[#111413]">
-      <div className="flex items-center border-[#242928] border-b px-4 py-2">
-        <span className="flex-1 font-medium text-[#849585] text-[11px] uppercase tracking-wider">
-          {category}
-        </span>
-        <span className="min-w-[4rem] text-center font-medium text-[#849585] text-[11px] uppercase tracking-wider">
-          Raw
-        </span>
-        <span className="min-w-[3rem] text-center font-medium text-[#849585] text-[11px] uppercase tracking-wider">
-          Pct
-        </span>
+    <div className="w-max rounded-lg border border-[#242928] bg-[#111413]">
+      <div className="flex items-start gap-3 border-[#242928] border-b px-3 pt-2 pb-1.5">
+        <div className={`${METRIC_LABEL_CLASS} flex flex-col`}>
+          <div className="text-center text-[11px] text-transparent leading-none">
+            .
+          </div>
+          <span className="font-medium text-[#849585] text-[11px] uppercase tracking-wider">
+            {category}
+          </span>
+        </div>
+
+        <div className="flex min-w-[4rem] flex-col">
+          <div className="text-center font-medium text-[#849585] text-[11px] uppercase leading-none tracking-wider">
+            Total
+          </div>
+          <span className="block text-center font-medium text-[#849585] text-[11px] uppercase tracking-wider">
+            Raw
+          </span>
+        </div>
+
+        <div className="flex min-w-[3rem] flex-col">
+          <div className="text-[11px] leading-none">&nbsp;</div>
+          <span className="block text-center font-medium text-[#849585] text-[11px] uppercase tracking-wider">
+            Pct
+          </span>
+        </div>
+
+        <div className="w-px self-stretch bg-[#242928]" />
+
+        <div className="flex min-w-[4rem] flex-col">
+          <div className="text-center font-medium text-[#849585] text-[11px] uppercase leading-none tracking-wider">
+            Per 90
+          </div>
+          <span className="block text-center font-medium text-[#849585] text-[11px] uppercase tracking-wider">
+            Raw
+          </span>
+        </div>
+
+        <div className="flex min-w-[3rem] flex-col">
+          <div className="text-[11px] leading-none">&nbsp;</div>
+          <span className="block text-center font-medium text-[#849585] text-[11px] uppercase tracking-wider">
+            Pct
+          </span>
+        </div>
       </div>
+
       <div className="divide-y divide-[#242928]/50">
         {metrics.map((key) => {
-          const rawVal = profile.raw_metrics[key];
-          if (rawVal === undefined) {
+          if (key.endsWith("_per_90")) {
             return null;
           }
 
-          const modePct =
-            mode === "position" && pctSource
-              ? pctSource[key]
-              : profile.percentiles_all[key];
+          const rawVal = profile.raw_metrics[key];
+          const pctVal = getPct(key);
 
-          if (modePct === undefined) {
+          if (rawVal === undefined || pctVal === undefined) {
             return null;
+          }
+
+          const per90Key = `${key}_per_90`;
+          const hasPer90 =
+            metricsSet.has(per90Key) &&
+            profile.raw_metrics[per90Key] !== undefined &&
+            getPct(per90Key) !== undefined;
+
+          if (hasPer90) {
+            return (
+              <CombinedMetricRow
+                key={key}
+                metricKey={key}
+                per90Pct={getPct(per90Key)}
+                per90Raw={profile.raw_metrics[per90Key]}
+                totalPct={pctVal}
+                totalRaw={rawVal}
+              />
+            );
           }
 
           return (
             <MetricRow
               key={key}
               metricKey={key}
-              pctValue={modePct}
+              pctValue={pctVal}
               rawValue={rawVal}
             />
           );

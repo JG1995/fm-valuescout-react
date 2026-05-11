@@ -155,9 +155,26 @@ export const METRIC_CATEGORIES: Record<string, string[]> = {
   ],
 };
 
+const OVERRIDES: Record<string, string> = {
+  xg: "xG",
+  "xg per 90": "xG per 90",
+  "xg per shot": "xG per shot",
+  xa: "xA",
+  "xa per 90": "xA per 90",
+  "np xg": "Non-Penalty xG",
+  "np xg per 90": "Non-Penalty xG per 90",
+  "xg op": "xG Overperformance",
+  "xg op per 90": "xG Overperformance per 90",
+  xgp: "xG Prevented",
+  "xgp per 90": "xG Prevented per 90",
+  "expected save percentage": "Expected Save %",
+};
+
+export const METRIC_LABEL_CLASS = "w-[36ch] shrink-0";
+
 export function metricDisplayName(key: string): string {
-  return key
-    .replace(/-/g, " ")
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  const normalized = key.replace(/-/g, " ").replace(/_/g, " ");
+  return (
+    OVERRIDES[normalized] ?? normalized.replace(/\b\w/g, (c) => c.toUpperCase())
+  );
 }
