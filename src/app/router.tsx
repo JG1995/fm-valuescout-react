@@ -17,6 +17,7 @@ const createAppRouter = () =>
           path: "custom-metrics",
           lazy: () => import("@/app/routes/custom-metrics"),
         },
+        { path: "player/:uid", lazy: () => import("@/app/routes/player") },
         { path: "settings", lazy: () => import("@/app/routes/settings") },
         { path: "help", lazy: () => import("@/app/routes/help") },
         { path: "*", lazy: () => import("@/app/routes/not-found") },

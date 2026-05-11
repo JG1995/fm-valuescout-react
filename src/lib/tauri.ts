@@ -1,6 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import type { Archetype, CustomMetric, ImportResponse } from "./types";
+import type {
+  Archetype,
+  CustomMetric,
+  ImportResponse,
+  PlayerProfile,
+} from "./types";
 
 export function importCsv(path: string): Promise<ImportResponse> {
   return invoke<ImportResponse>("import_csv", { path });
@@ -80,4 +85,8 @@ export function saveCustomMetric(metric: CustomMetric): Promise<void> {
 
 export function deleteCustomMetric(name: string): Promise<void> {
   return invoke("delete_custom_metric", { name });
+}
+
+export function getPlayerProfile(uid: number): Promise<PlayerProfile> {
+  return invoke<PlayerProfile>("get_player_profile", { uid });
 }

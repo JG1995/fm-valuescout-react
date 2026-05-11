@@ -42,6 +42,7 @@ fn main() {
             fm_valuescout::commands::custom_metrics::get_custom_metrics,
             fm_valuescout::commands::custom_metrics::save_custom_metric,
             fm_valuescout::commands::custom_metrics::delete_custom_metric,
+            fm_valuescout::commands::profile::get_player_profile,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

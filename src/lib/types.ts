@@ -21,6 +21,42 @@ export interface CustomMetric {
   name: string;
 }
 
+export interface PlayerProfile {
+  age: number;
+  appearances_start: number;
+  appearances_sub: number;
+  archetype_scores: ArchetypeScore[];
+  average_rating: number;
+  club: string;
+  contract_expiry: string | null;
+  current_ability: number | null;
+  division: string;
+  height: number;
+  league_multiplier: number;
+  left_foot: string;
+  minutes: number;
+  name: string;
+  nation: string;
+  percentiles_all: Record<string, number>;
+  percentiles_by_position: Record<string, Record<string, number>>;
+  positions: string;
+  positions_list: string[];
+  potential_ability: number | null;
+  raw_metrics: Record<string, number>;
+  right_foot: string;
+  second_nation: string | null;
+  transfer_value: number | null;
+  uid: number;
+  wage: number | null;
+}
+
+export interface ArchetypeScore {
+  name: string;
+  phase: string;
+  quality_score: number;
+  value_score: number;
+}
+
 export interface PlayerRow {
   age: number;
   appearances_start: number;

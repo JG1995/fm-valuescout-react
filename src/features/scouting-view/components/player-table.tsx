@@ -9,6 +9,7 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router";
 import {
   Tooltip,
   TooltipContent,
@@ -79,17 +80,30 @@ export default function PlayerTable({
           const row = ctx.row.original;
           return (
             <div>
-              <div className="font-medium text-[#E1E3E1] text-[13px] leading-none">
+              <Link
+                className="font-medium text-[#E1E3E1] text-[13px] leading-none transition-colors hover:text-[#00FF88]"
+                to={`/player/${row.uid}`}
+              >
                 {row.name}
-              </div>
+              </Link>
               <div className="mt-1 flex items-center gap-1 text-[#B9CBB9] text-[11px] leading-none">
-                <span>{row.club}</span>
+                <Link
+                  className="transition-colors hover:text-[#00FF88]"
+                  to={`/player/${row.uid}`}
+                >
+                  {row.club}
+                </Link>
                 {row.division && (
                   <>
                     <span>{" \u00B7 "}</span>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <span className="cursor-default">{row.division}</span>
+                        <Link
+                          className="cursor-default transition-colors hover:text-[#00FF88]"
+                          to={`/player/${row.uid}`}
+                        >
+                          {row.division}
+                        </Link>
                       </TooltipTrigger>
                       <TooltipContent side="top">
                         League Modifier: {row.league_multiplier.toFixed(2)}
