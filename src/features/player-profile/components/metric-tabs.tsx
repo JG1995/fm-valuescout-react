@@ -43,9 +43,9 @@ export function MetricTabs({
           <MetricCategoryPanel
             category={cat}
             metrics={METRIC_CATEGORIES[cat] ?? []}
+            mode={mode}
             profile={profile}
             selectedPosition={selectedPosition}
-            showPositionPct={mode === "position"}
           />
         </div>
       ))}

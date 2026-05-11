@@ -4,43 +4,59 @@ import { MetricRow } from "./metric-row";
 interface MetricCategoryPanelProps {
   category: string;
   metrics: string[];
+  mode: "all" | "position";
   profile: PlayerProfile;
   selectedPosition: string | null;
-  showPositionPct: boolean;
 }
 
 export function MetricCategoryPanel({
   category,
   metrics,
+  mode,
   profile,
-  showPositionPct,
   selectedPosition,
 }: MetricCategoryPanelProps) {
-  const pos = showPositionPct
-    ? (selectedPosition ?? profile.positions_list[0])
-    : null;
+  const pctSource =
+    mode === "position"
+      ? profile.percentiles_by_position[
+          selectedPosition ?? profile.positions_list[0] ?? ""
+        ]
+      : undefined;
 
   return (
     <div className="rounded-lg border border-[#242928] bg-[#111413]">
-      <div className="border-[#242928] border-b px-4 py-2.5">
-        <h3 className="font-medium text-[#E1E3E1] text-sm">{category}</h3>
+      <div className="flex items-center border-[#242928] border-b px-4 py-2">
+        <span className="flex-1 font-medium text-[#849585] text-[11px] uppercase tracking-wider">
+          {category}
+        </span>
+        <span className="min-w-[4rem] text-center font-medium text-[#849585] text-[11px] uppercase tracking-wider">
+          Raw
+        </span>
+        <span className="min-w-[3rem] text-center font-medium text-[#849585] text-[11px] uppercase tracking-wider">
+          Pct
+        </span>
       </div>
       <div className="divide-y divide-[#242928]/50">
         {metrics.map((key) => {
           const rawVal = profile.raw_metrics[key];
-          const allPct = profile.percentiles_all[key];
-          if (rawVal === undefined || allPct === undefined) {
+          if (rawVal === undefined) {
             return null;
           }
-          const posPct = pos
-            ? profile.percentiles_by_position[pos]?.[key]
-            : undefined;
+
+          const modePct =
+            mode === "position" && pctSource
+              ? pctSource[key]
+              : profile.percentiles_all[key];
+
+          if (modePct === undefined) {
+            return null;
+          }
+
           return (
             <MetricRow
-              allPct={allPct}
               key={key}
               metricKey={key}
-              posPct={posPct}
+              pctValue={modePct}
               rawValue={rawVal}
             />
           );
