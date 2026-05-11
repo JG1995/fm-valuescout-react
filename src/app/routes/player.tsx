@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router";
 import { MetricTabs } from "@/features/player-profile/components/metric-tabs";
 import { PercentileToggle } from "@/features/player-profile/components/percentile-toggle";
 import { ProfileHeader } from "@/features/player-profile/components/profile-header";
+import { RadarChartPanel } from "@/features/player-profile/components/radar-chart";
 import { usePlayerProfile } from "@/features/player-profile/hooks/use-player-profile";
 
 export function PlayerPage() {
@@ -59,7 +60,16 @@ export function PlayerPage() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
-        <ProfileHeader profile={profile} />
+        <div className="flex gap-4">
+          <div className="min-w-0 flex-1">
+            <ProfileHeader profile={profile} />
+          </div>
+          <RadarChartPanel
+            mode={mode}
+            profile={profile}
+            selectedPosition={selectedPosition}
+          />
+        </div>
 
         {hasPositions && (
           <PercentileToggle
