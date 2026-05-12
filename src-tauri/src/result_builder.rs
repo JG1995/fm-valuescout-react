@@ -68,6 +68,7 @@ pub fn build_result_batch(
     filtered: &RecordBatch,
     percentiles: &RecordBatch,
     archetype_metrics: &[MetricWeight],
+    display_columns: Option<&[String]>,
 ) -> Result<RecordBatch, String> {
     let ids = resolve_identity_indices(&filtered.schema())?;
     let num_rows = filtered.num_rows();
@@ -75,34 +76,37 @@ pub fn build_result_batch(
     let filtered_uids = downcast_uid_array(filtered, ids.uid)?;
     let pct_map = build_uid_index_map(percentiles)?;
 
-    let pct_metric_indices: Vec<usize> = archetype_metrics
+    let display = match display_columns {
+        Some(cols) => cols.to_vec(),
+        None => archetype_metrics
+            .iter()
+            .map(|m| m.metric_name.clone())
+            .collect(),
+    };
+
+    let pct_metric_indices: Vec<usize> = display
         .iter()
-        .map(|m| {
+        .map(|name| {
             percentiles
                 .schema()
-                .index_of(&m.metric_name)
-                .map_err(|_| {
-                    format!(
-                        "Metric '{}' (from archetype definition) not found in percentiles schema",
-                        m.metric_name
-                    )
-                })
+                .index_of(name)
+                .map_err(|_| format!("Metric '{name}' not found in percentiles schema"))
         })
         .collect::<Result<Vec<_>, String>>()?;
 
-    let raw_metric_indices: Vec<Option<usize>> = archetype_metrics
+    let raw_metric_indices: Vec<Option<usize>> = display
         .iter()
-        .map(|m| filtered.schema().index_of(&m.metric_name).ok())
+        .map(|name| filtered.schema().index_of(name).ok())
         .collect();
 
     let cost_pcts = compute_cost_pct_array(filtered);
 
     let mut quality_builder = arrow::array::Float64Builder::with_capacity(num_rows);
     let mut value_builder = arrow::array::Float64Builder::with_capacity(num_rows);
-    let mut pct_metric_builders: Vec<arrow::array::Float64Builder> = (0..archetype_metrics.len())
+    let mut pct_metric_builders: Vec<arrow::array::Float64Builder> = (0..display.len())
         .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
         .collect();
-    let mut raw_metric_builders: Vec<arrow::array::Float64Builder> = (0..archetype_metrics.len())
+    let mut raw_metric_builders: Vec<arrow::array::Float64Builder> = (0..display.len())
         .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
         .collect();
     let mut mult_builder = arrow::array::Float64Builder::with_capacity(num_rows);
@@ -180,11 +184,11 @@ pub fn build_result_batch(
         Arc::new(mult_builder.finish()),
     ];
 
-    for (i, mw) in archetype_metrics.iter().enumerate() {
-        fields.push(Field::new(&mw.metric_name, DataType::Float64, true));
+    for (i, name) in display.iter().enumerate() {
+        fields.push(Field::new(name, DataType::Float64, true));
         columns.push(Arc::new(raw_metric_builders[i].finish()));
         fields.push(Field::new(
-            &format!("{}_pct", mw.metric_name),
+            &format!("{name}_pct"),
             DataType::Float64,
             true,
         ));
@@ -203,6 +207,7 @@ pub fn build_dual_result_batch(
     percentiles: &RecordBatch,
     ip_metrics: Option<&[MetricWeight]>,
     op_metrics: Option<&[MetricWeight]>,
+    display_columns: Option<&[String]>,
 ) -> Result<RecordBatch, String> {
     let ids = resolve_identity_indices(&filtered.schema())?;
     let num_rows = filtered.num_rows();
@@ -211,56 +216,44 @@ pub fn build_dual_result_batch(
     let pct_map = build_uid_index_map(percentiles)?;
     let cost_pcts = compute_cost_pct_array(filtered);
 
-    // ── Resolve metric column indices for each archetype ──────────────
-    let ip_pct_indices: Option<Vec<usize>> = ip_metrics
-        .map(|m| {
-            m.iter()
-                .map(|mw| {
-                    percentiles
-                        .schema()
-                        .index_of(&mw.metric_name)
-                        .map_err(|_| {
-                            format!(
-                                "In-Possession metric '{}' not found in percentiles",
-                                mw.metric_name
-                            )
-                        })
-                })
-                .collect::<Result<Vec<_>, String>>()
+    // Determine display columns: user-provided or deduplicated union of archetype metric names
+    let display: Vec<String> = match display_columns {
+        Some(cols) => cols.to_vec(),
+        None => {
+            let mut names: Vec<String> = Vec::new();
+            if let Some(metrics) = ip_metrics {
+                for mw in metrics {
+                    if !names.contains(&mw.metric_name) {
+                        names.push(mw.metric_name.clone());
+                    }
+                }
+            }
+            if let Some(metrics) = op_metrics {
+                for mw in metrics {
+                    if !names.contains(&mw.metric_name) {
+                        names.push(mw.metric_name.clone());
+                    }
+                }
+            }
+            names
+        }
+    };
+
+    // Resolve display column indices
+    let pct_metric_indices: Vec<usize> = display
+        .iter()
+        .map(|name| {
+            percentiles
+                .schema()
+                .index_of(name)
+                .map_err(|_| format!("Metric '{name}' not found in percentiles schema"))
         })
-        .transpose()?;
+        .collect::<Result<Vec<_>, String>>()?;
 
-    let ip_raw_indices: Option<Vec<Option<usize>>> = ip_metrics
-        .map(|m| {
-            m.iter()
-                .map(|mw| filtered.schema().index_of(&mw.metric_name).ok())
-                .collect()
-        });
-
-    let op_pct_indices: Option<Vec<usize>> = op_metrics
-        .map(|m| {
-            m.iter()
-                .map(|mw| {
-                    percentiles
-                        .schema()
-                        .index_of(&mw.metric_name)
-                        .map_err(|_| {
-                            format!(
-                                "Out-of-Possession metric '{}' not found in percentiles",
-                                mw.metric_name
-                            )
-                        })
-                })
-                .collect::<Result<Vec<_>, String>>()
-        })
-        .transpose()?;
-
-    let op_raw_indices: Option<Vec<Option<usize>>> = op_metrics
-        .map(|m| {
-            m.iter()
-                .map(|mw| filtered.schema().index_of(&mw.metric_name).ok())
-                .collect()
-        });
+    let raw_metric_indices: Vec<Option<usize>> = display
+        .iter()
+        .map(|name| filtered.schema().index_of(name).ok())
+        .collect();
 
     // ── Compute quality/value per archetype per row ───────────────────
     let ip_qualities: Option<Vec<f64>> = ip_metrics.map(|m| {
@@ -318,20 +311,11 @@ pub fn build_dual_result_batch(
         mult_builder.append_value(league_mult);
     }
 
-    // ── Build metric columns ──────────────────────────────────────────
-    let ip_count = ip_metrics.map_or(0, |m| m.len());
-    let op_count = op_metrics.map_or(0, |m| m.len());
-
-    let mut ip_raw_builders: Vec<arrow::array::Float64Builder> = (0..ip_count)
+    // ── Build display metric columns (flat, no phase prefix) ──────────
+    let mut pct_builders: Vec<arrow::array::Float64Builder> = (0..display.len())
         .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
         .collect();
-    let mut ip_pct_builders: Vec<arrow::array::Float64Builder> = (0..ip_count)
-        .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
-        .collect();
-    let mut op_raw_builders: Vec<arrow::array::Float64Builder> = (0..op_count)
-        .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
-        .collect();
-    let mut op_pct_builders: Vec<arrow::array::Float64Builder> = (0..op_count)
+    let mut raw_builders: Vec<arrow::array::Float64Builder> = (0..display.len())
         .map(|_| arrow::array::Float64Builder::with_capacity(num_rows))
         .collect();
 
@@ -339,56 +323,22 @@ pub fn build_dual_result_batch(
         let uid = filtered_uids.value(row);
         let &p_row = pct_map.get(&uid).expect("uid in pct_map");
 
-        if let Some(ref indices) = ip_raw_indices {
-            for (i, idx_opt) in indices.iter().enumerate() {
-                match *idx_opt {
-                    Some(idx) => {
-                        let col = filtered.column(idx);
-                        if col.is_null(row) {
-                            ip_raw_builders[i].append_null();
-                        } else {
-                            ip_raw_builders[i].append_value(read_f64_at(filtered, idx, row));
-                        }
-                    }
-                    None => {
-                        if let Some(ref pct_indices) = ip_pct_indices {
-                            ip_raw_builders[i].append_value(read_f64_at(percentiles, pct_indices[i], p_row));
-                        } else {
-                            ip_raw_builders[i].append_null();
-                        }
+        for (i, &pct_idx) in pct_metric_indices.iter().enumerate() {
+            pct_builders[i].append_value(read_f64_at(percentiles, pct_idx, p_row));
+        }
+        for (i, &raw_idx) in raw_metric_indices.iter().enumerate() {
+            match raw_idx {
+                Some(idx) => {
+                    let col = filtered.column(idx);
+                    if col.is_null(row) {
+                        raw_builders[i].append_null();
+                    } else {
+                        raw_builders[i].append_value(read_f64_at(filtered, idx, row));
                     }
                 }
-            }
-        }
-        if let Some(ref indices) = ip_pct_indices {
-            for (i, &idx) in indices.iter().enumerate() {
-                ip_pct_builders[i].append_value(read_f64_at(percentiles, idx, p_row));
-            }
-        }
-        if let Some(ref indices) = op_raw_indices {
-            for (i, idx_opt) in indices.iter().enumerate() {
-                match *idx_opt {
-                    Some(idx) => {
-                        let col = filtered.column(idx);
-                        if col.is_null(row) {
-                            op_raw_builders[i].append_null();
-                        } else {
-                            op_raw_builders[i].append_value(read_f64_at(filtered, idx, row));
-                        }
-                    }
-                    None => {
-                        if let Some(ref pct_indices) = op_pct_indices {
-                            op_raw_builders[i].append_value(read_f64_at(percentiles, pct_indices[i], p_row));
-                        } else {
-                            op_raw_builders[i].append_null();
-                        }
-                    }
+                None => {
+                    raw_builders[i].append_value(read_f64_at(percentiles, pct_metric_indices[i], p_row));
                 }
-            }
-        }
-        if let Some(ref indices) = op_pct_indices {
-            for (i, &idx) in indices.iter().enumerate() {
-                op_pct_builders[i].append_value(read_f64_at(percentiles, idx, p_row));
             }
         }
     }
@@ -432,40 +382,11 @@ pub fn build_dual_result_batch(
         Arc::new(mult_builder.finish()),
     ];
 
-    // In-Possession metric columns
-    if let Some(ref metrics) = ip_metrics {
-        for (i, mw) in metrics.iter().enumerate() {
-            fields.push(Field::new(
-                &format!("ip_{}", mw.metric_name),
-                DataType::Float64,
-                true,
-            ));
-            columns.push(Arc::new(ip_raw_builders[i].finish()));
-            fields.push(Field::new(
-                &format!("ip_{}_pct", mw.metric_name),
-                DataType::Float64,
-                true,
-            ));
-            columns.push(Arc::new(ip_pct_builders[i].finish()));
-        }
-    }
-
-    // Out-of-Possession metric columns
-    if let Some(ref metrics) = op_metrics {
-        for (i, mw) in metrics.iter().enumerate() {
-            fields.push(Field::new(
-                &format!("op_{}", mw.metric_name),
-                DataType::Float64,
-                true,
-            ));
-            columns.push(Arc::new(op_raw_builders[i].finish()));
-            fields.push(Field::new(
-                &format!("op_{}_pct", mw.metric_name),
-                DataType::Float64,
-                true,
-            ));
-            columns.push(Arc::new(op_pct_builders[i].finish()));
-        }
+    for (i, name) in display.iter().enumerate() {
+        fields.push(Field::new(name, DataType::Float64, true));
+        columns.push(Arc::new(raw_builders[i].finish()));
+        fields.push(Field::new(&format!("{name}_pct"), DataType::Float64, true));
+        columns.push(Arc::new(pct_builders[i].finish()));
     }
 
     let schema = Arc::new(Schema::new(fields));

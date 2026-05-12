@@ -1,10 +1,15 @@
 import { AlertCircle } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArchetypeSelector } from "@/features/scouting-view/components/archetype-selector";
+import { ColumnPicker } from "@/features/scouting-view/components/column-picker";
 import PlayerTable from "@/features/scouting-view/components/player-table";
 import Podium from "@/features/scouting-view/components/podium";
+import { ViewManager } from "@/features/scouting-view/components/view-manager";
 import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
 import { useBlendedScores } from "@/features/scouting-view/hooks/use-blended-scores";
 import { useDualRoleScores } from "@/features/scouting-view/hooks/use-dual-role-scores";
+import type { ScoutingView as ScoutingViewType } from "@/features/scouting-view/types/views";
+import { getAvailableMetrics } from "@/lib/tauri";
 import { useScoutingStore } from "@/stores/scouting-store";
 
 export function TransfersPage() {
@@ -27,6 +32,42 @@ export function TransfersPage() {
   const setRequireAllPositions = useScoutingStore(
     (s) => s.setRequireAllPositions
   );
+  const displayColumns = useScoutingStore((s) => s.displayColumns);
+  const setDisplayColumns = useScoutingStore((s) => s.setDisplayColumns);
+  const loadView = useScoutingStore((s) => s.loadView);
+  const loadSavedViews = useScoutingStore((s) => s.loadSavedViews);
+
+  const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
+
+  useEffect(() => {
+    getAvailableMetrics()
+      .then(setAvailableMetrics)
+      .catch(() => {
+        /* metrics unavailable */
+      });
+  }, []);
+
+  useEffect(() => {
+    loadSavedViews();
+  }, [loadSavedViews]);
+
+  const handleLoadView = useCallback(
+    (view: ScoutingViewType) => {
+      const allOptions = [...ipOptions, ...opOptions];
+      const ip =
+        allOptions.find(
+          (a) =>
+            a.name === view.selectedIPName && a.phase === view.selectedIPPhase
+        ) ?? null;
+      const op =
+        allOptions.find(
+          (a) =>
+            a.name === view.selectedOPName && a.phase === view.selectedOPPhase
+        ) ?? null;
+      loadView(view, ip, op);
+    },
+    [ipOptions, opOptions, loadView]
+  );
 
   const {
     playerData,
@@ -38,9 +79,19 @@ export function TransfersPage() {
     selectedOP,
     comparisonPool,
     requireAllPositions,
+    displayColumns,
   });
 
   const blendedData = useBlendedScores(playerData, weight);
+
+  const defaultColumns = useMemo(() => {
+    if (displayColumns) {
+      return displayColumns;
+    }
+    const ipNames = selectedIP?.metrics?.map((m) => m.metric_name) ?? [];
+    const opNames = selectedOP?.metrics?.map((m) => m.metric_name) ?? [];
+    return [...new Set([...ipNames, ...opNames])];
+  }, [displayColumns, selectedIP, selectedOP]);
 
   const podiumName = [selectedIP?.label, selectedOP?.label]
     .filter(Boolean)
@@ -75,6 +126,17 @@ export function TransfersPage() {
             selectedOP={selectedOP}
             weight={weight}
           />
+
+          <ColumnPicker
+            allMetrics={availableMetrics}
+            disabled={
+              archetypeStatus === "loading" || !(selectedIP || selectedOP)
+            }
+            onChange={setDisplayColumns}
+            selectedColumns={defaultColumns}
+          />
+
+          <ViewManager onLoadView={handleLoadView} />
         </div>
 
         {fetchStatus === "results" && blendedData.length > 0 && (
@@ -115,15 +177,7 @@ export function TransfersPage() {
 
       {fetchStatus === "results" && blendedData.length > 0 && (
         <div className="mt-6 min-h-0 flex-1">
-          <PlayerTable
-            data={blendedData}
-            inPossession={
-              selectedIP ? { metrics: selectedIP.metrics } : undefined
-            }
-            outPossession={
-              selectedOP ? { metrics: selectedOP.metrics } : undefined
-            }
-          />
+          <PlayerTable data={blendedData} displayColumns={defaultColumns} />
         </div>
       )}
 

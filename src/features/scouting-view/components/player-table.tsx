@@ -38,15 +38,16 @@ const IDENTITY_COLUMNS = new Set([
   "value_score",
 ]);
 
-function cellClassName(columnId: string): string {
-  if (columnId === "__phase_divider__") {
-    return "w-[2px] min-w-[2px] bg-[#242928] p-0";
-  }
-  if (IDENTITY_COLUMNS.has(columnId)) {
-    return "overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2";
-  }
-  return "overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 text-center";
-}
+const IDENTITY_WIDTHS: Record<string, number> = {
+  player: 200,
+  nation: 70,
+  positions: 200,
+  age: 50,
+  transfer_value: 110,
+  appearances: 80,
+  quality_score: 80,
+  value_score: 80,
+};
 
 function MetricCell({
   rawValue,
@@ -75,12 +76,10 @@ function MetricCell({
 
 export default function PlayerTable({
   data,
-  inPossession,
-  outPossession,
+  displayColumns,
 }: {
   data: PlayerRow[];
-  inPossession?: { metrics: { metric_name: string; weight: number }[] };
-  outPossession?: { metrics: { metric_name: string; weight: number }[] };
+  displayColumns: string[];
 }) {
   const navigate = useNavigate();
 
@@ -89,8 +88,8 @@ export default function PlayerTable({
       columnHelper.accessor("name", {
         id: "player",
         header: "Player",
-        size: 200,
-        minSize: 200,
+        size: IDENTITY_WIDTHS.player,
+        minSize: IDENTITY_WIDTHS.player,
         cell: (ctx) => {
           const row = ctx.row.original;
           return (
@@ -121,8 +120,8 @@ export default function PlayerTable({
       columnHelper.display({
         id: "nation",
         header: "Nat",
-        size: 70,
-        minSize: 70,
+        size: IDENTITY_WIDTHS.nation,
+        minSize: IDENTITY_WIDTHS.nation,
         sortingFn: (rowA, rowB) =>
           rowA.original.nation.localeCompare(rowB.original.nation),
         cell: (ctx) => {
@@ -140,8 +139,8 @@ export default function PlayerTable({
       }),
       columnHelper.accessor("positions", {
         header: "Positions",
-        size: 200,
-        minSize: 200,
+        size: IDENTITY_WIDTHS.positions,
+        minSize: IDENTITY_WIDTHS.positions,
         cell: (ctx) => {
           const pos = ctx.getValue<string>();
           return (
@@ -158,16 +157,16 @@ export default function PlayerTable({
       }),
       columnHelper.accessor("age", {
         header: "Age",
-        size: 50,
-        minSize: 50,
+        size: IDENTITY_WIDTHS.age,
+        minSize: IDENTITY_WIDTHS.age,
         cell: (ctx) => (
           <span className="text-[#B9CBB9] text-[13px]">{ctx.getValue()}</span>
         ),
       }),
       columnHelper.accessor("transfer_value", {
         header: "Value",
-        size: 110,
-        minSize: 110,
+        size: IDENTITY_WIDTHS.transfer_value,
+        minSize: IDENTITY_WIDTHS.transfer_value,
         cell: (ctx) => (
           <span className="text-[#B9CBB9] text-[13px]">
             {formatValue(ctx.getValue())}
@@ -177,8 +176,8 @@ export default function PlayerTable({
       columnHelper.display({
         id: "appearances",
         header: "Apps",
-        size: 80,
-        minSize: 80,
+        size: IDENTITY_WIDTHS.appearances,
+        minSize: IDENTITY_WIDTHS.appearances,
         sortingFn: (rowA, rowB) =>
           rowA.original.appearances_start +
           rowA.original.appearances_sub -
@@ -194,68 +193,40 @@ export default function PlayerTable({
       }),
       columnHelper.accessor("quality_score", {
         header: "Quality",
-        size: 80,
-        minSize: 80,
+        size: IDENTITY_WIDTHS.quality_score,
+        minSize: IDENTITY_WIDTHS.quality_score,
         cell: (ctx) => <ScoreBadge value={ctx.getValue()} />,
       }),
       columnHelper.accessor("value_score", {
         header: "Value",
-        size: 80,
-        minSize: 80,
+        size: IDENTITY_WIDTHS.value_score,
+        minSize: IDENTITY_WIDTHS.value_score,
         cell: (ctx) => <ScoreBadge value={ctx.getValue()} />,
       }),
     ];
 
-    function buildMetricColumns(
-      prefix: string,
-      metrics: { metric_name: string; weight: number }[]
-    ) {
-      return metrics.map((m) => {
-        const accessor = `${prefix}${m.metric_name}`;
-        const pctField = `${accessor}_pct`;
-        return columnHelper.accessor(accessor, {
-          id: accessor,
-          header: m.metric_name.replace(/_/g, " "),
-          size: 90,
-          cell: (ctx) => {
-            const rawVal = ctx.getValue();
-            if (typeof rawVal !== "number") {
-              return <span className="text-[#B9CBB9] text-[13px]">—</span>;
-            }
-            const row = ctx.row.original;
-            const pctVal = row[pctField] as number | undefined;
-            return (
-              <MetricCell
-                metricName={m.metric_name}
-                pctValue={pctVal}
-                rawValue={rawVal}
-              />
-            );
-          },
-        });
+    const metricColumns = displayColumns.map((name) => {
+      const pctField = `${name}_pct`;
+      return columnHelper.accessor(name, {
+        id: name,
+        header: name.replace(/_/g, " "),
+        size: 90,
+        cell: (ctx) => {
+          const rawVal = ctx.getValue();
+          if (typeof rawVal !== "number") {
+            return <span className="text-[#B9CBB9] text-[13px]">—</span>;
+          }
+          const row = ctx.row.original;
+          const pctVal = row[pctField] as number | undefined;
+          return (
+            <MetricCell metricName={name} pctValue={pctVal} rawValue={rawVal} />
+          );
+        },
       });
-    }
-
-    const ipMetrics = inPossession?.metrics ?? [];
-    const opMetrics = outPossession?.metrics ?? [];
-
-    const ipColumns = buildMetricColumns("ip_", ipMetrics);
-    const opColumns = buildMetricColumns("op_", opMetrics);
-
-    const divider = columnHelper.display({
-      id: "__phase_divider__",
-      header: "",
-      size: 2,
-      cell: () => null,
     });
 
-    const dynamic =
-      ipColumns.length > 0 && opColumns.length > 0
-        ? [...ipColumns, divider, ...opColumns]
-        : [...ipColumns, ...opColumns];
-
-    return [...fixed, ...dynamic];
-  }, [inPossession, outPossession]);
+    return [...fixed, ...metricColumns];
+  }, [displayColumns]);
 
   const sorting = useScoutingStore((s) => s.sorting);
   const setSorting = useScoutingStore((s) => s.setSorting);
@@ -301,11 +272,9 @@ export default function PlayerTable({
             >
               {hg.headers.map((h) => (
                 <th
-                  className={
-                    h.column.id === "__phase_divider__"
-                      ? "w-[2px] min-w-[2px] p-0"
-                      : `cursor-pointer select-none px-3 py-3 font-medium ${IDENTITY_COLUMNS.has(h.column.id) ? "" : "text-center"}`
-                  }
+                  className={`cursor-pointer select-none px-3 py-3 font-medium ${
+                    IDENTITY_COLUMNS.has(h.column.id) ? "" : "text-center"
+                  }`}
                   key={h.id}
                   onClick={h.column.getToggleSortingHandler()}
                   style={
@@ -351,7 +320,11 @@ export default function PlayerTable({
               >
                 {row.getVisibleCells().map((cell) => (
                   <td
-                    className={cellClassName(cell.column.id)}
+                    className={
+                      IDENTITY_COLUMNS.has(cell.column.id)
+                        ? "overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2"
+                        : "overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 text-center"
+                    }
                     key={cell.id}
                     style={
                       IDENTITY_COLUMNS.has(cell.column.id)

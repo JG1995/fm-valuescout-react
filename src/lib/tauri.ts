@@ -16,12 +16,14 @@ export function getRoleScores(params: {
   archetype: string;
   phase: string;
   comparisonPool: string;
+  displayColumns?: string[];
 }): Promise<ArrayBuffer> {
   return invoke<ArrayBuffer>("get_role_scores", {
     positions: params.positions,
     archetype: params.archetype,
     phase: params.phase,
     comparisonPool: params.comparisonPool,
+    displayColumns: params.displayColumns ?? null,
   });
 }
 
@@ -33,6 +35,7 @@ export function getDualRoleScores(params: {
   ipPhase?: string;
   opArchetype?: string;
   opPhase?: string;
+  displayColumns?: string[];
 }): Promise<ArrayBuffer> {
   return invoke<ArrayBuffer>("get_dual_role_scores", {
     positions: params.positions,
@@ -42,6 +45,7 @@ export function getDualRoleScores(params: {
     ipPhase: params.ipPhase ?? null,
     opArchetype: params.opArchetype ?? null,
     opPhase: params.opPhase ?? null,
+    displayColumns: params.displayColumns ?? null,
   });
 }
 

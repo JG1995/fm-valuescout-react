@@ -16,6 +16,7 @@ pub fn get_role_scores(
     archetype: String,
     phase: String,
     comparison_pool: String,
+    display_columns: Option<Vec<String>>,
 ) -> Result<Response, String> {
     let guard = state
         .players
@@ -75,7 +76,15 @@ pub fn get_role_scores(
             })?;
     }
 
-    let result = build_result_batch(&filtered, &percentiles, &archetype_def.metrics)?;
+    if let Some(ref cols) = display_columns {
+        for col in cols {
+            if percentiles.schema().index_of(col).is_err() {
+                return Err(format!("Unknown metric: '{col}'"));
+            }
+        }
+    }
+
+    let result = build_result_batch(&filtered, &percentiles, &archetype_def.metrics, display_columns.as_deref())?;
 
     let ipc_bytes = serialize_ipc(&result).map_err(|e| e.to_string())?;
     Ok(Response::new(ipc_bytes))
@@ -91,6 +100,7 @@ pub fn get_dual_role_scores(
     ip_phase: Option<String>,
     op_archetype: Option<String>,
     op_phase: Option<String>,
+    display_columns: Option<Vec<String>>,
 ) -> Result<Response, String> {
     let guard = state
         .players
@@ -129,6 +139,14 @@ pub fn get_dual_role_scores(
         _ => Cow::Borrowed(&data.percentiles_all),
     };
 
+    if let Some(ref cols) = display_columns {
+        for col in cols {
+            if percentiles.schema().index_of(col).is_err() {
+                return Err(format!("Unknown metric: '{col}'"));
+            }
+        }
+    }
+
     let arch_guard = state
         .archetypes
         .read()
@@ -159,6 +177,7 @@ pub fn get_dual_role_scores(
         &percentiles,
         ip_metrics.as_deref(),
         op_metrics.as_deref(),
+        display_columns.as_deref(),
     )?;
 
     let ipc_bytes = serialize_ipc(&result).map_err(|e| e.to_string())?;

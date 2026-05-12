@@ -1,5 +1,6 @@
-import { Search, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ALL_CATEGORIES, getCategoryForMetric } from "@/lib/metric-categories";
 
 export interface MetricPickerModalProps {
   allMetrics: string[];
@@ -7,6 +8,7 @@ export interface MetricPickerModalProps {
   onClose: () => void;
   open: boolean;
   selectedMetrics: string[];
+  showSelected?: boolean;
 }
 
 export function MetricPickerModal({
@@ -15,18 +17,21 @@ export function MetricPickerModal({
   allMetrics,
   selectedMetrics,
   onAdd,
+  showSelected = false,
 }: MetricPickerModalProps) {
   const [search, setSearch] = useState("");
   const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
       setSearch("");
-      setChecked(new Set());
+      setChecked(showSelected ? new Set(selectedMetrics) : new Set());
+      setCollapsed(new Set());
       setTimeout(() => inputRef.current?.focus(), 50);
     }
-  }, [open]);
+  }, [open, showSelected, selectedMetrics]);
 
   useEffect(() => {
     if (!open) {
@@ -41,13 +46,46 @@ export function MetricPickerModal({
     return () => window.removeEventListener("keydown", handleKey);
   }, [open, onClose]);
 
+  const selectedSet = useMemo(
+    () => new Set(selectedMetrics),
+    [selectedMetrics]
+  );
+
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
-    const selected = new Set(selectedMetrics);
-    return allMetrics.filter(
-      (m) => !selected.has(m) && m.toLowerCase().includes(q)
-    );
-  }, [allMetrics, selectedMetrics, search]);
+    return allMetrics.filter((m) => {
+      if (!showSelected && selectedSet.has(m)) {
+        return false;
+      }
+      return m.toLowerCase().includes(q);
+    });
+  }, [allMetrics, selectedSet, search, showSelected]);
+
+  const grouped = useMemo(() => {
+    const groups: Record<string, string[]> = {};
+    const uncategorized: string[] = [];
+    for (const cat of ALL_CATEGORIES) {
+      groups[cat] = [];
+    }
+    for (const m of filtered) {
+      const cat = getCategoryForMetric(m);
+      if (cat) {
+        groups[cat].push(m);
+      } else {
+        uncategorized.push(m);
+      }
+    }
+    const result: [string, string[]][] = [];
+    for (const cat of ALL_CATEGORIES) {
+      if (groups[cat].length > 0) {
+        result.push([cat, groups[cat]]);
+      }
+    }
+    if (uncategorized.length > 0) {
+      result.push(["Other", uncategorized]);
+    }
+    return result;
+  }, [filtered]);
 
   function toggle(metric: string) {
     setChecked((prev) => {
@@ -56,6 +94,38 @@ export function MetricPickerModal({
         next.delete(metric);
       } else {
         next.add(metric);
+      }
+      return next;
+    });
+  }
+
+  function toggleCollapse(cat: string) {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) {
+        next.delete(cat);
+      } else {
+        next.add(cat);
+      }
+      return next;
+    });
+  }
+
+  function selectAllIn(_cat: string, metrics: string[]) {
+    setChecked((prev) => {
+      const next = new Set(prev);
+      for (const m of metrics) {
+        next.add(m);
+      }
+      return next;
+    });
+  }
+
+  function selectNoneIn(_cat: string, metrics: string[]) {
+    setChecked((prev) => {
+      const next = new Set(prev);
+      for (const m of metrics) {
+        next.delete(m);
       }
       return next;
     });
@@ -89,7 +159,7 @@ export function MetricPickerModal({
         }
       }}
     >
-      <div className="flex max-h-[70vh] w-[480px] flex-col rounded-lg border border-[#242928] bg-[#0B0E0D] p-6 shadow-2xl">
+      <div className="flex max-h-[75vh] w-[540px] flex-col rounded-lg border border-[#242928] bg-[#0B0E0D] p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-bold text-[#E1E3E1] text-sm uppercase tracking-widest">
             Select Metrics
@@ -116,35 +186,106 @@ export function MetricPickerModal({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {filtered.length === 0 && (
+          {grouped.length === 0 && (
             <p className="py-8 text-center text-[#849585] text-sm">
-              {search
-                ? "No metrics match your search"
-                : "All metrics already selected"}
+              {search ? "No metrics match your search" : "No metrics available"}
             </p>
           )}
-          {filtered.map((metric) => {
-            const id = `metric-${metric}`;
-            const isChecked = checked.has(metric);
+          {grouped.map(([cat, metrics]) => {
+            const isCollapsed = collapsed.has(cat);
+            const catSelectedCount = metrics.filter((m) =>
+              checked.has(m)
+            ).length;
+            const allSelected = catSelectedCount === metrics.length;
+            const noneSelected = catSelectedCount === 0;
+            const catId = `cat-${cat.replace(/\s+/g, "-")}`;
             return (
-              <label
-                className="flex cursor-pointer items-center gap-2.5 rounded px-2 py-1.5 text-[#E1E3E1] text-sm transition-colors hover:bg-[#1A1F1E]"
-                htmlFor={id}
-                key={metric}
-              >
-                <input
-                  checked={isChecked}
-                  className="size-4 accent-[#00FF88]"
-                  id={id}
-                  onChange={() => toggle(metric)}
-                  type="checkbox"
-                />
-                <span>
-                  {metric
-                    .replace(/_/g, " ")
-                    .replace(/\b\w/g, (c) => c.toUpperCase())}
-                </span>
-              </label>
+              <div className="mb-1" key={cat}>
+                <div className="flex items-center gap-1 rounded px-1 py-1">
+                  <button
+                    aria-label={isCollapsed ? "Expand" : "Collapse"}
+                    className="flex size-5 items-center justify-center rounded text-[#849585] hover:text-[#E1E3E1]"
+                    onClick={() => toggleCollapse(cat)}
+                    type="button"
+                  >
+                    {isCollapsed ? (
+                      <ChevronRight className="size-3.5" />
+                    ) : (
+                      <ChevronDown className="size-3.5" />
+                    )}
+                  </button>
+                  <label
+                    className="flex-1 cursor-pointer font-bold text-[#849585] text-[11px] uppercase tracking-widest"
+                    htmlFor={catId}
+                  >
+                    {cat}
+                    <span className="ml-2 font-normal text-[#849585]/60 normal-case">
+                      ({catSelectedCount}/{metrics.length})
+                    </span>
+                  </label>
+                  <button
+                    className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wider transition-colors ${
+                      allSelected
+                        ? "text-[#00FF88]/40"
+                        : "text-[#00FF88] hover:bg-[#00FF88]/10"
+                    }`}
+                    disabled={allSelected}
+                    onClick={() => selectAllIn(cat, metrics)}
+                    type="button"
+                  >
+                    All
+                  </button>
+                  <button
+                    className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wider transition-colors ${
+                      noneSelected
+                        ? "text-[#849585]/40"
+                        : "text-[#849585] hover:bg-[#849585]/10"
+                    }`}
+                    disabled={noneSelected}
+                    onClick={() => selectNoneIn(cat, metrics)}
+                    type="button"
+                  >
+                    None
+                  </button>
+                </div>
+                {!isCollapsed && (
+                  <div className="ml-1">
+                    {metrics.map((metric) => {
+                      const id = `metric-${metric}`;
+                      const isChecked = checked.has(metric);
+                      const isAlreadySelected =
+                        showSelected && selectedSet.has(metric);
+                      return (
+                        <label
+                          className={`flex cursor-pointer items-center gap-2.5 rounded px-2 py-1 text-sm transition-colors hover:bg-[#1A1F1E] ${
+                            isChecked ? "text-[#E1E3E1]" : "text-[#849585]"
+                          } ${isAlreadySelected && !isChecked ? "line-through opacity-50" : ""}`}
+                          htmlFor={id}
+                          key={metric}
+                        >
+                          <input
+                            checked={isChecked}
+                            className="size-4 accent-[#00FF88]"
+                            id={id}
+                            onChange={() => toggle(metric)}
+                            type="checkbox"
+                          />
+                          <span>
+                            {metric
+                              .replace(/_/g, " ")
+                              .replace(/\b\w/g, (c) => c.toUpperCase())}
+                          </span>
+                          {isAlreadySelected && (
+                            <span className="ml-auto text-[#00FF88]/60 text-[10px]">
+                              default
+                            </span>
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -163,7 +304,9 @@ export function MetricPickerModal({
             onClick={handleAdd}
             type="button"
           >
-            Add Selected ({checked.size})
+            {showSelected
+              ? `Save (${checked.size} selected)`
+              : `Add Selected (${checked.size})`}
           </button>
         </div>
       </div>

@@ -9,11 +9,13 @@ export function useDualRoleScores({
   selectedOP,
   comparisonPool,
   requireAllPositions,
+  displayColumns,
 }: {
   selectedIP: ArchetypeOption | null;
   selectedOP: ArchetypeOption | null;
   comparisonPool: string;
   requireAllPositions: boolean;
+  displayColumns: string[] | null;
 }) {
   const [playerData, setPlayerData] = useState<PlayerRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -33,6 +35,17 @@ export function useDualRoleScores({
     const op = selectedOP;
     let cancelled = false;
 
+    function handleFetchError(err: unknown) {
+      const msg = String(err);
+      if (msg.includes("No data imported")) {
+        setFetchStatus("no-data");
+        setError("No data imported yet. Go to the import page first.");
+      } else {
+        setFetchStatus("error");
+        setError(msg);
+      }
+    }
+
     async function fetchData() {
       setLoading(true);
       setError("");
@@ -49,6 +62,7 @@ export function useDualRoleScores({
           ipPhase: ip?.phase,
           opArchetype: op?.name,
           opPhase: op?.phase,
+          displayColumns: displayColumns ?? undefined,
         });
         if (cancelled) {
           return;
@@ -60,14 +74,7 @@ export function useDualRoleScores({
         if (cancelled) {
           return;
         }
-        const msg = String(err);
-        if (msg.includes("No data imported")) {
-          setFetchStatus("no-data");
-          setError("No data imported yet. Go to the import page first.");
-        } else {
-          setFetchStatus("error");
-          setError(msg);
-        }
+        handleFetchError(err);
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -80,7 +87,13 @@ export function useDualRoleScores({
     return () => {
       cancelled = true;
     };
-  }, [selectedIP, selectedOP, comparisonPool, requireAllPositions]);
+  }, [
+    selectedIP,
+    selectedOP,
+    comparisonPool,
+    requireAllPositions,
+    displayColumns,
+  ]);
 
   return { playerData, loading, error, fetchStatus };
 }
