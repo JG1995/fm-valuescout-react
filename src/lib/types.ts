@@ -74,3 +74,24 @@ export interface PlayerRow {
   value_score: number;
   [metric: string]: unknown;
 }
+
+export interface ArchetypeRef {
+  name: string;
+  phase: string;
+}
+
+export interface FormationNode {
+  assigned_archetype: ArchetypeRef | null;
+  id: string;
+  resolved_position: string;
+  x: number;
+  y: number;
+}
+
+export interface Tactic {
+  created_at: string;
+  id: string;
+  name: string;
+  nodes: FormationNode[];
+  updated_at: string;
+}

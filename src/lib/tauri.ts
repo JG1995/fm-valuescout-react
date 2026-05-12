@@ -5,6 +5,7 @@ import type {
   CustomMetric,
   ImportResponse,
   PlayerProfile,
+  Tactic,
 } from "./types";
 
 export function importCsv(path: string): Promise<ImportResponse> {
@@ -93,4 +94,26 @@ export function deleteCustomMetric(name: string): Promise<void> {
 
 export function getPlayerProfile(uid: number): Promise<PlayerProfile> {
   return invoke<PlayerProfile>("get_player_profile", { uid });
+}
+
+export function getTactics(): Promise<Tactic[]> {
+  return invoke<Tactic[]>("get_tactics");
+}
+
+export function saveTactic(tactic: Tactic): Promise<Tactic> {
+  return invoke<Tactic>("save_tactic", { tactic });
+}
+
+export function deleteTactic(id: string): Promise<void> {
+  return invoke("delete_tactic", { id });
+}
+
+export function resolvePitchPosition(x: number, y: number): Promise<string> {
+  return invoke<string>("resolve_pitch_position_cmd", { x, y });
+}
+
+export function getArchetypesForPosition(
+  position: string
+): Promise<Archetype[]> {
+  return invoke<Archetype[]>("get_archetypes_for_position", { position });
 }

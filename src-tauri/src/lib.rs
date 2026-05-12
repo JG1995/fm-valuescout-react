@@ -13,3 +13,4 @@ pub mod result_builder;
 pub mod schema;
 pub mod scoring;
 pub mod state;
+pub mod tactics;
