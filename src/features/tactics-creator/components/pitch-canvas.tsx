@@ -141,6 +141,7 @@ export function PitchCanvas({
                     <svg
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0"
+                      preserveAspectRatio="none"
                       viewBox="0 0 100 100"
                     >
                       <title>Movement line</title>
