@@ -41,7 +41,7 @@ export function useImport({ onClose }: { onClose: () => void }) {
       await importCsv(filePath, sourceType);
       unlisten();
       onClose();
-      navigate(sourceType === "scouting" ? "/transfers" : "/squad");
+      navigate(sourceType === "scouting" ? "/transfers" : "/squad/table");
     } catch (err) {
       unlisten();
       setErrorMessage(String(err));
