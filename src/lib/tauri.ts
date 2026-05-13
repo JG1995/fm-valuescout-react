@@ -4,7 +4,9 @@ import type {
   Archetype,
   CustomMetric,
   ImportResponse,
+  OptimizedLineup,
   PlayerProfile,
+  SquadConfig,
   Tactic,
 } from "./types";
 
@@ -97,6 +99,18 @@ export function deleteCustomMetric(name: string): Promise<void> {
 
 export function getPlayerProfile(uid: number): Promise<PlayerProfile> {
   return invoke<PlayerProfile>("get_player_profile", { uid });
+}
+
+export function getSquadConfig(): Promise<SquadConfig> {
+  return invoke<SquadConfig>("get_squad_config");
+}
+
+export function setSquadTactic(tacticId: string | null): Promise<SquadConfig> {
+  return invoke<SquadConfig>("set_squad_tactic", { tacticId });
+}
+
+export function optimizeLineup(tacticId: string): Promise<OptimizedLineup> {
+  return invoke<OptimizedLineup>("optimize_lineup", { tacticId });
 }
 
 export function getTactics(): Promise<Tactic[]> {

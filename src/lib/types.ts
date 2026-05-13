@@ -102,3 +102,28 @@ export interface Tactic {
   nodes: FormationNode[];
   updated_at: string;
 }
+
+export interface SquadConfig {
+  selected_tactic_id: string | null;
+}
+
+export interface LineupAssignment {
+  archetype_ip: string;
+  archetype_op: string;
+  ip_quality: number;
+  node_id: string;
+  op_quality: number;
+  player_club: string;
+  player_name: string;
+  player_uid: number;
+  position_ip: string;
+  position_op: string;
+  quality_score: number;
+}
+
+export interface OptimizedLineup {
+  assignments: LineupAssignment[];
+  tactic_name: string;
+  total_score: number;
+  unassigned_nodes: string[];
+}

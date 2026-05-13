@@ -48,6 +48,9 @@ fn main() {
             fm_valuescout::commands::tactics::delete_tactic,
             fm_valuescout::commands::tactics::resolve_pitch_position_cmd,
             fm_valuescout::commands::tactics::get_archetypes_for_position,
+            fm_valuescout::commands::squad_config::get_squad_config,
+            fm_valuescout::commands::squad_config::set_squad_tactic,
+            fm_valuescout::commands::lineup::optimize_lineup,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
