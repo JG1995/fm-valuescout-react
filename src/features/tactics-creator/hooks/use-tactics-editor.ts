@@ -103,22 +103,22 @@ export function resolvePositionClient(x: number, y: number): string {
     return "M_R";
   }
   if (cy < 75) {
-    return "DM";
-  }
-  if (cy < 90) {
-    if (cx < 20) {
+    if (cx < 33) {
       return "WB_L";
     }
-    if (cx < 40) {
-      return "D_L";
-    }
-    if (cx < 60) {
-      return "D_C";
-    }
-    if (cx < 80) {
-      return "D_R";
+    if (cx < 66) {
+      return "DM";
     }
     return "WB_R";
+  }
+  if (cy < 90) {
+    if (cx < 33) {
+      return "D_L";
+    }
+    if (cx < 66) {
+      return "D_C";
+    }
+    return "D_R";
   }
   return "GK";
 }

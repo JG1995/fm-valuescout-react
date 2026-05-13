@@ -75,22 +75,22 @@ pub fn resolve_pitch_position(x: f64, y: f64) -> String {
         return "M_R".into();
     }
     if y < 75.0 {
-        return "DM".into();
-    }
-    if y < 90.0 {
-        if x < 20.0 {
+        if x < 33.0 {
             return "WB_L".into();
         }
-        if x < 40.0 {
-            return "D_L".into();
-        }
-        if x < 60.0 {
-            return "D_C".into();
-        }
-        if x < 80.0 {
-            return "D_R".into();
+        if x < 66.0 {
+            return "DM".into();
         }
         return "WB_R".into();
+    }
+    if y < 90.0 {
+        if x < 33.0 {
+            return "D_L".into();
+        }
+        if x < 66.0 {
+            return "D_C".into();
+        }
+        return "D_R".into();
     }
     "GK".into()
 }
@@ -167,17 +167,18 @@ mod tests {
 
     #[test]
     fn test_resolve_defensive_mid() {
+        assert_eq!(resolve_pitch_position(10.0, 60.0), "WB_L");
         assert_eq!(resolve_pitch_position(50.0, 60.0), "DM");
-        assert_eq!(resolve_pitch_position(10.0, 65.0), "DM");
+        assert_eq!(resolve_pitch_position(90.0, 65.0), "WB_R");
     }
 
     #[test]
     fn test_resolve_defenders() {
-        assert_eq!(resolve_pitch_position(10.0, 80.0), "WB_L");
+        assert_eq!(resolve_pitch_position(10.0, 80.0), "D_L");
         assert_eq!(resolve_pitch_position(30.0, 85.0), "D_L");
         assert_eq!(resolve_pitch_position(50.0, 80.0), "D_C");
         assert_eq!(resolve_pitch_position(70.0, 85.0), "D_R");
-        assert_eq!(resolve_pitch_position(90.0, 80.0), "WB_R");
+        assert_eq!(resolve_pitch_position(90.0, 80.0), "D_R");
     }
 
     #[test]
