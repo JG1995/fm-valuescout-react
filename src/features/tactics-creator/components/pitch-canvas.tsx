@@ -44,7 +44,7 @@ export function PitchCanvas({
   onSelectNode,
   onDeleteNode,
 }: PitchCanvasProps) {
-  const pitchRef = useRef<HTMLButtonElement | null>(null);
+  const pitchRef = useRef<HTMLDivElement | null>(null);
 
   const addNodeAtPosition = useCallback(
     (clientX: number, clientY: number) => {
@@ -111,10 +111,12 @@ export function PitchCanvas({
         className="flex flex-1 cursor-default items-center justify-center border-0 bg-[#0A1A0D] p-6"
         onClick={handlePitchClick}
         onKeyDown={handlePitchKeyDown}
-        ref={pitchRef}
         type="button"
       >
-        <div className="relative aspect-[2/3] w-full max-w-xl border-2 border-[#242928]">
+        <div
+          className="relative aspect-[2/3] w-full max-w-xl border-2 border-[#242928]"
+          ref={pitchRef}
+        >
           <div className="pitch-markings pointer-events-none absolute inset-0">
             <div className="absolute top-1/2 left-0 h-px w-full bg-[#242928]" />
             <div className="absolute top-1/2 left-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#242928]" />
@@ -139,18 +141,19 @@ export function PitchCanvas({
                     <svg
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0"
-                      style={{ overflow: "visible" }}
+                      viewBox="0 0 100 100"
                     >
                       <title>Movement line</title>
                       <line
                         stroke="#849585"
-                        strokeDasharray="4 3"
+                        strokeDasharray="1 0.75"
                         strokeOpacity={0.25}
-                        strokeWidth={1}
-                        x1={`${activePos.x}%`}
-                        x2={`${otherPos.x}%`}
-                        y1={`${activePos.y}%`}
-                        y2={`${otherPos.y}%`}
+                        strokeWidth={0.5}
+                        vectorEffect="non-scaling-stroke"
+                        x1={activePos.x}
+                        x2={otherPos.x}
+                        y1={activePos.y}
+                        y2={otherPos.y}
                       />
                     </svg>
                     <span
