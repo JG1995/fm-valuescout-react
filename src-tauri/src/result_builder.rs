@@ -22,6 +22,7 @@ struct IdentityIndices {
     transfer_value: usize,
     appearances_start: usize,
     appearances_sub: usize,
+    source: usize,
 }
 
 fn resolve_identity_indices(schema: &Schema) -> Result<IdentityIndices, String> {
@@ -59,6 +60,9 @@ fn resolve_identity_indices(schema: &Schema) -> Result<IdentityIndices, String> 
         appearances_sub: schema
             .index_of("appearances_sub")
             .map_err(|_| "filtered batch missing 'appearances_sub'".to_string())?,
+        source: schema
+            .index_of("source")
+            .map_err(|_| "filtered batch missing 'source'".to_string())?,
     })
 }
 
@@ -162,6 +166,7 @@ pub fn build_result_batch(
         Field::new("transfer_value", DataType::Int64, true),
         Field::new("appearances_start", DataType::Int32, false),
         Field::new("appearances_sub", DataType::Int32, false),
+        Field::new("source", DataType::Int8, false),
         Field::new("quality_score", DataType::Float64, false),
         Field::new("value_score", DataType::Float64, false),
         Field::new("league_multiplier", DataType::Float64, false),
@@ -179,6 +184,7 @@ pub fn build_result_batch(
         filtered.column(ids.transfer_value).clone(),
         filtered.column(ids.appearances_start).clone(),
         filtered.column(ids.appearances_sub).clone(),
+        filtered.column(ids.source).clone(),
         Arc::new(quality_builder.finish()),
         Arc::new(value_builder.finish()),
         Arc::new(mult_builder.finish()),
@@ -356,6 +362,7 @@ pub fn build_dual_result_batch(
         Field::new("transfer_value", DataType::Int64, true),
         Field::new("appearances_start", DataType::Int32, false),
         Field::new("appearances_sub", DataType::Int32, false),
+        Field::new("source", DataType::Int8, false),
         Field::new("quality_score_ip", DataType::Float64, true),
         Field::new("value_score_ip", DataType::Float64, true),
         Field::new("quality_score_op", DataType::Float64, true),
@@ -375,6 +382,7 @@ pub fn build_dual_result_batch(
         filtered.column(ids.transfer_value).clone(),
         filtered.column(ids.appearances_start).clone(),
         filtered.column(ids.appearances_sub).clone(),
+        filtered.column(ids.source).clone(),
         Arc::new(quality_ip_builder.finish()),
         Arc::new(value_ip_builder.finish()),
         Arc::new(quality_op_builder.finish()),

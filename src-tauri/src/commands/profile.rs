@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use serde::Serialize;
 use tauri::State;
-use arrow::array::{Array, Float64Array, Int32Array, Int64Array, ListArray, StringArray};
+use arrow::array::{Array, Float64Array, Int32Array, Int64Array, Int8Array, ListArray, StringArray};
 use arrow::datatypes::DataType;
 use arrow::record_batch::RecordBatch;
 
@@ -30,6 +30,7 @@ pub struct PlayerProfile {
     pub appearances_start: i32,
     pub appearances_sub: i32,
     pub minutes: i32,
+    pub source: i8,
     pub average_rating: f64,
     pub league_multiplier: f64,
     pub raw_metrics: HashMap<String, f64>,
@@ -150,6 +151,7 @@ pub fn get_player_profile(
         appearances_start: read_i32_col(&data.raw, "appearances_start", row).unwrap_or(0),
         appearances_sub: read_i32_col(&data.raw, "appearances_sub", row).unwrap_or(0),
         minutes: read_i32_col(&data.raw, "minutes", row).unwrap_or(0),
+        source: read_i8_col(&data.raw, "source", row).unwrap_or(0),
         average_rating: read_f64_col(&data.raw, "average_rating", row).unwrap_or(0.0),
         league_multiplier,
         raw_metrics,
@@ -217,6 +219,17 @@ fn read_i32_col(batch: &RecordBatch, col_name: &str, row: usize) -> Option<i32> 
     }
     col.as_any()
         .downcast_ref::<Int32Array>()
+        .map(|a| a.value(row))
+}
+
+fn read_i8_col(batch: &RecordBatch, col_name: &str, row: usize) -> Option<i8> {
+    let idx = batch.schema().index_of(col_name).ok()?;
+    let col = batch.column(idx);
+    if col.is_null(row) {
+        return None;
+    }
+    col.as_any()
+        .downcast_ref::<Int8Array>()
         .map(|a| a.value(row))
 }
 

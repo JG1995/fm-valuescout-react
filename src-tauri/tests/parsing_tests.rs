@@ -31,7 +31,7 @@ fn parse_row(uid: &str) -> ParsedRow {
     for result in rdr.records() {
         let record = result.unwrap();
         if record.get(0).unwrap() == uid {
-            return ParsedRow::from_record(&record, &headers).unwrap();
+            return ParsedRow::from_record(&record, &headers, 0).unwrap();
         }
     }
     panic!("row with UID {uid} not found in CSV");

@@ -45,6 +45,7 @@ export interface PlayerProfile {
   raw_metrics: Record<string, number>;
   right_foot: string;
   second_nation: string | null;
+  source: number;
   transfer_value: number | null;
   uid: number;
   wage: number | null;
@@ -69,6 +70,7 @@ export interface PlayerRow {
   positions: string;
   quality_score: number;
   second_nation: string;
+  source: number;
   transfer_value: number | bigint | null;
   uid: number;
   value_score: number;

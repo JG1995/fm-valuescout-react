@@ -8,8 +8,11 @@ import type {
   Tactic,
 } from "./types";
 
-export function importCsv(path: string): Promise<ImportResponse> {
-  return invoke<ImportResponse>("import_csv", { path });
+export function importCsv(
+  path: string,
+  sourceType: "scouting" | "squad"
+): Promise<ImportResponse> {
+  return invoke<ImportResponse>("import_csv", { path, sourceType });
 }
 
 export function getRoleScores(params: {

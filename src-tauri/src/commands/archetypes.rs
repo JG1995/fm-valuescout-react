@@ -37,7 +37,7 @@ pub(crate) fn builtin_metric_names() -> Vec<String> {
         "positions", "positions_list", "age", "height",
         "left_foot", "right_foot", "current_ability", "potential_ability",
         "transfer_value", "wage", "contract_expiry",
-        "appearances_start", "appearances_sub", "minutes",
+        "appearances_start", "appearances_sub", "minutes", "source",
     ];
     schema
         .fields()

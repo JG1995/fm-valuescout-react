@@ -62,7 +62,7 @@ fn create_temp_csv_without_cols(exclude: &[&str], suffix: &str) -> String {
 
 #[test]
 fn test_ingest_happy_path() {
-    let batch = ingest_csv(CSV_PATH).unwrap();
+    let batch = ingest_csv(CSV_PATH, 0).unwrap();
 
     assert_eq!(*batch.schema(), player_schema());
     assert_eq!(batch.num_rows(), 256);
@@ -125,7 +125,7 @@ fn test_ingest_happy_path() {
 #[test]
 fn test_ingest_missing_optional_columns() {
     let path = create_temp_csv_without_cols(&["CA", "PA"], "no_ca_pa");
-    let batch = ingest_csv(&path).unwrap();
+    let batch = ingest_csv(&path, 0).unwrap();
 
     assert_eq!(batch.num_rows(), 256);
 
@@ -151,7 +151,7 @@ fn test_ingest_missing_optional_columns() {
 #[test]
 fn test_ingest_missing_required_column() {
     let path = create_temp_csv_without_cols(&["Unique ID"], "no_uid");
-    let result = ingest_csv(&path);
+    let result = ingest_csv(&path, 0);
 
     match result {
         Err(IngestError::InvalidCsv(msg)) => {
@@ -165,19 +165,19 @@ fn test_ingest_missing_required_column() {
 
 #[test]
 fn test_ingest_file_not_found() {
-    let result = ingest_csv("/nonexistent/path/file.csv");
+    let result = ingest_csv("/nonexistent/path/file.csv", 0);
     assert!(matches!(result, Err(IngestError::Csv(_))));
 }
 
 #[test]
 fn test_ingest_column_count_matches_schema() {
-    let batch = ingest_csv(CSV_PATH).unwrap();
+    let batch = ingest_csv(CSV_PATH, 0).unwrap();
     assert_eq!(batch.num_columns(), player_schema().fields().len());
 }
 
 #[test]
 fn test_ingest_column_types_match_schema() {
-    let batch = ingest_csv(CSV_PATH).unwrap();
+    let batch = ingest_csv(CSV_PATH, 0).unwrap();
     let schema = player_schema();
     for (i, field) in schema.fields().iter().enumerate() {
         assert_eq!(

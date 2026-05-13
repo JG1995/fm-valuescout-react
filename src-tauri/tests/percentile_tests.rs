@@ -1,4 +1,4 @@
-use arrow::array::{Array, Float64Array, Int32Array, Int64Array, ListBuilder, StringArray, StringBuilder};
+use arrow::array::{Array, Float64Array, Int32Array, Int64Array, Int8Array, ListBuilder, StringArray, StringBuilder};
 use arrow::datatypes::DataType;
 use arrow::record_batch::RecordBatch;
 use fm_valuescout::ingest::ingest_csv;
@@ -22,6 +22,7 @@ fn default_batch(n: usize) -> RecordBatch {
         columns.push(match field.data_type() {
             DataType::Int64 => Arc::new(Int64Array::from(vec![0i64; n])),
             DataType::Int32 => Arc::new(Int32Array::from(vec![0; n])),
+            DataType::Int8 => Arc::new(Int8Array::from(vec![0i8; n])),
             DataType::Float64 => Arc::new(Float64Array::from(vec![0.0; n])),
             DataType::Utf8 => Arc::new(StringArray::from(vec![""; n])),
             DataType::List(_) => {
@@ -252,7 +253,7 @@ fn has_uid(batch: &RecordBatch, uid: i64) -> bool {
 }
 
 fn load_batch() -> RecordBatch {
-    ingest_csv(CSV_PATH).expect("test CSV should load")
+    ingest_csv(CSV_PATH, 0).expect("test CSV should load")
 }
 
 #[test]

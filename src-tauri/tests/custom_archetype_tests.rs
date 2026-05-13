@@ -15,7 +15,7 @@ const CSV_PATH: &str = concat!(
 );
 
 fn load_batch() -> RecordBatch {
-    ingest_csv(CSV_PATH).expect("test CSV should load")
+    ingest_csv(CSV_PATH, 0).expect("test CSV should load")
 }
 
 fn load_percentiles() -> RecordBatch {

@@ -165,7 +165,7 @@ mod tests {
     );
 
     fn load_batch() -> RecordBatch {
-        crate::ingest::ingest_csv(CSV_PATH).expect("test CSV should load")
+        crate::ingest::ingest_csv(CSV_PATH, 0).expect("test CSV should load")
     }
 
     fn load_percentiles() -> RecordBatch {

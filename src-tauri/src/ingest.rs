@@ -1,4 +1,4 @@
-use arrow::array::{Float64Builder, Int32Builder, Int64Builder, ListBuilder, StringBuilder};
+use arrow::array::{Float64Builder, Int32Builder, Int64Builder, Int8Builder, ListBuilder, StringBuilder};
 use arrow::record_batch::RecordBatch;
 use csv::ReaderBuilder;
 use std::sync::Arc;
@@ -6,7 +6,7 @@ use std::sync::Arc;
 use crate::parsed_row::ParsedRow;
 use crate::schema::player_schema;
 
-pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
+pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
     let mut reader = ReaderBuilder::new()
         .delimiter(b';')
         .from_path(path)
@@ -49,6 +49,7 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
     let mut appearances_start_builder = Int32Builder::new();
     let mut appearances_sub_builder = Int32Builder::new();
     let mut minutes_builder = Int32Builder::new();
+    let mut source_builder = Int8Builder::new();
     let mut goals_builder = Int32Builder::new();
     let mut goals_per_90_builder = Float64Builder::new();
     let mut goals_from_outside_the_box_builder = Int32Builder::new();
@@ -191,7 +192,7 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
     for result in reader.records() {
         let record = result.map_err(|e| IngestError::Csv(e))?;
         let row =
-            ParsedRow::from_record(&record, &headers).map_err(|e| IngestError::Parse(e.message))?;
+            ParsedRow::from_record(&record, &headers, source).map_err(|e| IngestError::Parse(e.message))?;
 
         uid_builder.append_value(row.uid);
         name_builder.append_value(&row.name);
@@ -216,6 +217,7 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
         appearances_start_builder.append_option(row.appearances_start);
         appearances_sub_builder.append_option(row.appearances_sub);
         minutes_builder.append_option(row.minutes);
+        source_builder.append_value(row.source);
         goals_builder.append_option(row.goals);
         goals_per_90_builder.append_option(row.goals_per_90);
         goals_from_outside_the_box_builder.append_option(row.goals_from_outside_the_box);
@@ -379,6 +381,7 @@ pub fn ingest_csv(path: &str) -> Result<RecordBatch, IngestError> {
             Arc::new(appearances_start_builder.finish()),
             Arc::new(appearances_sub_builder.finish()),
             Arc::new(minutes_builder.finish()),
+            Arc::new(source_builder.finish()),
             Arc::new(goals_builder.finish()),
             Arc::new(goals_per_90_builder.finish()),
             Arc::new(goals_from_outside_the_box_builder.finish()),

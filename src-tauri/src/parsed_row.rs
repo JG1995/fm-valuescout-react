@@ -39,6 +39,7 @@ pub struct ParsedRow {
     pub appearances_start: Option<i32>,
     pub appearances_sub: Option<i32>,
     pub minutes: Option<i32>,
+    pub source: i8,
     // attacking & finishing
     pub goals: Option<i32>,
     pub goals_per_90: Option<f64>,
@@ -191,6 +192,7 @@ impl ParsedRow {
     pub fn from_record(
         record: &StringRecord,
         headers: &StringRecord,
+        source: i8,
     ) -> Result<Self, ParseError> {
         use crate::parsers;
 
@@ -408,6 +410,7 @@ impl ParsedRow {
             appearances_start,
             appearances_sub,
             minutes,
+            source,
             goals,
             goals_per_90,
             goals_from_outside_the_box,

@@ -1,5 +1,226 @@
+import { AlertCircle, Users } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
+import { ArchetypeSelector } from "@/features/scouting-view/components/archetype-selector";
+import { ColumnPicker } from "@/features/scouting-view/components/column-picker";
+import PlayerTable from "@/features/scouting-view/components/player-table";
+import Podium from "@/features/scouting-view/components/podium";
+import { ViewManager } from "@/features/scouting-view/components/view-manager";
+import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
+import { useBlendedScores } from "@/features/scouting-view/hooks/use-blended-scores";
+import { useDualRoleScores } from "@/features/scouting-view/hooks/use-dual-role-scores";
+import type { ScoutingView as ScoutingViewType } from "@/features/scouting-view/types/views";
+import { getAvailableMetrics } from "@/lib/tauri";
+import { useScoutingStore } from "@/stores/scouting-store";
+
 export function SquadPage() {
-  return <div className="p-8 font-semibold text-2xl text-[#E1E3E1]">Squad</div>;
+  const {
+    ipOptions,
+    opOptions,
+    status: archetypeStatus,
+    error: archetypeError,
+  } = useArchetypes();
+
+  const selectedIP = useScoutingStore((s) => s.selectedIP);
+  const selectedOP = useScoutingStore((s) => s.selectedOP);
+  const setSelectedIP = useScoutingStore((s) => s.setSelectedIP);
+  const setSelectedOP = useScoutingStore((s) => s.setSelectedOP);
+  const comparisonPool = useScoutingStore((s) => s.comparisonPool);
+  const setComparisonPool = useScoutingStore((s) => s.setComparisonPool);
+  const weight = useScoutingStore((s) => s.weight);
+  const setWeight = useScoutingStore((s) => s.setWeight);
+  const requireAllPositions = useScoutingStore((s) => s.requireAllPositions);
+  const setRequireAllPositions = useScoutingStore(
+    (s) => s.setRequireAllPositions
+  );
+  const displayColumns = useScoutingStore((s) => s.displayColumns);
+  const setDisplayColumns = useScoutingStore((s) => s.setDisplayColumns);
+  const loadView = useScoutingStore((s) => s.loadView);
+  const loadSavedViews = useScoutingStore((s) => s.loadSavedViews);
+
+  const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    getAvailableMetrics()
+      .then(setAvailableMetrics)
+      .catch(() => {
+        /* metrics unavailable */
+      });
+  }, []);
+
+  useEffect(() => {
+    loadSavedViews();
+  }, [loadSavedViews]);
+
+  const handleLoadView = useCallback(
+    (view: ScoutingViewType) => {
+      const allOptions = [...ipOptions, ...opOptions];
+      const ip =
+        allOptions.find(
+          (a) =>
+            a.name === view.selectedIPName && a.phase === view.selectedIPPhase
+        ) ?? null;
+      const op =
+        allOptions.find(
+          (a) =>
+            a.name === view.selectedOPName && a.phase === view.selectedOPPhase
+        ) ?? null;
+      loadView(view, ip, op);
+    },
+    [ipOptions, opOptions, loadView]
+  );
+
+  const {
+    playerData,
+    loading: searchLoading,
+    error: fetchError,
+    fetchStatus,
+  } = useDualRoleScores({
+    selectedIP,
+    selectedOP,
+    comparisonPool,
+    requireAllPositions,
+    displayColumns,
+  });
+
+  const blendedData = useBlendedScores(playerData, weight);
+
+  const squadData = useMemo(
+    () => blendedData.filter((r) => r.source === 1),
+    [blendedData]
+  );
+
+  const defaultColumns = useMemo(() => {
+    if (displayColumns) {
+      return displayColumns;
+    }
+    const ipNames = selectedIP?.metrics?.map((m) => m.metric_name) ?? [];
+    const opNames = selectedOP?.metrics?.map((m) => m.metric_name) ?? [];
+    return [...new Set([...ipNames, ...opNames])];
+  }, [displayColumns, selectedIP, selectedOP]);
+
+  const podiumName = [selectedIP?.label, selectedOP?.label]
+    .filter(Boolean)
+    .join(" / ");
+
+  const hasSquad =
+    fetchStatus === "results" && blendedData.some((r) => r.source === 1);
+
+  return (
+    <div className="flex h-full flex-col overflow-hidden p-6">
+      <div className="flex justify-between gap-6">
+        <div>
+          <h1 className="font-semibold text-[#E1E3E1] text-[24px] leading-tight tracking-tight">
+            Squad
+            {hasSquad && (
+              <span className="ml-2 font-normal text-[#B9CBB9] text-base">
+                ({squadData.length} players)
+              </span>
+            )}
+          </h1>
+
+          <ArchetypeSelector
+            comparisonPool={comparisonPool}
+            disabled={archetypeStatus === "loading"}
+            ipOptions={ipOptions}
+            onComparisonPoolToggle={() =>
+              setComparisonPool(
+                comparisonPool === "position" ? "all" : "position"
+              )
+            }
+            onIPChange={setSelectedIP}
+            onOPChange={setSelectedOP}
+            onRequireAllPositionsToggle={() =>
+              setRequireAllPositions(!requireAllPositions)
+            }
+            onWeightChange={setWeight}
+            opOptions={opOptions}
+            requireAllPositions={requireAllPositions}
+            selectedIP={selectedIP}
+            selectedOP={selectedOP}
+            weight={weight}
+          />
+
+          <ColumnPicker
+            allMetrics={availableMetrics}
+            disabled={
+              archetypeStatus === "loading" || !(selectedIP || selectedOP)
+            }
+            onChange={setDisplayColumns}
+            selectedColumns={defaultColumns}
+          />
+
+          <ViewManager onLoadView={handleLoadView} />
+        </div>
+
+        {fetchStatus === "results" && squadData.length > 0 && (
+          <div className="shrink-0">
+            <Podium archetypeName={podiumName} players={squadData} />
+          </div>
+        )}
+      </div>
+
+      {archetypeStatus === "loading" && (
+        <p className="mt-6 text-[#B9CBB9] text-sm">Loading archetypes…</p>
+      )}
+
+      {archetypeStatus === "error" && (
+        <div className="mt-6 flex items-start gap-2 rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF4D4D]" />
+          <p className="text-[#E1E3E1] text-sm">{archetypeError}</p>
+        </div>
+      )}
+
+      {fetchStatus === "no-data" && (
+        <div className="mt-6 flex flex-col items-center justify-center gap-4 rounded-lg border border-[#242928] bg-[#191c1b] p-12">
+          <Users className="h-12 w-12 text-[#B9CBB9]" />
+          <div className="text-center">
+            <p className="font-semibold text-[#E1E3E1] text-lg">
+              No squad data imported
+            </p>
+            <p className="mt-1 text-[#B9CBB9] text-sm">
+              Import your squad CSV to analyze your team against the scouting
+              pool.
+            </p>
+            <button
+              className="mt-4 rounded-md bg-[#00FF88] px-4 py-2 font-semibold text-black text-sm transition-opacity hover:opacity-90"
+              onClick={() => navigate("/transfers")}
+              type="button"
+            >
+              Import Data
+            </button>
+          </div>
+        </div>
+      )}
+
+      {fetchStatus === "error" && (
+        <div className="mt-6 flex items-start gap-2 rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF4D4D]" />
+          <p className="text-[#E1E3E1] text-sm">{fetchError}</p>
+        </div>
+      )}
+
+      {searchLoading && (
+        <p className="mt-6 text-[#B9CBB9] text-sm">Loading player data…</p>
+      )}
+
+      {fetchStatus === "results" && squadData.length > 0 && (
+        <div className="mt-6 min-h-0 flex-1">
+          <PlayerTable data={squadData} displayColumns={defaultColumns} />
+        </div>
+      )}
+
+      {hasSquad && squadData.length === 0 && (
+        <div className="mt-6 flex items-center gap-2 rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4">
+          <AlertCircle className="h-5 w-5 text-[#FF4D4D]" />
+          <p className="text-[#E1E3E1] text-sm">
+            No squad players match this archetype selection.
+          </p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export const Component = SquadPage;

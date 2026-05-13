@@ -1,6 +1,7 @@
 import { AlertCircle, Loader2, Upload, X } from "lucide-react";
 import { useEffect } from "react";
 import { useImport } from "@/features/import-csv/hooks/use-import";
+import type { ImportType } from "@/features/import-csv/types";
 
 const PATH_SEPARATOR = /[/\\]/;
 
@@ -12,11 +13,13 @@ interface ImportModalProps {
 export function ImportModal({ open, onClose }: ImportModalProps) {
   const {
     filePath,
+    sourceType,
     status,
     progress,
     errorMessage,
     handlePickFile,
     handleImport,
+    setSourceType,
     isBusy,
     reset,
   } = useImport({ onClose });
@@ -90,7 +93,25 @@ export function ImportModal({ open, onClose }: ImportModalProps) {
           </p>
         </div>
 
-        <div className="mt-8 space-y-6">
+        <div className="mt-6 space-y-4">
+          <div className="flex rounded-md border border-[#242928] p-1">
+            {(["scouting", "squad"] as ImportType[]).map((type) => (
+              <button
+                className={`flex-1 rounded-sm px-4 py-2 font-medium text-sm transition-colors ${
+                  sourceType === type
+                    ? "bg-[#00FF88] text-black"
+                    : "text-[#B9CBB9] hover:text-[#E1E3E1]"
+                }`}
+                disabled={isBusy}
+                key={type}
+                onClick={() => setSourceType(type)}
+                type="button"
+              >
+                {type === "scouting" ? "Scouting Pool" : "Squad"}
+              </button>
+            ))}
+          </div>
+
           <button
             className="flex w-full cursor-pointer flex-col items-center gap-4 rounded-lg border-2 border-[#3b4d3b] border-dashed bg-[#191c1b] p-12 transition-colors hover:border-[#00FF88]/50"
             disabled={isBusy}
@@ -127,7 +148,9 @@ export function ImportModal({ open, onClose }: ImportModalProps) {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin text-[#00FF88]" />
-                    <span className="text-[#B9CBB9] text-sm">Importing…</span>
+                    <span className="text-[#B9CBB9] text-sm">
+                      Importing{sourceType === "squad" ? " squad" : ""}…
+                    </span>
                   </div>
                   <div className="h-1 w-full overflow-hidden rounded-full bg-[#242928]">
                     <div
@@ -153,7 +176,7 @@ export function ImportModal({ open, onClose }: ImportModalProps) {
             onClick={handleImport}
             type="button"
           >
-            Import Data
+            Import {sourceType === "scouting" ? "Scouting" : "Squad"} Data
           </button>
         </div>
       </div>
