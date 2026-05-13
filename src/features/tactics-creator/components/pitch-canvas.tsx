@@ -62,12 +62,7 @@ export function PitchCanvas({
 
   const handlePitchClick = useCallback(
     (e: React.MouseEvent) => {
-      if (
-        e.target === e.currentTarget ||
-        (e.target as HTMLElement).closest(".pitch-markings")
-      ) {
-        addNodeAtPosition(e.clientX, e.clientY);
-      }
+      addNodeAtPosition(e.clientX, e.clientY);
     },
     [addNodeAtPosition]
   );
