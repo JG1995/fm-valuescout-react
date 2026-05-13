@@ -1,6 +1,7 @@
 import { useCallback } from "react";
-import type { FormationNode } from "@/lib/types";
+import type { ArchetypeRef, FormationNode } from "@/lib/types";
 import { useNodeDrag } from "../hooks/use-node-drag";
+import type { TacticalPhase } from "../hooks/use-tactics-editor";
 
 interface PlayerNodeProps {
   hasWarning: boolean;
@@ -9,6 +10,7 @@ interface PlayerNodeProps {
   onDelete: (nodeId: string) => void;
   onPositionChange: (nodeId: string, x: number, y: number) => void;
   onSelect: (nodeId: string) => void;
+  phase: TacticalPhase;
   pitchElementRef: React.RefObject<HTMLElement | null>;
 }
 
@@ -36,6 +38,7 @@ export function PlayerNode({
   node,
   isSelected,
   hasWarning,
+  phase,
   pitchElementRef,
   onPositionChange,
   onSelect,
@@ -78,17 +81,21 @@ export function PlayerNode({
     [node.id, onSelect, onDelete]
   );
 
+  const phaseData =
+    phase === "In-Possession" ? node.in_possession : node.out_of_possession;
+  const assignedArchetype: ArchetypeRef | null = phaseData.assigned_archetype;
+
   return (
     <button
-      aria-label={`Player node at ${node.resolved_position}`}
+      aria-label={`Player node at ${phaseData.resolved_position}`}
       className={`absolute flex h-10 w-10 cursor-grab items-center justify-center rounded-full border-2 transition-colors active:cursor-grabbing ${borderClass(isSelected, hasWarning)}`}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
       onKeyDown={handleKeyDown}
       onPointerDown={onPointerDown}
       style={{
-        left: `${node.x}%`,
-        top: `${node.y}%`,
+        left: `${phaseData.x}%`,
+        top: `${phaseData.y}%`,
         transform: "translate(-50%, -50%)",
         zIndex: zIndex(isDragging, isSelected),
         touchAction: "none",
@@ -96,18 +103,18 @@ export function PlayerNode({
       type="button"
     >
       <span className="select-none font-bold text-[#E1E3E1] text-[11px]">
-        {node.resolved_position}
+        {phaseData.resolved_position}
       </span>
 
-      {node.assigned_archetype && (
+      {assignedArchetype && (
         <span
           className={`absolute -top-1 -right-1 h-3 w-3 rounded-full border border-[#242928] ${
             hasWarning ? "bg-amber-500" : "bg-[#00FF88]"
           }`}
           title={
             hasWarning
-              ? `Warning: ${node.assigned_archetype.name} not valid for ${node.resolved_position}`
-              : node.assigned_archetype.name
+              ? `Warning: ${assignedArchetype.name} not valid for ${phaseData.resolved_position}`
+              : assignedArchetype.name
           }
         />
       )}

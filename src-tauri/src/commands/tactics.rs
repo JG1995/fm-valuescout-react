@@ -23,7 +23,10 @@ pub fn save_tactic(
     }
 
     for node in &mut tactic.nodes {
-        node.resolved_position = tactics::resolve_pitch_position(node.x, node.y);
+        node.in_possession.resolved_position =
+            tactics::resolve_pitch_position(node.in_possession.x, node.in_possession.y);
+        node.out_of_possession.resolved_position =
+            tactics::resolve_pitch_position(node.out_of_possession.x, node.out_of_possession.y);
     }
 
     let archetypes = state
@@ -33,17 +36,22 @@ pub fn save_tactic(
         .clone();
 
     for node in &tactic.nodes {
-        if let Some(ref arch_ref) = node.assigned_archetype {
-            let found = archetypes.iter().any(|a| {
-                a.name == arch_ref.name
-                    && a.phase == arch_ref.phase
-                    && a.positions.contains(&node.resolved_position)
-            });
-            if !found {
-                eprintln!(
-                    "Warning: archetype '{}' ({}) is not valid for position '{}' in tactic '{}'",
-                    arch_ref.name, arch_ref.phase, node.resolved_position, tactic.name
-                );
+        for (label, pd) in [
+            ("in-possession", &node.in_possession),
+            ("out-of-possession", &node.out_of_possession),
+        ] {
+            if let Some(ref arch_ref) = pd.assigned_archetype {
+                let found = archetypes.iter().any(|a| {
+                    a.name == arch_ref.name
+                        && a.phase == arch_ref.phase
+                        && a.positions.contains(&pd.resolved_position)
+                });
+                if !found {
+                    eprintln!(
+                        "Warning: archetype '{}' ({}) is not valid for position '{}' ({}) in tactic '{}'",
+                        arch_ref.name, arch_ref.phase, pd.resolved_position, label, tactic.name
+                    );
+                }
             }
         }
     }

@@ -1,22 +1,45 @@
 import { useCallback, useRef } from "react";
 import type { FormationNode } from "@/lib/types";
+import type { TacticalPhase } from "../hooks/use-tactics-editor";
 import { PlayerNode } from "./player-node";
 
 interface PitchCanvasProps {
+  activePhase: TacticalPhase;
   archetypeWarning: boolean;
   nodes: FormationNode[];
   onAddNode: (x: number, y: number) => void;
   onDeleteNode: (nodeId: string) => void;
+  onPhaseChange: () => void;
   onPositionChange: (nodeId: string, x: number, y: number) => void;
   onSelectNode: (nodeId: string) => void;
   selectedNodeId: string | null;
 }
 
+function getPhasePosition(
+  node: FormationNode,
+  phase: TacticalPhase
+): { x: number; y: number } {
+  const pd =
+    phase === "In-Possession" ? node.in_possession : node.out_of_possession;
+  return { x: pd.x, y: pd.y };
+}
+
+function getOtherPhasePosition(
+  node: FormationNode,
+  phase: TacticalPhase
+): { x: number; y: number } {
+  const pd =
+    phase === "In-Possession" ? node.out_of_possession : node.in_possession;
+  return { x: pd.x, y: pd.y };
+}
+
 export function PitchCanvas({
+  activePhase,
   nodes,
   selectedNodeId,
   archetypeWarning,
   onAddNode,
+  onPhaseChange,
   onPositionChange,
   onSelectNode,
   onDeleteNode,
@@ -68,6 +91,26 @@ export function PitchCanvas({
 
   return (
     <section className="relative flex flex-1 flex-col overflow-hidden rounded-lg border border-[#242928] bg-[#111413]">
+      <div className="absolute top-3 right-3 z-30 flex rounded border border-[#242928] bg-[#0B0E0D] p-0.5">
+        {(["In-Possession", "Out-of-Possession"] as const).map((phase) => (
+          <button
+            className={`rounded px-3 py-1 font-medium text-[11px] transition-all ${
+              activePhase === phase
+                ? "border border-[#00FF88]/20 bg-[#1A1F1E] text-[#00FF88] shadow-sm"
+                : "text-[#849585] hover:bg-[#1A1F1E]"
+            }`}
+            key={phase}
+            onClick={(e) => {
+              e.stopPropagation();
+              onPhaseChange();
+            }}
+            type="button"
+          >
+            {phase === "In-Possession" ? "In Possession" : "Out of Possession"}
+          </button>
+        ))}
+      </div>
+
       <button
         aria-label="Football pitch. Click to add a player node."
         className="flex flex-1 cursor-default items-center justify-center border-0 bg-[#0A1A0D] p-6"
@@ -87,18 +130,65 @@ export function PitchCanvas({
             <div className="absolute bottom-0 left-1/2 h-[10%] w-[28%] -translate-x-1/2 border-2 border-[#242928] border-b-0" />
           </div>
 
-          {nodes.map((node) => (
-            <PlayerNode
-              hasWarning={node.id === selectedNodeId && archetypeWarning}
-              isSelected={node.id === selectedNodeId}
-              key={node.id}
-              node={node}
-              onDelete={onDeleteNode}
-              onPositionChange={onPositionChange}
-              onSelect={onSelectNode}
-              pitchElementRef={pitchRef}
-            />
-          ))}
+          {nodes.map((node) => {
+            const activePos = getPhasePosition(node, activePhase);
+            const otherPos = getOtherPhasePosition(node, activePhase);
+            const positionsDiffer =
+              Math.abs(activePos.x - otherPos.x) > 0.5 ||
+              Math.abs(activePos.y - otherPos.y) > 0.5;
+
+            return (
+              <div key={node.id}>
+                {positionsDiffer && (
+                  <>
+                    <svg
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{ overflow: "visible" }}
+                    >
+                      <title>Movement line</title>
+                      <line
+                        stroke="#849585"
+                        strokeDasharray="4 3"
+                        strokeOpacity={0.25}
+                        strokeWidth={1}
+                        x1={`${activePos.x}%`}
+                        x2={`${otherPos.x}%`}
+                        y1={`${activePos.y}%`}
+                        y2={`${otherPos.y}%`}
+                      />
+                    </svg>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute flex h-6 w-6 items-center justify-center rounded-full border border-[#849585]/30 bg-[#1A1F1E]/30 text-[#849585]/40 text-[8px]"
+                      style={{
+                        left: `${otherPos.x}%`,
+                        top: `${otherPos.y}%`,
+                        transform: "translate(-50%, -50%)",
+                        zIndex: 5,
+                      }}
+                    >
+                      {activePhase === "In-Possession"
+                        ? node.out_of_possession.resolved_position
+                        : node.in_possession.resolved_position}
+                    </span>
+                  </>
+                )}
+
+                <PlayerNode
+                  hasWarning={node.id === selectedNodeId && archetypeWarning}
+                  isSelected={node.id === selectedNodeId}
+                  key={node.id}
+                  node={node}
+                  onDelete={onDeleteNode}
+                  onPositionChange={onPositionChange}
+                  onSelect={onSelectNode}
+                  phase={activePhase}
+                  pitchElementRef={pitchRef}
+                />
+              </div>
+            );
+          })}
         </div>
       </button>
 

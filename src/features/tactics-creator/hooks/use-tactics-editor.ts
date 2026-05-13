@@ -5,7 +5,9 @@ import {
   getTactics,
   saveTactic as saveTacticIpc,
 } from "@/lib/tauri";
-import type { Archetype, FormationNode, Tactic } from "@/lib/types";
+import type { Archetype, FormationNode, PhaseData, Tactic } from "@/lib/types";
+
+export type TacticalPhase = "In-Possession" | "Out-of-Possession";
 
 let nodeCounter = 0;
 function nextNodeId(): string {
@@ -13,17 +15,41 @@ function nextNodeId(): string {
   return `node-${Date.now()}-${nodeCounter}`;
 }
 
+function makePhaseData(x: number, y: number): PhaseData {
+  return {
+    x,
+    y,
+    resolved_position: resolvePositionClient(x, y),
+    assigned_archetype: null,
+  };
+}
+
+function getPhaseData(node: FormationNode, phase: TacticalPhase): PhaseData {
+  return phase === "In-Possession"
+    ? node.in_possession
+    : node.out_of_possession;
+}
+
+function setPhaseData(
+  node: FormationNode,
+  phase: TacticalPhase,
+  data: PhaseData
+): FormationNode {
+  return phase === "In-Possession"
+    ? { ...node, in_possession: data }
+    : { ...node, out_of_possession: data };
+}
+
 function newTactic(): Tactic {
+  const gk = makePhaseData(50, 93);
   return {
     id: crypto.randomUUID(),
     name: "",
     nodes: [
       {
         id: nextNodeId(),
-        x: 50,
-        y: 93,
-        resolved_position: "GK",
-        assigned_archetype: null,
+        in_possession: gk,
+        out_of_possession: { ...gk },
       },
     ],
     created_at: "",
@@ -104,6 +130,8 @@ export function useTacticsEditor() {
   const [isDirty, setIsDirty] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [nodeArchetypes, setNodeArchetypes] = useState<Archetype[]>([]);
+  const [activePhase, setActivePhase] =
+    useState<TacticalPhase>("In-Possession");
 
   const loadTactics = useCallback(async () => {
     setLoading(true);
@@ -200,12 +228,11 @@ export function useTacticsEditor() {
       if (!prev) {
         return prev;
       }
+      const pd = makePhaseData(x, y);
       const newNode: FormationNode = {
         id: nextNodeId(),
-        x,
-        y,
-        resolved_position: resolvePositionClient(x, y),
-        assigned_archetype: null,
+        in_possession: pd,
+        out_of_possession: { ...pd },
       };
       return { ...prev, nodes: [...prev.nodes, newNode] };
     });
@@ -220,16 +247,23 @@ export function useTacticsEditor() {
         }
         return {
           ...prev,
-          nodes: prev.nodes.map((n) =>
-            n.id === nodeId
-              ? { ...n, x, y, resolved_position: resolvePositionClient(x, y) }
-              : n
-          ),
+          nodes: prev.nodes.map((n) => {
+            if (n.id !== nodeId) {
+              return n;
+            }
+            const pd = getPhaseData(n, activePhase);
+            return setPhaseData(n, activePhase, {
+              ...pd,
+              x,
+              y,
+              resolved_position: resolvePositionClient(x, y),
+            });
+          }),
         };
       });
       setIsDirty(true);
     },
-    []
+    [activePhase]
   );
 
   const removeNode = useCallback((nodeId: string) => {
@@ -255,21 +289,23 @@ export function useTacticsEditor() {
         }
         return {
           ...prev,
-          nodes: prev.nodes.map((n) =>
-            n.id === nodeId
-              ? {
-                  ...n,
-                  assigned_archetype: archetype
-                    ? { name: archetype.name, phase: archetype.phase }
-                    : null,
-                }
-              : n
-          ),
+          nodes: prev.nodes.map((n) => {
+            if (n.id !== nodeId) {
+              return n;
+            }
+            const pd = getPhaseData(n, activePhase);
+            return setPhaseData(n, activePhase, {
+              ...pd,
+              assigned_archetype: archetype
+                ? { name: archetype.name, phase: archetype.phase }
+                : null,
+            });
+          }),
         };
       });
       setIsDirty(true);
     },
-    []
+    [activePhase]
   );
 
   const selectedNode = useMemo(
@@ -277,13 +313,18 @@ export function useTacticsEditor() {
     [editingTactic, selectedNodeId]
   );
 
+  const activePhaseData = useMemo(
+    () => (selectedNode ? getPhaseData(selectedNode, activePhase) : null),
+    [selectedNode, activePhase]
+  );
+
   useEffect(() => {
-    if (!selectedNode) {
+    if (!activePhaseData) {
       setNodeArchetypes([]);
       return;
     }
     let cancelled = false;
-    getArchetypesForPosition(selectedNode.resolved_position)
+    getArchetypesForPosition(activePhaseData.resolved_position)
       .then((archs) => {
         if (!cancelled) {
           setNodeArchetypes(archs);
@@ -293,17 +334,23 @@ export function useTacticsEditor() {
     return () => {
       cancelled = true;
     };
-  }, [selectedNode?.resolved_position, selectedNode]);
+  }, [activePhaseData?.resolved_position, activePhaseData]);
 
   const archetypeWarning = useMemo(() => {
-    if (!selectedNode?.assigned_archetype || nodeArchetypes.length === 0) {
+    if (!activePhaseData?.assigned_archetype || nodeArchetypes.length === 0) {
       return false;
     }
-    const ref = selectedNode.assigned_archetype;
+    const ref = activePhaseData.assigned_archetype;
     return !nodeArchetypes.some(
       (a) => a.name === ref.name && a.phase === ref.phase
     );
-  }, [selectedNode, nodeArchetypes]);
+  }, [activePhaseData, nodeArchetypes]);
+
+  const togglePhase = useCallback(() => {
+    setActivePhase((prev) =>
+      prev === "In-Possession" ? "Out-of-Possession" : "In-Possession"
+    );
+  }, []);
 
   return {
     tactics,
@@ -314,6 +361,7 @@ export function useTacticsEditor() {
     selectedNode,
     nodeArchetypes,
     archetypeWarning,
+    activePhase,
     loadTactics,
     createNew,
     selectTactic,
@@ -326,5 +374,6 @@ export function useTacticsEditor() {
     removeNode,
     selectNode,
     assignArchetype,
+    togglePhase,
   };
 }

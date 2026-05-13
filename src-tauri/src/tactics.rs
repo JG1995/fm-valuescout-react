@@ -12,12 +12,18 @@ pub struct Tactic {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct FormationNode {
-    pub id: String,
+pub struct PhaseData {
     pub x: f64,
     pub y: f64,
     pub resolved_position: String,
     pub assigned_archetype: Option<ArchetypeRef>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FormationNode {
+    pub id: String,
+    pub in_possession: PhaseData,
+    pub out_of_possession: PhaseData,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

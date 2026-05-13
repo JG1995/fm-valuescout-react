@@ -13,6 +13,7 @@ export function TacticsCreatorPage() {
     selectedNode,
     nodeArchetypes,
     archetypeWarning,
+    activePhase,
     createNew,
     selectTactic,
     saveTactic,
@@ -24,6 +25,7 @@ export function TacticsCreatorPage() {
     removeNode,
     selectNode,
     assignArchetype,
+    togglePhase,
   } = useTacticsEditor();
 
   return (
@@ -66,16 +68,19 @@ export function TacticsCreatorPage() {
         />
 
         <PitchCanvas
+          activePhase={activePhase}
           archetypeWarning={archetypeWarning}
           nodes={editingTactic?.nodes ?? []}
           onAddNode={addNode}
           onDeleteNode={removeNode}
+          onPhaseChange={togglePhase}
           onPositionChange={updateNodePosition}
           onSelectNode={selectNode}
           selectedNodeId={selectedNode?.id ?? null}
         />
 
         <ArchetypePanel
+          activePhase={activePhase}
           archetypes={nodeArchetypes}
           onAssign={assignArchetype}
           selectedNode={selectedNode}

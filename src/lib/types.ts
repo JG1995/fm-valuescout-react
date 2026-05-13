@@ -80,12 +80,17 @@ export interface ArchetypeRef {
   phase: string;
 }
 
-export interface FormationNode {
+export interface PhaseData {
   assigned_archetype: ArchetypeRef | null;
-  id: string;
   resolved_position: string;
   x: number;
   y: number;
+}
+
+export interface FormationNode {
+  id: string;
+  in_possession: PhaseData;
+  out_of_possession: PhaseData;
 }
 
 export interface Tactic {

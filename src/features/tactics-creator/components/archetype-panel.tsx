@@ -1,29 +1,39 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { Archetype, FormationNode } from "@/lib/types";
+import type { TacticalPhase } from "../hooks/use-tactics-editor";
 
 interface ArchetypePanelProps {
+  activePhase: TacticalPhase;
   archetypes: Archetype[];
   onAssign: (nodeId: string, archetype: Archetype | null) => void;
   selectedNode: FormationNode | null;
   warning: boolean;
 }
 
+function getPhaseData(node: FormationNode, phase: TacticalPhase) {
+  return phase === "In-Possession"
+    ? node.in_possession
+    : node.out_of_possession;
+}
+
 export function ArchetypePanel({
+  activePhase,
   selectedNode,
   archetypes,
   warning,
   onAssign,
 }: ArchetypePanelProps) {
-  const [activePhase, setActivePhase] = useState<
-    "In-Possession" | "Out-of-Possession"
-  >("In-Possession");
-
   const filteredArchetypes = useMemo(
     () => archetypes.filter((a) => a.phase === activePhase),
     [archetypes, activePhase]
   );
 
-  const assignedRef = selectedNode?.assigned_archetype ?? null;
+  const phaseData = selectedNode
+    ? getPhaseData(selectedNode, activePhase)
+    : null;
+
+  const assignedRef = phaseData?.assigned_archetype ?? null;
+  const resolvedPosition = phaseData?.resolved_position ?? "";
 
   if (!selectedNode) {
     return (
@@ -47,7 +57,7 @@ export function ArchetypePanel({
             }`}
           />
           <h3 className="font-medium text-[#E1E3E1] text-[13px]">
-            {selectedNode.resolved_position} Configuration
+            {resolvedPosition} Configuration
           </h3>
         </div>
         {warning && (
@@ -55,33 +65,17 @@ export function ArchetypePanel({
             Warning: assigned archetype may not be valid for this position.
           </p>
         )}
+        <p className="mt-3 text-[#849585] text-[10px] uppercase tracking-widest">
+          Assigning for{" "}
+          <span className="text-[#00FF88]">
+            {activePhase === "In-Possession"
+              ? "In Possession"
+              : "Out of Possession"}
+          </span>
+        </p>
       </div>
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <div className="border-[#242928] border-b px-4 py-3">
-          <span className="mb-2 block font-bold text-[#849585] text-[10px] uppercase tracking-widest">
-            Tactical Phase
-          </span>
-          <div className="flex rounded border border-[#242928] bg-[#0B0E0D] p-0.5">
-            {(["In-Possession", "Out-of-Possession"] as const).map((phase) => (
-              <button
-                className={`flex-1 rounded py-1.5 font-medium text-[12px] transition-all ${
-                  activePhase === phase
-                    ? "border border-[#00FF88]/20 bg-[#1A1F1E] text-[#00FF88] shadow-sm"
-                    : "text-[#849585] hover:bg-[#1A1F1E]"
-                }`}
-                key={phase}
-                onClick={() => setActivePhase(phase)}
-                type="button"
-              >
-                {phase === "In-Possession"
-                  ? "In Possession"
-                  : "Out of Possession"}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div className="flex-1 overflow-y-auto p-3">
           {filteredArchetypes.length === 0 && (
             <p className="py-4 text-center text-[#849585] text-[13px]">
