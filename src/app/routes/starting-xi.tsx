@@ -136,7 +136,7 @@ function PlayerRowView({
   picks: NodePicks | undefined;
   onPriorityChange: (player: PlayerRow, value: string) => void;
 }) {
-  const currentPriority = getPlayerPriority(picks, row.uid);
+  const currentPriority = getPlayerPriority(picks, Number(row.uid));
   const initials = row.name
     .split(" ")
     .map((s) => s[0])
@@ -284,7 +284,7 @@ function getPlayerPriority(
 
 function playerPickFromRow(row: PlayerRow): PlayerPick {
   return {
-    uid: row.uid,
+    uid: Number(row.uid),
     name: row.name,
     club: row.club,
     quality_score: row.quality_score,
@@ -462,7 +462,7 @@ export function StartingXIPage() {
           );
         const pick = playerPickFromRow(player);
 
-        let updated = clearPlayer(current, player.uid);
+        let updated = clearPlayer(current, Number(player.uid));
 
         if (priority) {
           updated = setPick(updated, priority, pick);
