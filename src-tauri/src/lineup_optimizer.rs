@@ -156,6 +156,8 @@ pub fn optimize(
                 continue;
             }
 
+            let league_mult = lmmap.get(&uid).copied().unwrap_or(1.0);
+
             let ip_qual = match &meta.ip_arch {
                 Some(key) => {
                     let metrics = arch_lookup.get(key);
@@ -198,17 +200,18 @@ pub fn optimize(
                 None => 0.0,
             };
 
+            let ip_qual_adj = ip_qual * league_mult;
+            let op_qual_adj = op_qual * league_mult;
+
             let total_w = if meta.ip_arch.is_some() && meta.op_arch.is_some() {
                 2.0
             } else {
                 1.0
             };
-            let blended = (ip_qual + op_qual) / total_w;
-            let league_mult = lmmap.get(&uid).copied().unwrap_or(1.0);
-            let final_score = blended * league_mult;
+            let blended = (ip_qual_adj + op_qual_adj) / total_w;
 
-            row[j] = -final_score;
-            detail[j] = Some((ip_qual, op_qual));
+            row[j] = -blended;
+            detail[j] = Some((ip_qual_adj, op_qual_adj));
         }
 
         score_rows.push(row);
