@@ -6,6 +6,7 @@ import type {
   ImportResponse,
   OptimizedLineup,
   PlayerProfile,
+  SavedLineup,
   SquadConfig,
   Tactic,
 } from "./types";
@@ -133,4 +134,16 @@ export function getArchetypesForPosition(
   position: string
 ): Promise<Archetype[]> {
   return invoke<Archetype[]>("get_archetypes_for_position", { position });
+}
+
+export function saveStartingXi(lineup: SavedLineup): Promise<void> {
+  return invoke("save_starting_xi", { lineup });
+}
+
+export function loadStartingXi(tacticId: string): Promise<SavedLineup | null> {
+  return invoke<SavedLineup | null>("load_starting_xi", { tacticId });
+}
+
+export function deleteStartingXi(tacticId: string): Promise<void> {
+  return invoke("delete_starting_xi", { tacticId });
 }

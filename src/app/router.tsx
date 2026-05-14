@@ -15,6 +15,10 @@ const createAppRouter = () =>
           path: "squad/lineup",
           lazy: () => import("@/app/routes/squad-lineup"),
         },
+        {
+          path: "squad/starting-xi",
+          lazy: () => import("@/app/routes/starting-xi"),
+        },
         { path: "tactics", lazy: () => import("@/app/routes/tactics") },
         { path: "transfers", lazy: () => import("@/app/routes/transfers") },
         { path: "archetypes", lazy: () => import("@/app/routes/archetypes") },

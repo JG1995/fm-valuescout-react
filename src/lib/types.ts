@@ -107,6 +107,29 @@ export interface SquadConfig {
   selected_tactic_id: string | null;
 }
 
+export interface PlayerPick {
+  club: string;
+  name: string;
+  quality_score: number;
+  uid: number;
+}
+
+export interface NodePicks {
+  first: PlayerPick | null;
+  fourth: PlayerPick | null;
+  node_id: string;
+  position: string;
+  second: PlayerPick | null;
+  third: PlayerPick | null;
+}
+
+export interface SavedLineup {
+  nodes: NodePicks[];
+  tactic_id: string;
+  tactic_name: string;
+  updated_at: string;
+}
+
 export interface LineupAssignment {
   archetype_ip: string;
   archetype_op: string;

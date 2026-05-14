@@ -3,7 +3,6 @@ import {
   ChevronDown,
   Crosshair,
   Goal,
-  Sparkles,
   User,
   Users,
 } from "lucide-react";
@@ -183,13 +182,13 @@ export function SquadHubPage() {
               disabled={!selectedTactic}
               onClick={() => {
                 if (selectedTactic) {
-                  navigate("/squad/lineup");
+                  navigate("/squad/starting-xi");
                 }
               }}
               type="button"
             >
-              <Sparkles className="h-4 w-4" />
-              Run Lineup Optimizer
+              <User className="h-4 w-4" />
+              Set Starting XI
             </button>
 
             <button

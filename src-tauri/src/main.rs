@@ -51,6 +51,9 @@ fn main() {
             fm_valuescout::commands::squad_config::get_squad_config,
             fm_valuescout::commands::squad_config::set_squad_tactic,
             fm_valuescout::commands::lineup::optimize_lineup,
+            fm_valuescout::commands::lineup_data::save_starting_xi,
+            fm_valuescout::commands::lineup_data::load_starting_xi,
+            fm_valuescout::commands::lineup_data::delete_starting_xi,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

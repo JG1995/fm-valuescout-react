@@ -6,6 +6,7 @@ pub mod custom_metrics;
 pub mod derived_metrics;
 pub mod ingest;
 pub mod league_strength;
+pub mod lineup_data;
 pub mod lineup_optimizer;
 pub mod parsed_row;
 pub mod parsers;
