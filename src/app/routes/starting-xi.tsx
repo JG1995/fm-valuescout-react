@@ -57,6 +57,10 @@ function setPick(
   }
 }
 
+function surname(name: string): string {
+  return name.split(" ").pop() ?? name;
+}
+
 function clearPlayer(picks: NodePicks, uid: number): NodePicks {
   return {
     ...picks,
@@ -647,16 +651,8 @@ export function StartingXIPage() {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <div className="flex w-80 shrink-0 flex-col border-[#242928] border-r p-4">
+        <div className="flex w-146 shrink-0 flex-col border-[#242928] border-r p-4">
           <div className="relative mb-4 aspect-[3/4] w-full overflow-hidden rounded-lg border border-[#242928] bg-[#0B0E0D]">
-            <div
-              className="absolute inset-0 opacity-[0.12]"
-              style={{
-                backgroundImage:
-                  "repeating-linear-gradient(0deg, transparent, transparent 19px, #849585 19px, #849585 20px), repeating-linear-gradient(90deg, transparent, transparent 19px, #849585 19px, #849585 20px)",
-              }}
-            />
-
             <div className="absolute top-0 right-0 bottom-0 left-0 rounded border-2 border-[#242928] opacity-50" />
 
             <div
@@ -665,17 +661,17 @@ export function StartingXIPage() {
             />
 
             <div
-              className="absolute top-1/2 left-1/2 h-14 w-14 rounded-full border-2 border-[#242928] opacity-50"
+              className="absolute top-1/2 left-1/2 h-16 w-16 rounded-full border-2 border-[#242928] opacity-50"
               style={{ transform: "translate(-50%, -50%)" }}
             />
 
             <div
-              className="absolute top-0 left-1/2 h-10 w-20 border-2 border-[#242928] border-t-0 opacity-50"
+              className="absolute top-0 left-1/2 h-12 w-24 border-2 border-[#242928] border-t-0 opacity-50"
               style={{ transform: "translateX(-50%)" }}
             />
 
             <div
-              className="absolute bottom-0 left-1/2 h-10 w-20 border-2 border-[#242928] border-b-0 opacity-50"
+              className="absolute bottom-0 left-1/2 h-12 w-24 border-2 border-[#242928] border-b-0 opacity-50"
               style={{ transform: "translateX(-50%)" }}
             />
 
@@ -698,39 +694,39 @@ export function StartingXIPage() {
                   type="button"
                 >
                   <div
-                    className={`flex h-7 w-7 items-center justify-center rounded-full border-2 font-bold text-[11px] ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full border-2 font-bold text-xs ${
                       isActive
-                        ? "border-[#00FF88] bg-[#00FF88] text-black shadow-[0_0_12px_rgba(0,255,136,0.4)]"
+                        ? "border-[#00FF88] bg-[#00FF88] text-black shadow-[0_0_14px_rgba(0,255,136,0.4)]"
                         : "border-[#242928] bg-[#191c1b] text-[#849585] hover:border-[#00FF88]/40 hover:text-[#E1E3E1]"
                     }`}
                   >
                     {idx + 1}
                   </div>
                   <span
-                    className={`mt-0.5 font-bold text-[10px] uppercase tracking-widest ${
+                    className={`mt-0.5 font-bold text-[11px] uppercase tracking-widest ${
                       isActive ? "text-[#00FF88]" : "text-[#849585]"
                     }`}
                   >
                     {node.in_possession.resolved_position}
                   </span>
                   {picks?.first && (
-                    <span className="mt-0.5 max-w-[64px] truncate font-medium text-[#00FF88] text-[10px]">
-                      {picks.first.name}
+                    <span className="mt-0.5 max-w-[112px] truncate font-medium text-[#00FF88] text-[11px]">
+                      {surname(picks.first.name)}
                     </span>
                   )}
                   {picks?.second && (
-                    <span className="max-w-[64px] truncate text-[#849585] text-[9px]">
-                      {picks.second.name}
+                    <span className="max-w-[112px] truncate text-[#849585] text-[10px]">
+                      {surname(picks.second.name)}
                     </span>
                   )}
                   {picks?.third && (
-                    <span className="max-w-[64px] truncate text-[#849585] text-[8px] opacity-70">
-                      {picks.third.name}
+                    <span className="max-w-[112px] truncate text-[#849585] text-[9px] opacity-70">
+                      {surname(picks.third.name)}
                     </span>
                   )}
                   {picks?.fourth && (
-                    <span className="max-w-[64px] truncate text-[#849585] text-[8px] opacity-50">
-                      {picks.fourth.name}
+                    <span className="max-w-[112px] truncate text-[#849585] text-[9px] opacity-50">
+                      {surname(picks.fourth.name)}
                     </span>
                   )}
                 </button>
