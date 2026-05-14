@@ -54,13 +54,19 @@ This skill follows a three-phase workflow to analyze changes, propose a commit p
 
 #### Phase 3 — Execute
 
-7. **Before staging**, run pre-commit auto-fixing hooks on the target files to prevent mid-commit formatting failures:
+7. **Before staging**, run validation to catch failures before the commit:
 
-   ```bash
-   pre-commit run --files <file1> <file2> ...
-   ```
+   - **If any Rust files changed** (`src-tauri/`): run `cargo check` and `cargo test`
+     in `src-tauri/`. This catches compile errors and test regressions that the
+     pre-commit hook does not cover for Rust.
+   - **If any TypeScript files changed** (`src/`): run `bun run typecheck`. This
+     catches type errors not covered by Biome formatting/linting.
 
-   If hooks report fixes (exit code 1), the files have been auto-corrected in the working tree. Proceed to stage the now-clean files. This prevents the common pattern of a commit failing due to trailing whitespace, end-of-file, or prettier fixes, requiring a second `git add && git commit`.
+   Formatting and lint auto-fix for JS/TS/JSON/CSS/MD is handled automatically
+   by the Husky + lint-staged pre-commit hook at commit time, so no manual
+   format step is needed.
+
+   If validation fails, fix the errors before proceeding to stage.
 
 8. **For each approved commit** (in the agreed order):
    - Stage the relevant files: `git add <file1> <file2> ...`
