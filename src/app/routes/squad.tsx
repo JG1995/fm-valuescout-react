@@ -129,10 +129,23 @@ async function computeRecruitmentGaps(
         continue;
       }
 
+      const topValue = Number(topOption.transfer_value ?? 0);
+      const valueCandidates = blended.filter((r) => {
+        if (r.quality_score <= squadQuality) {
+          return false;
+        }
+        if (topValue !== 0 && r.uid === topOption.uid) {
+          return false;
+        }
+        if (topValue !== 0 && Number(r.transfer_value ?? 0) >= topValue) {
+          return false;
+        }
+        return true;
+      });
       const valueOption =
-        blended
-          .filter((r) => r.quality_score > squadQuality)
-          .sort((a, b) => b.value_score - a.value_score)[0] ?? null;
+        valueCandidates.length > 0
+          ? valueCandidates.sort((a, b) => b.value_score - a.value_score)[0]
+          : null;
 
       gaps.push({
         position: pos,
