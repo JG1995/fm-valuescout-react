@@ -1,60 +1,155 @@
 import {
+  AlertCircle,
   ArrowRight,
   ChevronDown,
   Crosshair,
   Goal,
+  Loader2,
   User,
   Users,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+import { blendScores } from "@/features/scouting-view/utils/blending";
 import { TacticPickerDialog } from "@/features/squad/components/tactic-picker-dialog";
-import { getSquadConfig, getTactics } from "@/lib/tauri";
-import type { SquadConfig, Tactic } from "@/lib/types";
+import { deserializePlayerData } from "@/lib/arrow";
+import {
+  getDualRoleScores,
+  getSquadConfig,
+  getTactics,
+  loadStartingXi,
+} from "@/lib/tauri";
+import type { PlayerRow, SavedLineup, SquadConfig, Tactic } from "@/lib/types";
 
-interface RecruitmentTarget {
-  age: number;
-  club: string;
-  matchScore: number;
-  name: string;
+interface RecruitmentGap {
+  gap: number;
   position: string;
   priority: string;
   priorityClass: string;
-  value: string;
+  squadQuality: number;
+  topOption: PlayerRow;
+  valueOption: PlayerRow | null;
 }
 
-const RECRUITMENT_TARGETS: RecruitmentTarget[] = [
+const GAP_TIERS = [
   {
-    age: 25,
-    club: "Sporting CP",
-    matchScore: 94,
-    name: "V. Gy\u00f6keres",
-    position: "ST",
-    priority: "Critical Need",
-    priorityClass: "bg-[#93000a]/20 text-[#ffb4ab]",
-    value: "\u20ac65M",
+    min: 20,
+    label: "Critical Need",
+    className: "bg-[#93000a]/20 text-[#ffb4ab]",
   },
   {
-    age: 23,
-    club: "Bayern Mun.",
-    matchScore: 89,
-    name: "A. Davies",
-    position: "LB",
-    priority: "High Priority",
-    priorityClass: "bg-[#454a49]/40 text-[#c3c7c6]",
-    value: "\u20ac70M",
+    min: 10,
+    label: "High Priority",
+    className: "bg-[#454a49]/40 text-[#FFD700]",
   },
   {
-    age: 25,
-    club: "Real Sociedad",
-    matchScore: 85,
-    name: "M. Zubimendi",
-    position: "CM",
-    priority: "Depth Required",
-    priorityClass: "bg-[#454a49]/40 text-[#c3c7c6]",
-    value: "\u20ac60M",
+    min: 0.1,
+    label: "Recommended",
+    className: "bg-[#454a49]/40 text-[#c3c7c6]",
   },
-];
+] as const;
+
+function classifyGap(gap: number): { label: string; className: string } {
+  for (const tier of GAP_TIERS) {
+    if (gap >= tier.min) {
+      return tier;
+    }
+  }
+  return GAP_TIERS[2];
+}
+
+interface PositionArch {
+  ipArch: string | null;
+  ipPhase: string | null;
+  opArch: string | null;
+  opPhase: string | null;
+}
+
+function buildPositionArchMap(tactic: Tactic): Map<string, PositionArch> {
+  const map = new Map<string, PositionArch>();
+  for (const node of tactic.nodes) {
+    const pos = node.in_possession.resolved_position;
+    if (map.has(pos)) {
+      continue;
+    }
+    const ip = node.in_possession.assigned_archetype;
+    const op = node.out_of_possession.assigned_archetype;
+    if (!(ip || op)) {
+      continue;
+    }
+    map.set(pos, {
+      ipArch: ip?.name ?? null,
+      ipPhase: ip?.phase ?? null,
+      opArch: op?.name ?? null,
+      opPhase: op?.phase ?? null,
+    });
+  }
+  return map;
+}
+
+async function computeRecruitmentGaps(
+  positionSet: Map<string, PositionArch>,
+  lineup: SavedLineup | null
+): Promise<RecruitmentGap[]> {
+  const gaps: RecruitmentGap[] = [];
+
+  for (const [pos, arch] of positionSet) {
+    try {
+      const buffer = await getDualRoleScores({
+        positions: [pos],
+        comparisonPool: "position",
+        requireAllPositions: false,
+        ipArchetype: arch.ipArch ?? undefined,
+        ipPhase: arch.ipPhase ?? undefined,
+        opArchetype: arch.opArch ?? undefined,
+        opPhase: arch.opPhase ?? undefined,
+      });
+
+      const rows = deserializePlayerData(buffer);
+      const marketOnly = rows.filter((r) => r.source === 0);
+
+      const hasOpArch = !!(arch.opArch && arch.opPhase);
+      const weight = hasOpArch ? 50 : 100;
+      const blended = blendScores(marketOnly, weight);
+
+      blended.sort((a, b) => b.quality_score - a.quality_score);
+      if (blended.length === 0) {
+        continue;
+      }
+
+      const topOption = blended[0];
+
+      const squadNode = lineup?.nodes.find(
+        (n) => n.position === pos && n.first
+      );
+      const squadQuality = squadNode?.first?.quality_score ?? 0;
+
+      const gap = topOption.quality_score - squadQuality;
+      if (gap <= 0) {
+        continue;
+      }
+
+      const valueOption =
+        blended
+          .filter((r) => r.quality_score > squadQuality)
+          .sort((a, b) => b.value_score - a.value_score)[0] ?? null;
+
+      gaps.push({
+        position: pos,
+        priority: classifyGap(gap).label,
+        priorityClass: classifyGap(gap).className,
+        gap,
+        topOption,
+        valueOption,
+        squadQuality,
+      });
+    } catch {
+      /* skip positions that fail to fetch */
+    }
+  }
+
+  return gaps;
+}
 
 export function SquadHubPage() {
   const navigate = useNavigate();
@@ -77,10 +172,69 @@ export function SquadHubPage() {
     loadTactics();
   }, [loadConfig, loadTactics]);
 
-  const selectedTactic =
-    config?.selected_tactic_id == null
-      ? null
-      : (tactics.find((t) => t.id === config.selected_tactic_id) ?? null);
+  const selectedTactic = useMemo(
+    () =>
+      config?.selected_tactic_id == null
+        ? null
+        : (tactics.find((t) => t.id === config.selected_tactic_id) ?? null),
+    [config?.selected_tactic_id, tactics]
+  );
+
+  const [savedLineup, setSavedLineup] = useState<SavedLineup | null>(null);
+  const [recruitmentData, setRecruitmentData] = useState<RecruitmentGap[]>([]);
+  const [recruitmentLoading, setRecruitmentLoading] = useState(false);
+  const [recruitmentError, setRecruitmentError] = useState("");
+
+  const loadRecruitmentData = useCallback(async () => {
+    if (!selectedTactic) {
+      return;
+    }
+
+    setRecruitmentLoading(true);
+    setRecruitmentError("");
+
+    try {
+      let lineup: SavedLineup | null = null;
+      try {
+        lineup = await loadStartingXi(selectedTactic.id);
+      } catch {
+        /* saved lineup may not exist */
+      }
+      if (lineup) {
+        setSavedLineup(lineup);
+      }
+
+      const positionSet = buildPositionArchMap(selectedTactic);
+
+      if (positionSet.size === 0) {
+        setRecruitmentData([]);
+        setRecruitmentLoading(false);
+        return;
+      }
+
+      const gaps = await computeRecruitmentGaps(positionSet, lineup);
+      gaps.sort((a, b) => b.gap - a.gap);
+      setRecruitmentData(gaps.slice(0, 3));
+    } catch (e) {
+      setRecruitmentError(String(e));
+    } finally {
+      setRecruitmentLoading(false);
+    }
+  }, [selectedTactic]);
+
+  useEffect(() => {
+    if (selectedTactic) {
+      loadRecruitmentData();
+    } else {
+      setRecruitmentData([]);
+      setSavedLineup(null);
+    }
+  }, [selectedTactic, loadRecruitmentData]);
+
+  const handleTacticSelect = useCallback(() => {
+    loadConfig();
+    loadTactics();
+  }, [loadConfig, loadTactics]);
 
   return (
     <div className="p-6">
@@ -216,50 +370,139 @@ export function SquadHubPage() {
             </div>
 
             <div className="flex flex-1 flex-col gap-4">
-              {RECRUITMENT_TARGETS.map((target) => (
-                <div
-                  className="group rounded border border-[#242928] bg-[#0B0E0D] p-4 transition-colors hover:bg-[#1d201f]"
-                  key={target.position}
-                >
-                  <div className="mb-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`rounded px-2 py-0.5 font-bold text-[11px] uppercase tracking-widest ${target.priorityClass}`}
-                      >
-                        {target.position}
-                      </span>
-                      <span className="font-medium text-[#E1E3E1] text-[13px]">
-                        {target.priority}
-                      </span>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-[#849585] transition-colors group-hover:text-[#00FF88]" />
-                  </div>
-                  <div className="flex items-center gap-4 rounded border border-[#242928] bg-[#191c1b] p-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-[#242928] bg-[#0B0E0D]">
-                      <User className="h-6 w-6 text-[#849585]" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-semibold text-[#00FF88] text-[16px]">
-                        {target.name}
-                      </div>
-                      <div className="mt-0.5 font-bold text-[#849585] text-[11px] uppercase tracking-widest">
-                        {target.club} &bull; {target.age}y &bull; {target.value}{" "}
-                        Est.
-                      </div>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <div className="rounded border border-[#00FF88]/30 bg-[#00FF88]/10 px-2.5 py-1">
-                        <span className="font-bold text-[#E1E3E1] text-[12px]">
-                          {target.matchScore}
-                        </span>
-                        <span className="ml-1 font-bold text-[#849585] text-[11px] uppercase tracking-widest">
-                          Match
-                        </span>
-                      </div>
-                    </div>
+              {recruitmentLoading && (
+                <div className="flex flex-1 items-center justify-center gap-2 py-8">
+                  <Loader2 className="h-5 w-5 animate-spin text-[#00FF88]" />
+                  <span className="text-[#B9CBB9] text-sm">
+                    Analyzing transfer market…
+                  </span>
+                </div>
+              )}
+
+              {recruitmentError && (
+                <div className="flex flex-1 items-start">
+                  <div className="rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4">
+                    <p className="text-[#E1E3E1] text-sm">{recruitmentError}</p>
                   </div>
                 </div>
-              ))}
+              )}
+
+              {!(recruitmentLoading || recruitmentError) &&
+                recruitmentData.length === 0 &&
+                !selectedTactic && (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+                    <AlertCircle className="h-8 w-8 text-[#849585]" />
+                    <p className="text-[#B9CBB9] text-sm">
+                      Select a tactic to see transfer targets.
+                    </p>
+                  </div>
+                )}
+
+              {!(recruitmentLoading || recruitmentError) &&
+                recruitmentData.length === 0 &&
+                selectedTactic &&
+                !savedLineup && (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+                    <AlertCircle className="h-8 w-8 text-[#849585]" />
+                    <p className="text-[#B9CBB9] text-sm">
+                      Save a Starting XI first to see upgrade targets.
+                    </p>
+                  </div>
+                )}
+
+              {!(recruitmentLoading || recruitmentError) &&
+                recruitmentData.length === 0 &&
+                selectedTactic &&
+                savedLineup && (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+                    <Crosshair className="h-8 w-8 text-[#00FF88]" />
+                    <p className="text-[#B9CBB9] text-sm">
+                      No upgrade targets found. Your squad is optimal.
+                    </p>
+                  </div>
+                )}
+
+              {!(recruitmentLoading || recruitmentError) &&
+                recruitmentData.map((gap) => (
+                  <div
+                    className="group rounded border border-[#242928] bg-[#0B0E0D] p-4 transition-colors hover:bg-[#1d201f]"
+                    key={gap.position}
+                  >
+                    <div className="mb-4 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`rounded px-2 py-0.5 font-bold text-[11px] uppercase tracking-widest ${gap.priorityClass}`}
+                        >
+                          {gap.position}
+                        </span>
+                        <span className="font-medium text-[#E1E3E1] text-[13px]">
+                          {gap.priority}
+                        </span>
+                        <span className="text-[#849585] text-[11px]">
+                          +{gap.gap.toFixed(1)}
+                        </span>
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-[#849585] transition-colors group-hover:text-[#00FF88]" />
+                    </div>
+
+                    <div className="flex items-center gap-4 rounded border border-[#242928] bg-[#191c1b] p-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#242928] bg-[#0B0E0D]">
+                        <User className="h-5 w-5 text-[#849585]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-[#00FF88] text-[15px]">
+                          {gap.topOption.name}
+                        </div>
+                        <div className="mt-0.5 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                          {gap.topOption.club} &bull; {gap.topOption.age}y
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="rounded border border-[#00FF88]/30 bg-[#00FF88]/10 px-2 py-0.5">
+                          <span className="font-bold text-[#E1E3E1] text-[12px]">
+                            {gap.topOption.quality_score.toFixed(1)}
+                          </span>
+                          <span className="ml-1 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                            Qual
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {gap.valueOption && (
+                      <div className="mt-2 flex items-center gap-4 rounded border border-[#242928] bg-[#1d201f] p-2.5 opacity-80">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[#242928] bg-[#0B0E0D]">
+                          <User className="h-4 w-4 text-[#849585]" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="font-medium text-[#B9CBB9] text-[13px]">
+                            {gap.valueOption.name}
+                          </div>
+                          <div className="font-bold text-[#849585] text-[9px] uppercase tracking-widest">
+                            {gap.valueOption.club} &bull; {gap.valueOption.age}y
+                            &middot; Value Option
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5 text-right">
+                          <span className="font-medium text-[#E1E3E1] text-[11px] tabular-nums">
+                            {gap.valueOption.quality_score.toFixed(1)} Q
+                          </span>
+                          <span className="font-medium text-[#849585] text-[11px] tabular-nums">
+                            {gap.valueOption.value_score.toFixed(1)} V
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {!gap.valueOption && (
+                      <div className="mt-2 rounded bg-[#1d201f] px-3 py-2 text-center">
+                        <span className="text-[#849585] text-[11px]">
+                          No value upgrade available
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
             </div>
           </div>
         </div>
@@ -267,10 +510,7 @@ export function SquadHubPage() {
 
       <TacticPickerDialog
         onClose={() => setDialogOpen(false)}
-        onSelect={() => {
-          loadConfig();
-          loadTactics();
-        }}
+        onSelect={handleTacticSelect}
         open={dialogOpen}
         selectedTacticId={config?.selected_tactic_id ?? null}
       />
