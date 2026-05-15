@@ -15,6 +15,7 @@ interface ScoutingState {
   deleteView: (id: string) => void;
 
   displayColumns: string[] | null;
+  ipPositions: string[];
   isViewModified: boolean;
 
   loadSavedViews: () => void;
@@ -23,18 +24,21 @@ interface ScoutingState {
     ip: ArchetypeOption | null,
     op: ArchetypeOption | null
   ) => void;
+  oopPositions: string[];
+  positionMatchMode: "any" | "all";
   renameView: (id: string, newName: string) => void;
   resetView: () => void;
   saveView: (name: string) => void;
   selectedIP: ArchetypeOption | null;
   selectedOP: ArchetypeOption | null;
-  selectedPositions: string[];
 
   setComparisonPool: (v: "position" | "all") => void;
   setDisplayColumns: (cols: string[] | null) => void;
+  setIpPositions: (positions: string[]) => void;
+  setOopPositions: (positions: string[]) => void;
+  setPositionMatchMode: (mode: "any" | "all") => void;
   setSelectedIP: (opt: ArchetypeOption | null) => void;
   setSelectedOP: (opt: ArchetypeOption | null) => void;
-  setSelectedPositions: (positions: string[]) => void;
   setSorting: (sorting: Updater<SortingState>) => void;
   setWeight: (w: number) => void;
   sorting: SortingState;
@@ -62,9 +66,11 @@ function computeWeight(
 
 export const useScoutingStore = create<ScoutingState>((set, get) => ({
   comparisonPool: "position",
+  ipPositions: [],
+  oopPositions: [],
+  positionMatchMode: "any",
   selectedIP: null,
   selectedOP: null,
-  selectedPositions: [],
   sorting: [{ id: "quality_score", desc: true }],
   weight: 50,
   displayColumns: null,
@@ -90,9 +96,21 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
       isViewModified: false,
     })),
 
-  setSelectedPositions: (selectedPositions) =>
+  setIpPositions: (ipPositions) =>
     set((state) => ({
-      selectedPositions,
+      ipPositions,
+      isViewModified: !!state.activeViewId,
+    })),
+
+  setOopPositions: (oopPositions) =>
+    set((state) => ({
+      oopPositions,
+      isViewModified: !!state.activeViewId,
+    })),
+
+  setPositionMatchMode: (positionMatchMode) =>
+    set((state) => ({
+      positionMatchMode,
       isViewModified: !!state.activeViewId,
     })),
 
@@ -135,7 +153,9 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
       createdAt: Date.now(),
       displayColumns: state.displayColumns,
       comparisonPool: state.comparisonPool,
-      selectedPositions: state.selectedPositions,
+      ipPositions: state.ipPositions,
+      oopPositions: state.oopPositions,
+      positionMatchMode: state.positionMatchMode,
       selectedIPName: state.selectedIP?.name ?? null,
       selectedIPPhase: state.selectedIP?.phase ?? null,
       selectedOPName: state.selectedOP?.name ?? null,
@@ -158,7 +178,9 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
       selectedOP: op,
       displayColumns: view.displayColumns,
       comparisonPool: view.comparisonPool,
-      selectedPositions: view.selectedPositions ?? [],
+      ipPositions: view.ipPositions ?? [],
+      oopPositions: view.oopPositions ?? [],
+      positionMatchMode: view.positionMatchMode ?? "any",
       weight: view.weight ?? 50,
       sorting: view.sorting ?? [{ id: "quality_score", desc: true }],
       activeViewId: view.id,

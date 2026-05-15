@@ -478,7 +478,8 @@ export function SquadHubPage() {
   const { ipOptions, opOptions } = useArchetypes();
   const setSelectedIP = useScoutingStore((s) => s.setSelectedIP);
   const setSelectedOP = useScoutingStore((s) => s.setSelectedOP);
-  const setSelectedPositions = useScoutingStore((s) => s.setSelectedPositions);
+  const setIpPositions = useScoutingStore((s) => s.setIpPositions);
+  const setOopPositions = useScoutingStore((s) => s.setOopPositions);
 
   const loadDataStatus = useCallback(async () => {
     setDataStatusLoading(true);
@@ -593,11 +594,8 @@ export function SquadHubPage() {
           : null;
       setSelectedIP(ip);
       setSelectedOP(op);
-      const positions = [arch.ipPosition];
-      if (arch.oopPosition && arch.oopPosition !== arch.ipPosition) {
-        positions.push(arch.oopPosition);
-      }
-      setSelectedPositions(positions);
+      setIpPositions([arch.ipPosition]);
+      setOopPositions([arch.oopPosition]);
       navigate("/transfers");
     },
     [
@@ -606,7 +604,8 @@ export function SquadHubPage() {
       opOptions,
       setSelectedIP,
       setSelectedOP,
-      setSelectedPositions,
+      setIpPositions,
+      setOopPositions,
       navigate,
     ]
   );

@@ -83,14 +83,16 @@ function TransfersEmptyState({ onImported }: { onImported: () => void }) {
 }
 
 function buildPickerLabel(
-  selectedPositions: string[],
+  ipPositions: string[],
+  oopPositions: string[],
   selectedIP: { name: string } | null,
   selectedOP: { name: string } | null
 ): string {
-  if (selectedPositions.length === 0) {
+  const allPositions = [...new Set([...ipPositions, ...oopPositions])];
+  if (allPositions.length === 0) {
     return "Select Archetypes";
   }
-  const posLabel = selectedPositions.join(", ");
+  const posLabel = allPositions.join(", ");
   const ipLabel = selectedIP?.name ?? "None";
   const opLabel = selectedOP?.name ?? "None";
   if (!(selectedIP || selectedOP)) {
@@ -112,8 +114,12 @@ export function TransfersPage() {
   const selectedOP = useScoutingStore((s) => s.selectedOP);
   const setSelectedIP = useScoutingStore((s) => s.setSelectedIP);
   const setSelectedOP = useScoutingStore((s) => s.setSelectedOP);
-  const selectedPositions = useScoutingStore((s) => s.selectedPositions);
-  const setSelectedPositions = useScoutingStore((s) => s.setSelectedPositions);
+  const ipPositions = useScoutingStore((s) => s.ipPositions);
+  const oopPositions = useScoutingStore((s) => s.oopPositions);
+  const setIpPositions = useScoutingStore((s) => s.setIpPositions);
+  const setOopPositions = useScoutingStore((s) => s.setOopPositions);
+  const positionMatchMode = useScoutingStore((s) => s.positionMatchMode);
+  const setPositionMatchMode = useScoutingStore((s) => s.setPositionMatchMode);
   const comparisonPool = useScoutingStore((s) => s.comparisonPool);
   const setComparisonPool = useScoutingStore((s) => s.setComparisonPool);
   const weight = useScoutingStore((s) => s.weight);
@@ -210,7 +216,9 @@ export function TransfersPage() {
   } = useDualRoleScores({
     selectedIP,
     selectedOP,
-    selectedPositions,
+    ipPositions,
+    oopPositions,
+    positionMatchMode,
     comparisonPool,
     displayColumns,
   });
@@ -233,7 +241,8 @@ export function TransfersPage() {
   const hasSelection = !!(selectedIP || selectedOP);
 
   const pickerLabel = buildPickerLabel(
-    selectedPositions,
+    ipPositions,
+    oopPositions,
     selectedIP,
     selectedOP
   );
@@ -354,19 +363,23 @@ export function TransfersPage() {
       <ArchetypePickerModal
         archetypes={archetypes}
         comparisonPool={comparisonPool}
+        ipPositions={ipPositions}
         onClose={() => setArchetypePickerOpen(false)}
         onConfirm={(data) => {
-          setSelectedPositions(data.selectedPositions);
+          setIpPositions(data.ipPositions);
+          setOopPositions(data.oopPositions);
+          setPositionMatchMode(data.positionMatchMode);
           setSelectedIP(data.selectedIP);
           setSelectedOP(data.selectedOP);
           setWeight(data.weight);
           setComparisonPool(data.comparisonPool);
           setArchetypePickerOpen(false);
         }}
+        oopPositions={oopPositions}
         open={archetypePickerOpen}
+        positionMatchMode={positionMatchMode}
         selectedIP={selectedIP}
         selectedOP={selectedOP}
-        selectedPositions={selectedPositions}
         weight={weight}
       />
 

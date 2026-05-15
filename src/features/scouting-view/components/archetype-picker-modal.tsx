@@ -7,18 +7,22 @@ import { PositionPitch } from "./position-pitch";
 interface ArchetypePickerModalProps {
   archetypes: Archetype[];
   comparisonPool: "position" | "all";
+  ipPositions: string[];
   onClose: () => void;
   onConfirm: (data: {
-    selectedPositions: string[];
+    comparisonPool: "position" | "all";
+    ipPositions: string[];
+    oopPositions: string[];
+    positionMatchMode: "any" | "all";
     selectedIP: ArchetypeOption | null;
     selectedOP: ArchetypeOption | null;
     weight: number;
-    comparisonPool: "position" | "all";
   }) => void;
+  oopPositions: string[];
   open: boolean;
+  positionMatchMode: "any" | "all";
   selectedIP: ArchetypeOption | null;
   selectedOP: ArchetypeOption | null;
-  selectedPositions: string[];
   weight: number;
 }
 
@@ -161,38 +165,42 @@ function ArchetypeList({
   );
 }
 
-function ComparisonPoolToggle({
-  value,
+function ToggleSwitch({
+  label,
+  offLabel,
   onChange,
+  on,
+  onLabel,
 }: {
-  value: "position" | "all";
-  onChange: (v: "position" | "all") => void;
+  label: string;
+  offLabel: string;
+  onChange: (v: boolean) => void;
+  on: boolean;
+  onLabel: string;
 }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest">
-        Compare vs
+        {label}
       </span>
       <button
-        aria-checked={value === "position"}
+        aria-checked={on}
         className="relative h-7 w-44 rounded-full bg-[#1A1F1E] ring-1 ring-[#242928]"
-        onClick={() => onChange(value === "position" ? "all" : "position")}
+        onClick={() => onChange(!on)}
         role="switch"
         type="button"
       >
         <span
           className={`absolute top-1 h-5 w-20 rounded-full bg-[#00FF88] transition-all duration-200 ${
-            value === "position" ? "left-1" : "left-[calc(100%-84px)]"
+            on ? "left-1" : "left-[calc(100%-84px)]"
           }`}
         />
         <span className="absolute inset-0 flex items-center justify-between px-3 font-semibold text-[11px] uppercase tracking-wide">
-          <span
-            className={value === "position" ? "text-black" : "text-[#849585]"}
-          >
-            Position
+          <span className={on ? "text-black" : "text-[#849585]"}>
+            {onLabel}
           </span>
-          <span className={value === "all" ? "text-black" : "text-[#849585]"}>
-            All
+          <span className={on ? "text-[#849585]" : "text-black"}>
+            {offLabel}
           </span>
         </span>
       </button>
@@ -203,31 +211,46 @@ function ComparisonPoolToggle({
 export function ArchetypePickerModal({
   archetypes,
   comparisonPool: initialPool,
+  ipPositions: storeIpPositions,
+  oopPositions: storeOopPositions,
   open,
+  positionMatchMode: initialMatchMode,
   selectedIP: storeIP,
   selectedOP: storeOP,
-  selectedPositions: storePositions,
   weight: initialWeight,
   onClose,
   onConfirm,
 }: ArchetypePickerModalProps) {
   const [step, setStep] = useState<1 | 2>(1);
-  const [localPositions, setLocalPositions] = useState<string[]>([]);
+  const [localIpPositions, setLocalIpPositions] = useState<string[]>([]);
+  const [localOopPositions, setLocalOopPositions] = useState<string[]>([]);
   const [localIP, setLocalIP] = useState<ArchetypeOption | null>(null);
   const [localOOP, setLocalOOP] = useState<ArchetypeOption | null>(null);
   const [localWeight, setLocalWeight] = useState(50);
   const [localPool, setLocalPool] = useState<"position" | "all">("position");
+  const [localMatchMode, setLocalMatchMode] = useState<"any" | "all">("any");
 
   useEffect(() => {
     if (open) {
-      setLocalPositions(storePositions);
+      setLocalIpPositions(storeIpPositions);
+      setLocalOopPositions(storeOopPositions);
       setLocalIP(storeIP);
       setLocalOOP(storeOP);
       setLocalWeight(initialWeight);
       setLocalPool(initialPool);
+      setLocalMatchMode(initialMatchMode);
       setStep(1);
     }
-  }, [open, storePositions, storeIP, storeOP, initialWeight, initialPool]);
+  }, [
+    open,
+    storeIpPositions,
+    storeOopPositions,
+    storeIP,
+    storeOP,
+    initialWeight,
+    initialPool,
+    initialMatchMode,
+  ]);
 
   useEffect(() => {
     if (!open) {
@@ -254,34 +277,41 @@ export function ArchetypePickerModal({
   }, [open]);
 
   const activePhase = step === 1 ? "In-Possession" : "Out-of-Possession";
+  const activePositions = step === 1 ? localIpPositions : localOopPositions;
+  const setActivePositions =
+    step === 1 ? setLocalIpPositions : setLocalOopPositions;
 
   const filteredArchetypes = useMemo(() => {
     return archetypes.filter((a) => {
       if (a.phase !== activePhase) {
         return false;
       }
-      if (localPositions.length === 0) {
+      if (activePositions.length === 0) {
         return false;
       }
-      return localPositions.every((p) => a.positions.includes(p));
+      return activePositions.every((p) => a.positions.includes(p));
     });
-  }, [archetypes, activePhase, localPositions]);
+  }, [archetypes, activePhase, activePositions]);
 
   const currentSelection = step === 1 ? localIP : localOOP;
   const setCurrentSelection = step === 1 ? setLocalIP : setLocalOOP;
 
-  const handleTogglePosition = useCallback((pos: string) => {
-    setLocalPositions((prev) =>
-      prev.includes(pos) ? prev.filter((p) => p !== pos) : [...prev, pos]
-    );
-  }, []);
+  const handleTogglePosition = useCallback(
+    (pos: string) => {
+      setActivePositions((prev) =>
+        prev.includes(pos) ? prev.filter((p) => p !== pos) : [...prev, pos]
+      );
+    },
+    [setActivePositions]
+  );
 
   const handleNext = useCallback(() => {
-    if (localPositions.length === 0) {
+    if (localIpPositions.length === 0) {
       return;
     }
+    setLocalOopPositions(localIpPositions);
     setStep(2);
-  }, [localPositions]);
+  }, [localIpPositions]);
 
   const handleBack = useCallback(() => {
     setStep(1);
@@ -289,13 +319,24 @@ export function ArchetypePickerModal({
 
   const handleDone = useCallback(() => {
     onConfirm({
-      selectedPositions: localPositions,
+      ipPositions: localIpPositions,
+      oopPositions: localOopPositions,
+      positionMatchMode: localMatchMode,
       selectedIP: localIP,
       selectedOP: localOOP,
       weight: localWeight,
       comparisonPool: localPool,
     });
-  }, [onConfirm, localPositions, localIP, localOOP, localWeight, localPool]);
+  }, [
+    onConfirm,
+    localIpPositions,
+    localOopPositions,
+    localMatchMode,
+    localIP,
+    localOOP,
+    localWeight,
+    localPool,
+  ]);
 
   const handleBackdropClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -311,7 +352,7 @@ export function ArchetypePickerModal({
       ? "Select In-Possession Archetype"
       : "Select Out-of-Possession Archetype";
 
-  const canProceed = localPositions.length > 0;
+  const canProceed = localIpPositions.length > 0;
 
   if (!open) {
     return null;
@@ -346,7 +387,7 @@ export function ArchetypePickerModal({
           <div className="flex flex-col" style={{ width: "40%" }}>
             <PositionPitch
               onTogglePosition={handleTogglePosition}
-              selectedPositions={localPositions}
+              selectedPositions={activePositions}
             />
           </div>
 
@@ -359,9 +400,9 @@ export function ArchetypePickerModal({
                 <span className="font-bold text-[#00FF88] text-[10px] uppercase tracking-widest">
                   {step === 1 ? "In-Possession" : "Out-of-Possession"}
                 </span>
-                {localPositions.length > 0 && (
+                {activePositions.length > 0 && (
                   <span className="text-[#849585] text-[10px]">
-                    — {localPositions.join(", ")}
+                    — {activePositions.join(", ")}
                   </span>
                 )}
               </div>
@@ -372,7 +413,7 @@ export function ArchetypePickerModal({
                 activePhase={activePhase}
                 currentSelection={currentSelection}
                 filteredArchetypes={filteredArchetypes}
-                localPositions={localPositions}
+                localPositions={activePositions}
                 onSelect={setCurrentSelection}
               />
             </div>
@@ -403,7 +444,21 @@ export function ArchetypePickerModal({
               </div>
             </div>
 
-            <ComparisonPoolToggle onChange={setLocalPool} value={localPool} />
+            <ToggleSwitch
+              label="Compare vs"
+              offLabel="All"
+              on={localPool === "position"}
+              onChange={(v) => setLocalPool(v ? "position" : "all")}
+              onLabel="Position"
+            />
+
+            <ToggleSwitch
+              label="Positions"
+              offLabel="All"
+              on={localMatchMode === "any"}
+              onChange={(v) => setLocalMatchMode(v ? "any" : "all")}
+              onLabel="Any"
+            />
           </div>
 
           <div className="flex items-center justify-end gap-3">

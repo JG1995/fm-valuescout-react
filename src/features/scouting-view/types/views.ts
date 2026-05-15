@@ -6,13 +6,15 @@ export interface ScoutingView {
 
   displayColumns: string[] | null;
   id: string;
+  ipPositions: string[];
   name: string;
+  oopPositions: string[];
+  positionMatchMode: "any" | "all";
 
   selectedIPName: string | null;
   selectedIPPhase: string | null;
   selectedOPName: string | null;
   selectedOPPhase: string | null;
-  selectedPositions: string[];
   sorting: SortingState;
 
   weight: number;

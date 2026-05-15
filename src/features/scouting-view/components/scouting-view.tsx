@@ -17,14 +17,16 @@ import { getAvailableMetrics } from "@/lib/tauri";
 import { useScoutingStore } from "@/stores/scouting-store";
 
 function buildPickerLabel(
-  selectedPositions: string[],
+  ipPositions: string[],
+  oopPositions: string[],
   selectedIP: { name: string } | null,
   selectedOP: { name: string } | null
 ): string {
-  if (selectedPositions.length === 0) {
+  const allPositions = [...new Set([...ipPositions, ...oopPositions])];
+  if (allPositions.length === 0) {
     return "Select Archetypes";
   }
-  const posLabel = selectedPositions.join(", ");
+  const posLabel = allPositions.join(", ");
   const ipLabel = selectedIP?.name ?? "None";
   const opLabel = selectedOP?.name ?? "None";
   if (!(selectedIP || selectedOP)) {
@@ -45,13 +47,17 @@ export default function ScoutingView() {
 
   const selectedIP = useScoutingStore((s) => s.selectedIP);
   const selectedOP = useScoutingStore((s) => s.selectedOP);
-  const selectedPositions = useScoutingStore((s) => s.selectedPositions);
+  const ipPositions = useScoutingStore((s) => s.ipPositions);
+  const oopPositions = useScoutingStore((s) => s.oopPositions);
+  const positionMatchMode = useScoutingStore((s) => s.positionMatchMode);
   const comparisonPool = useScoutingStore((s) => s.comparisonPool);
   const weight = useScoutingStore((s) => s.weight);
   const displayColumns = useScoutingStore((s) => s.displayColumns);
   const setSelectedIP = useScoutingStore((s) => s.setSelectedIP);
   const setSelectedOP = useScoutingStore((s) => s.setSelectedOP);
-  const setSelectedPositions = useScoutingStore((s) => s.setSelectedPositions);
+  const setIpPositions = useScoutingStore((s) => s.setIpPositions);
+  const setOopPositions = useScoutingStore((s) => s.setOopPositions);
+  const setPositionMatchMode = useScoutingStore((s) => s.setPositionMatchMode);
   const setComparisonPool = useScoutingStore((s) => s.setComparisonPool);
   const setWeight = useScoutingStore((s) => s.setWeight);
   const setDisplayColumns = useScoutingStore((s) => s.setDisplayColumns);
@@ -61,7 +67,9 @@ export default function ScoutingView() {
   const { playerData, loading, error } = useDualRoleScores({
     selectedIP,
     selectedOP,
-    selectedPositions,
+    ipPositions,
+    oopPositions,
+    positionMatchMode,
     comparisonPool,
     displayColumns,
   });
@@ -113,7 +121,8 @@ export default function ScoutingView() {
   const podiumTitle = selectedIP?.name ?? selectedOP?.name ?? "";
 
   const pickerLabel = buildPickerLabel(
-    selectedPositions,
+    ipPositions,
+    oopPositions,
     selectedIP,
     selectedOP
   );
@@ -204,19 +213,23 @@ export default function ScoutingView() {
       <ArchetypePickerModal
         archetypes={archetypes}
         comparisonPool={comparisonPool}
+        ipPositions={ipPositions}
         onClose={() => setArchetypePickerOpen(false)}
         onConfirm={(data) => {
-          setSelectedPositions(data.selectedPositions);
+          setIpPositions(data.ipPositions);
+          setOopPositions(data.oopPositions);
+          setPositionMatchMode(data.positionMatchMode);
           setSelectedIP(data.selectedIP);
           setSelectedOP(data.selectedOP);
           setWeight(data.weight);
           setComparisonPool(data.comparisonPool);
           setArchetypePickerOpen(false);
         }}
+        oopPositions={oopPositions}
         open={archetypePickerOpen}
+        positionMatchMode={positionMatchMode}
         selectedIP={selectedIP}
         selectedOP={selectedOP}
-        selectedPositions={selectedPositions}
         weight={weight}
       />
     </div>
