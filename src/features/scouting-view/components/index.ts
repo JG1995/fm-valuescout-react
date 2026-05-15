@@ -3,7 +3,6 @@ export type { ArchetypeSelectorProps } from "./archetype-selector";
 export { ArchetypeSelector } from "./archetype-selector";
 export { ColumnPicker } from "./column-picker";
 export { default as PlayerTable } from "./player-table";
-export { default as Podium } from "./podium";
 export { PositionPitch } from "./position-pitch";
 export { ScoreBadge } from "./score-badge";
 export { default as ScoutingView } from "./scouting-view";

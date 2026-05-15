@@ -4,7 +4,6 @@ export {
   ArchetypeSelector,
   ColumnPicker,
   PlayerTable,
-  Podium,
   PositionPitch,
   ScoreBadge,
   ScoutingView,

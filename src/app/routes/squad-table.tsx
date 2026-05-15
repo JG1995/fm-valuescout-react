@@ -4,7 +4,6 @@ import { useNavigate } from "react-router";
 import { MetricPickerModal } from "@/features/archetype-editor/components/metric-picker-modal";
 import { ArchetypePickerModal } from "@/features/scouting-view/components/archetype-picker-modal";
 import PlayerTable from "@/features/scouting-view/components/player-table";
-import Podium from "@/features/scouting-view/components/podium";
 import { ViewLoadPopover } from "@/features/scouting-view/components/view-load-popover";
 import { ViewManageDialog } from "@/features/scouting-view/components/view-manage-dialog";
 import { ViewSavePopover } from "@/features/scouting-view/components/view-save-popover";
@@ -160,10 +159,6 @@ export function SquadTablePage() {
     return [...new Set([...ipNames, ...opNames])];
   }, [displayColumns, selectedIP, selectedOP]);
 
-  const podiumName = [selectedIP?.label, selectedOP?.label]
-    .filter(Boolean)
-    .join(" / ");
-
   const hasSquad =
     fetchStatus === "results" && blendedData.some((r) => r.source === 1);
 
@@ -201,12 +196,6 @@ export function SquadTablePage() {
             </div>
           )}
         </div>
-
-        {fetchStatus === "results" && squadData.length > 0 && (
-          <div className="shrink-0">
-            <Podium archetypeName={podiumName} players={squadData} />
-          </div>
-        )}
       </div>
 
       {archetypeStatus === "loading" && (

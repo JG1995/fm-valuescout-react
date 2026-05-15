@@ -4,7 +4,6 @@ import {
   ArchetypePickerModal,
   ColumnPicker,
   PlayerTable,
-  Podium,
   ViewManager,
 } from "@/features/scouting-view/components";
 import {
@@ -118,8 +117,6 @@ export default function ScoutingView() {
   const disabled = archetypeStatus === "loading" || ipOptions.length === 0;
   const hasSelection = !!(selectedIP || selectedOP);
 
-  const podiumTitle = selectedIP?.name ?? selectedOP?.name ?? "";
-
   const pickerLabel = buildPickerLabel(
     ipPositions,
     oopPositions,
@@ -193,11 +190,8 @@ export default function ScoutingView() {
         )}
 
         {hasSelection && !(loading || error) && blended.length > 0 && (
-          <div className="flex h-full flex-col gap-4">
-            <Podium archetypeName={podiumTitle} players={blended} />
-            <div className="min-h-0 flex-1">
-              <PlayerTable data={blended} displayColumns={defaultColumns} />
-            </div>
+          <div className="min-h-0 flex-1">
+            <PlayerTable data={blended} displayColumns={defaultColumns} />
           </div>
         )}
 

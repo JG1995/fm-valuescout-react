@@ -4,7 +4,6 @@ import { MetricPickerModal } from "@/features/archetype-editor/components/metric
 import { useDirectImport } from "@/features/import-csv/hooks/use-direct-import";
 import { ArchetypePickerModal } from "@/features/scouting-view/components/archetype-picker-modal";
 import PlayerTable from "@/features/scouting-view/components/player-table";
-import Podium from "@/features/scouting-view/components/podium";
 import { ViewLoadPopover } from "@/features/scouting-view/components/view-load-popover";
 import { ViewManageDialog } from "@/features/scouting-view/components/view-manage-dialog";
 import { ViewSavePopover } from "@/features/scouting-view/components/view-save-popover";
@@ -234,10 +233,6 @@ export function TransfersPage() {
     return [...new Set([...ipNames, ...opNames])];
   }, [displayColumns, selectedIP, selectedOP]);
 
-  const podiumName = [selectedIP?.label, selectedOP?.label]
-    .filter(Boolean)
-    .join(" / ");
-
   const hasSelection = !!(selectedIP || selectedOP);
 
   const pickerLabel = buildPickerLabel(
@@ -279,12 +274,6 @@ export function TransfersPage() {
             </div>
           )}
         </div>
-
-        {fetchStatus === "results" && blendedData.length > 0 && (
-          <div className="shrink-0">
-            <Podium archetypeName={podiumName} players={blendedData} />
-          </div>
-        )}
       </div>
 
       {archetypeStatus === "loading" && (
