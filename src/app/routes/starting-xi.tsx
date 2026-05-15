@@ -370,6 +370,7 @@ export function StartingXIPage() {
       }
 
       const position = node.in_possession.resolved_position;
+      const oopPosition = node.out_of_possession.resolved_position;
       const ipArch = node.in_possession.assigned_archetype;
       const opArch = node.out_of_possession.assigned_archetype;
 
@@ -386,10 +387,15 @@ export function StartingXIPage() {
       setTableFetchStatus("loading");
 
       try {
+        const positions = [position];
+        if (oopPosition && oopPosition !== position) {
+          positions.push(oopPosition);
+        }
+
         const buffer = await getDualRoleScores({
-          positions: [position],
+          positions,
           comparisonPool: "position",
-          requireAllPositions: false,
+          requireAllPositions: positions.length > 1,
           ipArchetype: ipArch?.name,
           ipPhase: ipArch?.phase,
           opArchetype: opArch?.name,

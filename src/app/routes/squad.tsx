@@ -104,6 +104,23 @@ function buildPositionArchMap(tactic: Tactic): Map<string, PositionArch> {
   return map;
 }
 
+function findValueOption(
+  blended: PlayerRow[],
+  topOption: PlayerRow,
+  squadQuality: number
+): PlayerRow | null {
+  const topValue = Number(topOption.transfer_value ?? 0);
+  const candidates = blended.filter(
+    (r) =>
+      r.quality_score > squadQuality &&
+      !(topValue !== 0 && r.uid === topOption.uid) &&
+      !(topValue !== 0 && Number(r.transfer_value ?? 0) >= topValue)
+  );
+  return candidates.length > 0
+    ? candidates.sort((a, b) => b.value_score - a.value_score)[0]
+    : null;
+}
+
 async function computeRecruitmentGaps(
   positionSet: Map<string, PositionArch>,
   lineup: SavedLineup | null
@@ -112,10 +129,15 @@ async function computeRecruitmentGaps(
 
   for (const [pos, arch] of positionSet) {
     try {
+      const positions = [arch.ipPosition];
+      if (arch.oopPosition && arch.oopPosition !== arch.ipPosition) {
+        positions.push(arch.oopPosition);
+      }
+
       const buffer = await getDualRoleScores({
-        positions: [pos],
+        positions,
         comparisonPool: "position",
-        requireAllPositions: false,
+        requireAllPositions: positions.length > 1,
         ipArchetype: arch.ipArch ?? undefined,
         ipPhase: arch.ipPhase ?? undefined,
         opArchetype: arch.opArch ?? undefined,
@@ -146,23 +168,7 @@ async function computeRecruitmentGaps(
         continue;
       }
 
-      const topValue = Number(topOption.transfer_value ?? 0);
-      const valueCandidates = blended.filter((r) => {
-        if (r.quality_score <= squadQuality) {
-          return false;
-        }
-        if (topValue !== 0 && r.uid === topOption.uid) {
-          return false;
-        }
-        if (topValue !== 0 && Number(r.transfer_value ?? 0) >= topValue) {
-          return false;
-        }
-        return true;
-      });
-      const valueOption =
-        valueCandidates.length > 0
-          ? valueCandidates.sort((a, b) => b.value_score - a.value_score)[0]
-          : null;
+      const valueOption = findValueOption(blended, topOption, squadQuality);
 
       gaps.push({
         position: pos,
