@@ -295,6 +295,7 @@ function RecruitmentPanel({
   savedLineup: SavedLineup | null;
   onNavigateToScouting?: (position: string) => void;
 }) {
+  const navigate = useNavigate();
   return (
     <div className="flex h-full flex-col rounded-lg border border-[#242928] bg-[#191c1b] p-6">
       <div className="mb-6 flex items-start justify-between border-[#242928] border-b pb-4">
@@ -391,7 +392,11 @@ function RecruitmentPanel({
                 </button>
               </div>
 
-              <div className="flex items-center gap-4 rounded border border-[#242928] bg-[#191c1b] p-3">
+              <button
+                className="flex w-full cursor-pointer items-center gap-4 rounded border border-[#242928] bg-[#191c1b] p-3 text-left transition-colors hover:bg-[#242928]"
+                onClick={() => navigate(`/player/${gap.topOption.uid}`)}
+                type="button"
+              >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#242928] bg-[#0B0E0D]">
                   <User className="h-5 w-5 text-[#849585]" />
                 </div>
@@ -413,10 +418,14 @@ function RecruitmentPanel({
                     </span>
                   </div>
                 </div>
-              </div>
+              </button>
 
               {gap.valueOption && (
-                <div className="mt-2 flex items-center gap-4 rounded border border-[#242928] bg-[#1d201f] p-2.5 opacity-80">
+                <button
+                  className="mt-2 flex w-full cursor-pointer items-center gap-4 rounded border border-[#242928] bg-[#1d201f] p-2.5 text-left opacity-80 transition-colors hover:bg-[#242928]"
+                  onClick={() => navigate(`/player/${gap.valueOption?.uid}`)}
+                  type="button"
+                >
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[#242928] bg-[#0B0E0D]">
                     <User className="h-4 w-4 text-[#849585]" />
                   </div>
@@ -437,7 +446,7 @@ function RecruitmentPanel({
                       {gap.valueOption.value_score.toFixed(1)} V
                     </span>
                   </div>
-                </div>
+                </button>
               )}
 
               {!gap.valueOption && (
