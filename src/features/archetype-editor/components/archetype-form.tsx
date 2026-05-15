@@ -1,23 +1,7 @@
 import { Plus } from "lucide-react";
+import { PositionPitch } from "@/features/scouting-view/components/position-pitch";
 import type { BuilderFormData, BuilderPhase } from "../types";
 import { MetricWeightRow } from "./metric-weight-row";
-
-const ALL_POSITIONS = [
-  "GK",
-  "D_R",
-  "D_C",
-  "D_L",
-  "WB_R",
-  "WB_L",
-  "DM",
-  "M_C",
-  "M_L",
-  "M_R",
-  "AM_C",
-  "AM_L",
-  "AM_R",
-  "ST",
-] as const;
 
 const PHASES: BuilderPhase[] = ["In-Possession", "Out-of-Possession"];
 
@@ -130,38 +114,19 @@ export function ArchetypeForm({
             </span>
           )}
         </span>
-        <div className="grid grid-cols-4 gap-1">
-          {ALL_POSITIONS.map((pos) => {
-            const checked = form.positions.includes(pos);
-            return (
-              <label
-                className={`flex cursor-pointer items-center gap-1.5 rounded px-2 py-1.5 text-xs transition-colors ${
-                  checked
-                    ? "bg-[#00FF88]/10 text-[#00FF88]"
-                    : "text-[#849585] hover:text-[#E1E3E1]"
-                }`}
-                key={pos}
-              >
-                <input
-                  checked={checked}
-                  className="accent-[#00FF88]"
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      update("positions", [...form.positions, pos]);
-                    } else {
-                      update(
-                        "positions",
-                        form.positions.filter((p) => p !== pos)
-                      );
-                    }
-                  }}
-                  type="checkbox"
-                />
-                {pos}
-              </label>
-            );
-          })}
-        </div>
+        <PositionPitch
+          onTogglePosition={(pos) => {
+            if (form.positions.includes(pos)) {
+              update(
+                "positions",
+                form.positions.filter((p) => p !== pos)
+              );
+            } else {
+              update("positions", [...form.positions, pos]);
+            }
+          }}
+          selectedPositions={form.positions}
+        />
       </div>
 
       <div className="min-h-0 flex-1">
