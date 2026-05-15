@@ -2,8 +2,9 @@ import { X } from "lucide-react";
 
 export interface MetricWeightRowProps {
   metricName: string;
-  onRemove: () => void;
+  onRemove?: () => void;
   onWeightChange: (weight: number) => void;
+  readOnly?: boolean;
   totalWeight: number;
   weight: number;
 }
@@ -18,6 +19,7 @@ export function MetricWeightRow({
   totalWeight,
   onWeightChange,
   onRemove,
+  readOnly,
 }: MetricWeightRowProps) {
   const pct = totalWeight > 0 ? ((weight / totalWeight) * 100).toFixed(0) : "0";
 
@@ -30,7 +32,8 @@ export function MetricWeightRow({
         {pct}%
       </span>
       <input
-        className="h-1 w-24 cursor-pointer appearance-none rounded-full bg-[#242928] accent-[#00FF88]"
+        className="h-1 w-24 appearance-none rounded-full bg-[#242928] accent-[#00FF88]"
+        disabled={readOnly}
         max={100}
         min={0}
         onChange={(e) => onWeightChange(Number(e.target.value))}
@@ -41,14 +44,16 @@ export function MetricWeightRow({
       <span className="w-12 text-right text-[#B9CBB9] text-xs tabular-nums">
         {weight}
       </span>
-      <button
-        className="flex size-5 items-center justify-center rounded text-[#849585] transition-colors hover:bg-[#FF4D4D]/20 hover:text-[#FF4D4D]"
-        onClick={onRemove}
-        title="Remove metric"
-        type="button"
-      >
-        <X className="size-3.5" />
-      </button>
+      {onRemove && !readOnly && (
+        <button
+          className="flex size-5 items-center justify-center rounded text-[#849585] transition-colors hover:bg-[#FF4D4D]/20 hover:text-[#FF4D4D]"
+          onClick={onRemove}
+          title="Remove metric"
+          type="button"
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
     </div>
   );
 }

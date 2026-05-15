@@ -1,5 +1,19 @@
 use serde::{Deserialize, Serialize};
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum ArchetypeProvenance {
+    Builtin,
+    Preset,
+    User,
+}
+
+impl Default for ArchetypeProvenance {
+    fn default() -> Self {
+        Self::Builtin
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Archetype {
     pub name: String,
@@ -9,7 +23,9 @@ pub struct Archetype {
     pub tags: Vec<String>,
     pub metrics: Vec<MetricWeight>,
     #[serde(default)]
-    pub is_custom: bool,
+    pub provenance: ArchetypeProvenance,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -36,7 +52,13 @@ pub fn load_default_archetypes() -> Vec<Archetype> {
 
     for json in sources {
         match serde_json::from_str::<Vec<Archetype>>(json) {
-            Ok(archs) => all.extend(archs),
+            Ok(archs) => {
+                for mut a in archs {
+                    a.provenance = ArchetypeProvenance::Builtin;
+                    a.source = None;
+                    all.push(a);
+                }
+            }
             Err(e) => panic!("failed to parse archetype JSON: {e}"),
         }
     }

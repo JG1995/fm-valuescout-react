@@ -7,12 +7,13 @@ import {
 } from "@/features/archetype-editor";
 import type { BuilderFormData } from "@/features/archetype-editor/types";
 import {
-  deleteCustomArchetype,
+  deleteArchetype,
   getArchetypes,
   getAvailableMetrics,
+  restorePresetArchetypes,
   saveCustomArchetype,
 } from "@/lib/tauri";
-import type { Archetype } from "@/lib/types";
+import type { Archetype, ArchetypeProvenance } from "@/lib/types";
 
 function makeKey(a: Archetype): string {
   return `${a.name}::${a.phase}`;
@@ -31,6 +32,8 @@ export function ArchetypesPage() {
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<BuilderFormData>(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingProvenance, setEditingProvenance] =
+    useState<ArchetypeProvenance | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -62,12 +65,19 @@ export function ArchetypesPage() {
       })),
     });
     setEditingId(makeKey(arch));
+    setEditingProvenance(arch.provenance);
   }
 
   function handleNew() {
     setForm(EMPTY_FORM);
     setEditingId(null);
+    setEditingProvenance(null);
     setError("");
+  }
+
+  function handleDuplicate() {
+    setEditingId(null);
+    setEditingProvenance(null);
   }
 
   function handleAddMetrics(metricNames: string[]) {
@@ -99,11 +109,12 @@ export function ArchetypesPage() {
           metric_name: m.metric_name,
           weight: m.weight,
         })),
-        is_custom: true,
+        provenance: "user",
       });
       const archs = await getArchetypes();
       setArchetypes(archs);
       setEditingId(`${form.name}::${form.phase}`);
+      setEditingProvenance("user");
     } catch (err) {
       setError(String(err));
     } finally {
@@ -113,7 +124,10 @@ export function ArchetypesPage() {
 
   function handleSave() {
     const matchesExisting = archetypes.some(
-      (a) => a.is_custom && a.name === form.name && a.phase === form.phase
+      (a) =>
+        a.provenance === "user" &&
+        a.name === form.name &&
+        a.phase === form.phase
     );
     if (matchesExisting) {
       setConfirmOpen(true);
@@ -128,10 +142,19 @@ export function ArchetypesPage() {
     }
     const [name, phase] = editingId.split("::");
     try {
-      await deleteCustomArchetype(name, phase);
+      await deleteArchetype(name, phase);
       const archs = await getArchetypes();
       setArchetypes(archs);
       handleNew();
+    } catch (err) {
+      setError(String(err));
+    }
+  }
+
+  async function handleRestorePresets() {
+    try {
+      const archs = await restorePresetArchetypes();
+      setArchetypes(archs);
     } catch (err) {
       setError(String(err));
     }
@@ -162,6 +185,7 @@ export function ArchetypesPage() {
             activeKey={editingId}
             archetypes={archetypes}
             onNew={handleNew}
+            onRestorePresets={handleRestorePresets}
             onSelect={handleSelect}
           />
         </aside>
@@ -174,10 +198,12 @@ export function ArchetypesPage() {
           )}
           <ArchetypeForm
             editingId={editingId}
+            editingProvenance={editingProvenance}
             form={form}
             onAddMetric={() => setModalOpen(true)}
             onChange={setForm}
             onDelete={handleDelete}
+            onDuplicate={handleDuplicate}
             onSave={handleSave}
             saving={saving}
             totalWeight={form.metrics.reduce((s, m) => s + m.weight, 0)}

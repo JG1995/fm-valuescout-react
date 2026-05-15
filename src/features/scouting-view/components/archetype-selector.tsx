@@ -1,6 +1,76 @@
 import { ChevronDown } from "lucide-react";
 import type { ArchetypeOption } from "@/features/scouting-view/types";
 
+interface GroupedOptions {
+  builtin: ArchetypeOption[];
+  preset: ArchetypeOption[];
+  user: ArchetypeOption[];
+}
+
+function groupByProvenance(options: ArchetypeOption[]): GroupedOptions {
+  const builtin: ArchetypeOption[] = [];
+  const preset: ArchetypeOption[] = [];
+  const user: ArchetypeOption[] = [];
+  for (const o of options) {
+    if (o.provenance === "preset") {
+      preset.push(o);
+    } else if (o.provenance === "user") {
+      user.push(o);
+    } else {
+      builtin.push(o);
+    }
+  }
+  return { builtin, preset, user };
+}
+
+function renderGroupedOptions(grouped: GroupedOptions): React.ReactNode[] {
+  const elements: React.ReactNode[] = [];
+  let idx = 0;
+  if (grouped.preset.length > 0) {
+    elements.push(
+      <optgroup key="preset" label="Community">
+        {grouped.preset.map((o) => {
+          const i = idx++;
+          return (
+            <option key={`${o.name}-${o.phase}-p`} value={i}>
+              {o.source ? `${o.label} [${o.source}]` : o.label}
+            </option>
+          );
+        })}
+      </optgroup>
+    );
+  }
+  if (grouped.builtin.length > 0) {
+    elements.push(
+      <optgroup key="builtin" label="Default">
+        {grouped.builtin.map((o) => {
+          const i = idx++;
+          return (
+            <option key={`${o.name}-${o.phase}-b`} value={i}>
+              {o.label}
+            </option>
+          );
+        })}
+      </optgroup>
+    );
+  }
+  if (grouped.user.length > 0) {
+    elements.push(
+      <optgroup key="user" label="Custom">
+        {grouped.user.map((o) => {
+          const i = idx++;
+          return (
+            <option key={`${o.name}-${o.phase}-u`} value={i}>
+              {o.label}
+            </option>
+          );
+        })}
+      </optgroup>
+    );
+  }
+  return elements;
+}
+
 export interface ArchetypeSelectorProps {
   comparisonPool: string;
   disabled: boolean;
@@ -35,6 +105,9 @@ export function ArchetypeSelector({
   const selectClass =
     "rounded-md border border-[#242928] bg-[#1A1F1E] px-3 py-2 text-[#E1E3E1] text-sm outline-none transition-colors focus:border-[#00FF88]/50 appearance-none w-full pr-8";
 
+  const ipGrouped = groupByProvenance(ipOptions);
+  const opGrouped = groupByProvenance(opOptions);
+
   return (
     <div className="mt-6 flex flex-wrap items-end gap-3">
       <div className="relative w-56">
@@ -62,11 +135,7 @@ export function ArchetypeSelector({
           }
         >
           <option value="">Select archetype</option>
-          {ipOptions.map((o, i) => (
-            <option key={o.name} value={i}>
-              {o.label}
-            </option>
-          ))}
+          {renderGroupedOptions(ipGrouped)}
         </select>
         <ChevronDown className="pointer-events-none absolute right-2 bottom-2.5 h-4 w-4 -translate-y-1/2 text-[#849585]" />
       </div>
@@ -96,11 +165,7 @@ export function ArchetypeSelector({
           }
         >
           <option value="">Select archetype</option>
-          {opOptions.map((o, i) => (
-            <option key={o.name} value={i}>
-              {o.label}
-            </option>
-          ))}
+          {renderGroupedOptions(opGrouped)}
         </select>
         <ChevronDown className="pointer-events-none absolute right-2 bottom-2.5 h-4 w-4 -translate-y-1/2 text-[#849585]" />
       </div>

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use tauri::Manager;
 
-use crate::archetype_loader::Archetype;
+use crate::archetype_loader::{Archetype, ArchetypeProvenance};
 
 fn custom_archetypes_path(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
     app_handle
@@ -26,7 +26,7 @@ pub fn load_custom_archetypes(app_handle: &tauri::AppHandle) -> Vec<Archetype> {
     };
     let mut list: Vec<Archetype> = serde_json::from_str(&json).unwrap_or_default();
     for a in &mut list {
-        a.is_custom = true;
+        a.provenance = ArchetypeProvenance::User;
     }
     list
 }
@@ -64,20 +64,21 @@ mod tests {
     }
 
     #[test]
-    fn test_mark_custom_on_load() {
+    fn test_mark_user_on_load() {
         let a = Archetype {
             name: "Test".into(),
             phase: "In-Possession".into(),
             positions: vec!["ST".into()],
             tags: vec![],
             metrics: vec![MetricWeight { metric_name: "goals_per_90".into(), weight: 1.0 }],
-            is_custom: false,
+            provenance: ArchetypeProvenance::Builtin,
+            source: None,
         };
         let mut loaded = vec![a];
         for a in &mut loaded {
-            a.is_custom = true;
+            a.provenance = ArchetypeProvenance::User;
         }
-        assert!(loaded.iter().all(|a| a.is_custom));
+        assert!(loaded.iter().all(|a| a.provenance == ArchetypeProvenance::User));
     }
 
     #[test]
@@ -92,7 +93,8 @@ mod tests {
             positions: vec!["ST".into()],
             tags: vec![],
             metrics: vec![MetricWeight { metric_name: "xg_per_90".into(), weight: 1.0 }],
-            is_custom: true,
+            provenance: ArchetypeProvenance::User,
+            source: None,
         };
         let json = serde_json::to_string_pretty(&vec![a]).unwrap();
         std::fs::write(&path, json.as_bytes()).unwrap();

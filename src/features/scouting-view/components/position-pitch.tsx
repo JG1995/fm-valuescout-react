@@ -18,6 +18,7 @@ const POSITION_NODES: { pos: string; x: number; y: number }[] = [
 ];
 
 interface PositionPitchProps {
+  disabled?: boolean;
   onTogglePosition: (pos: string) => void;
   selectedPositions: string[];
 }
@@ -29,6 +30,7 @@ function formatPos(pos: string): string {
 export function PositionPitch({
   selectedPositions,
   onTogglePosition,
+  disabled,
 }: PositionPitchProps) {
   const selectedSet = useMemo(
     () => new Set(selectedPositions),
@@ -62,14 +64,14 @@ export function PositionPitch({
                     : "border-[#242928] bg-[#1A1F1E] hover:border-[#849585]"
                 }`}
                 key={pos}
-                onClick={() => onTogglePosition(pos)}
+                onClick={() => !disabled && onTogglePosition(pos)}
                 style={{ left: `${x}%`, top: `${y}%` }}
                 type="button"
               >
                 <span
                   className={`select-none font-bold text-[10px] ${
                     isSelected ? "text-[#00FF88]" : "text-[#849585]"
-                  }`}
+                  } ${disabled ? "opacity-50" : ""}`}
                 >
                   {formatPos(pos)}
                 </span>

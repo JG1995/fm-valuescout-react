@@ -73,10 +73,21 @@ export function deleteCustomArchetype(
   name: string,
   phase: string
 ): Promise<void> {
-  return invoke("delete_custom_archetype", {
+  return invoke("delete_archetype", {
     name,
     phase,
   });
+}
+
+export function deleteArchetype(name: string, phase: string): Promise<void> {
+  return invoke("delete_archetype", {
+    name,
+    phase,
+  });
+}
+
+export function restorePresetArchetypes(): Promise<Archetype[]> {
+  return invoke<Archetype[]>("restore_preset_archetypes");
 }
 
 export function getAvailableMetrics(): Promise<string[]> {
@@ -101,6 +112,10 @@ export function saveCustomMetric(metric: CustomMetric): Promise<void> {
 
 export function deleteCustomMetric(name: string): Promise<void> {
   return invoke("delete_custom_metric", { name });
+}
+
+export function restorePresetMetrics(): Promise<CustomMetric[]> {
+  return invoke<CustomMetric[]>("restore_preset_metrics");
 }
 
 export function getPlayerProfile(uid: number): Promise<PlayerProfile> {

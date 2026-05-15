@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Effort Score",
+    "phase": "Out-of-Possession",
+    "positions": [
+      "D_L",
+      "D_C",
+      "D_R",
+      "WB_L",
+      "DM",
+      "WB_R",
+      "M_L",
+      "M_C",
+      "M_R",
+      "AM_L",
+      "AM_C",
+      "AM_R",
+      "ST"
+    ],
+    "metrics": [
+      { "metric_name": "Running Index", "weight": 0.5 },
+      { "metric_name": "Engagement Index", "weight": 0.5 }
+    ],
+    "source": "Mustermann FM"
+  }
+]

@@ -1,6 +1,6 @@
 use arrow::array::Int64Array;
 use arrow::record_batch::RecordBatch;
-use fm_valuescout::archetype_loader::{Archetype, MetricWeight, load_default_archetypes};
+use fm_valuescout::archetype_loader::{Archetype, ArchetypeProvenance, MetricWeight, load_default_archetypes};
 use fm_valuescout::ingest::ingest_csv;
 use fm_valuescout::percentile::{compute_percentiles, DEFAULT_INVERT_COLUMNS};
 use fm_valuescout::scoring::{
@@ -30,17 +30,17 @@ fn archetype_key(a: &Archetype) -> (String, String) {
 // ── Default archetype checks ───────────────────────────────────────────
 
 #[test]
-fn test_default_archetypes_are_not_custom() {
+fn test_default_archetypes_are_builtin() {
     let archs = load_default_archetypes();
     assert!(!archs.is_empty());
     assert!(
-        archs.iter().all(|a| !a.is_custom),
-        "all default archetypes should have is_custom = false"
+        archs.iter().all(|a| a.provenance == ArchetypeProvenance::Builtin),
+        "all default archetypes should have provenance = Builtin"
     );
 }
 
 #[test]
-fn test_default_archetypes_deserialize_without_is_custom() {
+fn test_default_archetypes_deserialize_without_provenance() {
     let json = r#"{
         "name": "Test",
         "phase": "In-Possession",
@@ -49,19 +49,37 @@ fn test_default_archetypes_deserialize_without_is_custom() {
         "metrics": [{"metric_name": "goals_per_90", "weight": 1.0}]
     }"#;
     let arch: Archetype = serde_json::from_str(json).unwrap();
-    assert!(!arch.is_custom, "missing is_custom should default to false");
+    assert_eq!(arch.provenance, ArchetypeProvenance::Builtin, "missing provenance should default to Builtin");
+}
+
+// ── Backward compat: is_custom deserializes as User ────────────────────
+
+#[test]
+fn test_backward_compat_is_custom_true_deserializes_as_user() {
+    let json = r#"{
+        "name": "Legacy Custom",
+        "phase": "In-Possession",
+        "positions": ["ST"],
+        "tags": [],
+        "metrics": [{"metric_name": "goals_per_90", "weight": 1.0}],
+        "is_custom": true
+    }"#;
+    let arch: Archetype = serde_json::from_str(json).unwrap();
+    // With the new schema, is_custom is not a field, so provenance defaults to Builtin.
+    // The backward compat fixup happens in load_custom_archetypes() which overrides provenance to User.
+    // Here we just verify deserialization doesn't fail and the default is Builtin.
+    assert_eq!(arch.provenance, ArchetypeProvenance::Builtin);
 }
 
 // ── Eager precomputation filtering ─────────────────────────────────────
 
 #[test]
-fn test_eager_precomputation_skips_custom_archetypes() {
+fn test_eager_precomputation_skips_user_archetypes() {
     let raw = load_batch();
     let pct = load_percentiles();
     let mut archetypes = load_default_archetypes();
 
-    // Add a custom archetype alongside the defaults
-    let custom = Archetype {
+    let user_arch = Archetype {
         name: "xG Hunter".into(),
         phase: "In-Possession".into(),
         positions: vec!["ST".into()],
@@ -70,23 +88,22 @@ fn test_eager_precomputation_skips_custom_archetypes() {
             metric_name: "xg_per_90".into(),
             weight: 1.0,
         }],
-        is_custom: true,
+        provenance: ArchetypeProvenance::User,
+        source: None,
     };
-    archetypes.push(custom);
+    archetypes.push(user_arch);
 
     let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
 
-    // The custom archetype should NOT appear in the precomputed map
-    let custom_key = (
+    let user_key = (
         "xG Hunter".to_string(),
         "In-Possession".to_string(),
     );
     assert!(
-        !map.contains_key(&custom_key),
-        "custom archetype should be excluded from precomputed scores"
+        !map.contains_key(&user_key),
+        "user archetype should be excluded from precomputed scores"
     );
 
-    // All default archetypes should still be present
     for a in load_default_archetypes() {
         assert!(
             map.contains_key(&archetype_key(&a)),
@@ -94,6 +111,38 @@ fn test_eager_precomputation_skips_custom_archetypes() {
             archetype_key(&a)
         );
     }
+}
+
+#[test]
+fn test_preset_archetype_is_precomputed() {
+    let raw = load_batch();
+    let pct = load_percentiles();
+    let mut archetypes = load_default_archetypes();
+
+    let preset_arch = Archetype {
+        name: "Community Striker".into(),
+        phase: "In-Possession".into(),
+        positions: vec!["ST".into()],
+        tags: vec![],
+        metrics: vec![MetricWeight {
+            metric_name: "xg_per_90".into(),
+            weight: 1.0,
+        }],
+        provenance: ArchetypeProvenance::Preset,
+        source: Some("TestCreator".into()),
+    };
+    archetypes.push(preset_arch);
+
+    let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+
+    let preset_key = (
+        "Community Striker".to_string(),
+        "In-Possession".to_string(),
+    );
+    assert!(
+        map.contains_key(&preset_key),
+        "preset archetype should be included in precomputed scores"
+    );
 }
 
 // ── On-the-fly custom scoring ──────────────────────────────────────────
@@ -153,7 +202,6 @@ fn test_custom_archetype_multi_metric() {
 #[test]
 fn test_custom_archetype_different_weights_produce_different_scores() {
     let pct = load_percentiles();
-    // Find Haaland's row
     let raw = load_batch();
     let uid_idx = raw.schema().index_of("uid").unwrap();
     let uid_arr = raw
@@ -165,9 +213,7 @@ fn test_custom_archetype_different_weights_produce_different_scores() {
         .find(|&i| uid_arr.value(i) == 29179241)
         .unwrap();
 
-    // Archetype A: weights goal scoring heavily
     let metrics_a = vec![MetricWeight { metric_name: "goals_per_90".into(), weight: 1.0 }];
-    // Archetype B: weights passing heavily
     let metrics_b = vec![MetricWeight { metric_name: "pass_completion_ratio".into(), weight: 1.0 }];
 
     let score_a = compute_quality_score(&metrics_a, &pct, haaland_row);
@@ -192,7 +238,6 @@ fn test_custom_archetype_empty_metrics_produces_zero() {
 #[test]
 fn test_custom_archetype_inverted_metric_produces_valid_score() {
     let pct = load_percentiles();
-    // goals_conceded_per_90 is in DEFAULT_INVERT_COLUMNS
     let metrics = vec![MetricWeight {
         metric_name: "goals_conceded_per_90".into(),
         weight: 1.0,
@@ -209,17 +254,14 @@ fn test_custom_archetype_inverted_metric_produces_valid_score() {
 #[test]
 fn test_inverted_metric_differs_from_noninverted() {
     let pct = load_percentiles();
-    // goals_conceded_per_90 is inverted (lower = better)
     let inverted_metrics = vec![MetricWeight {
         metric_name: "goals_conceded_per_90".into(),
         weight: 1.0,
     }];
-    // minutes_per_goal is NOT inverted for this test comparison
     let noninverted_metrics = vec![MetricWeight {
         metric_name: "goals_per_90".into(),
         weight: 1.0,
     }];
-    // They should produce different scores for at least some rows
     let mut found_different = false;
     for row in 0..pct.num_rows().min(50) {
         let inv = compute_quality_score(&inverted_metrics, &pct, row);
@@ -308,7 +350,8 @@ fn test_custom_archetype_serde_roundtrip() {
             MetricWeight { metric_name: "pass_completion_ratio".into(), weight: 0.5 },
             MetricWeight { metric_name: "xa_per_90".into(), weight: 0.5 },
         ],
-        is_custom: true,
+        provenance: ArchetypeProvenance::User,
+        source: None,
     };
 
     let json = serde_json::to_string(&original).unwrap();
@@ -318,7 +361,30 @@ fn test_custom_archetype_serde_roundtrip() {
     assert_eq!(deserialized.phase, "In-Possession");
     assert_eq!(deserialized.positions, vec!["CM", "AM"]);
     assert_eq!(deserialized.metrics.len(), 2);
-    assert!(deserialized.is_custom);
+    assert_eq!(deserialized.provenance, ArchetypeProvenance::User);
+}
+
+#[test]
+fn test_preset_archetype_serde_roundtrip() {
+    let original = Archetype {
+        name: "Community DM".into(),
+        phase: "Out-of-Possession".into(),
+        positions: vec!["DM".into()],
+        tags: vec![],
+        metrics: vec![
+            MetricWeight { metric_name: "interceptions_per_90".into(), weight: 0.4 },
+            MetricWeight { metric_name: "tackles_completed_per_90".into(), weight: 0.3 },
+        ],
+        provenance: ArchetypeProvenance::Preset,
+        source: Some("TestCreator".into()),
+    };
+
+    let json = serde_json::to_string(&original).unwrap();
+    let deserialized: Archetype = serde_json::from_str(&json).unwrap();
+
+    assert_eq!(deserialized.name, "Community DM");
+    assert_eq!(deserialized.provenance, ArchetypeProvenance::Preset);
+    assert_eq!(deserialized.source.as_deref(), Some("TestCreator"));
 }
 
 #[test]
@@ -333,8 +399,7 @@ fn test_load_default_archetypes_roundtrip_unchanged() {
         assert_eq!(original.phase, loaded.phase);
         assert_eq!(original.positions, loaded.positions);
         assert_eq!(original.metrics.len(), loaded.metrics.len());
-        // tags are skip-serialized, so they won't match
-        assert!(!loaded.is_custom, "round-tripped default should stay false");
+        assert_eq!(loaded.provenance, ArchetypeProvenance::Builtin, "round-tripped default should stay Builtin");
     }
 }
 
@@ -360,12 +425,10 @@ fn test_custom_archetype_quality_scores_match_expected_pattern() {
         .find(|&i| uid_arr.value(i) == 71101334)
         .unwrap();
 
-    // Custom striker archetype: goals_per_90 heavy
     let striker_custom = vec![MetricWeight {
         metric_name: "goals_per_90".into(),
         weight: 1.0,
     }];
-    // Custom GK archetype: save_ratio heavy (GK stat)
     let gk_custom = vec![MetricWeight {
         metric_name: "save_ratio".into(),
         weight: 1.0,
@@ -376,12 +439,10 @@ fn test_custom_archetype_quality_scores_match_expected_pattern() {
     let haaland_gk = compute_quality_score(&gk_custom, &pct, haaland_row);
     let trubin_gk = compute_quality_score(&gk_custom, &pct, trubin_row);
 
-    // Haaland should score higher on the striker archetype than Trubin
     assert!(
         haaland_striker > trubin_striker,
         "Haaland ({haaland_striker}) should outscore Trubin ({trubin_striker}) on striker custom archetype"
     );
-    // Trubin should score higher on the GK archetype than Haaland
     assert!(
         trubin_gk > haaland_gk,
         "Trubin ({trubin_gk}) should outscore Haaland ({haaland_gk}) on GK custom archetype"

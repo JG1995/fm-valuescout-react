@@ -1,11 +1,10 @@
 use tauri::State;
 
-use crate::archetype_loader::{Archetype, MetricWeight};
+use crate::archetype_loader::{Archetype, ArchetypeProvenance, MetricWeight};
 use crate::custom_archetypes;
+use crate::preset_archetypes;
 use crate::state::AppState;
 
-/// Return the full list of loaded archetypes so the frontend can
-/// populate the position-group and archetype dropdowns.
 #[tauri::command]
 pub fn get_archetypes(state: State<AppState>) -> Result<Vec<Archetype>, String> {
     state
@@ -15,8 +14,6 @@ pub fn get_archetypes(state: State<AppState>) -> Result<Vec<Archetype>, String> 
         .map(|g| g.clone())
 }
 
-/// Return all available metric column names for the custom-archetype builder UI.
-/// Includes both built-in metrics and custom derived metrics.
 #[tauri::command]
 pub fn get_available_metrics(state: State<AppState>) -> Vec<String> {
     let cm_guard = state.custom_metrics.read().ok();
@@ -63,8 +60,22 @@ fn validate_metrics_exist(metrics: &[MetricWeight], state: &State<AppState>) -> 
     Ok(())
 }
 
-/// Save a new custom archetype. Validates, persists to disk, and appends
-/// to the in-memory list.
+fn find_archetype_provenance(
+    state: &State<AppState>,
+    name: &str,
+    phase: &str,
+) -> Option<ArchetypeProvenance> {
+    state
+        .archetypes
+        .read()
+        .ok()
+        .and_then(|g| {
+            g.iter()
+                .find(|a| a.name == name && a.phase == phase)
+                .map(|a| a.provenance.clone())
+        })
+}
+
 #[tauri::command]
 pub fn save_custom_archetype(
     app: tauri::AppHandle,
@@ -86,14 +97,15 @@ pub fn save_custom_archetype(
             .map_err(|e| format!("State lock error: {e}"))?;
 
         arch_guard.retain(|a| {
-            !(a.is_custom
+            !(a.provenance == ArchetypeProvenance::User
                 && a.name == archetype.name
                 && a.phase == archetype.phase)
         });
     }
 
     let mut archetype = archetype;
-    archetype.is_custom = true;
+    archetype.provenance = ArchetypeProvenance::User;
+    archetype.source = None;
 
     {
         let arch_guard = state
@@ -103,7 +115,7 @@ pub fn save_custom_archetype(
 
         let customs: Vec<Archetype> = arch_guard
             .iter()
-            .filter(|a| a.is_custom)
+            .filter(|a| a.provenance == ArchetypeProvenance::User)
             .chain(std::iter::once(&archetype))
             .cloned()
             .collect();
@@ -118,7 +130,111 @@ pub fn save_custom_archetype(
     Ok(())
 }
 
-/// Delete a custom archetype identified by (name, phase, position_group).
+#[tauri::command]
+pub fn delete_archetype(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    name: String,
+    phase: String,
+) -> Result<(), String> {
+    let provenance = find_archetype_provenance(&state, &name, &phase).ok_or_else(|| {
+        format!("Archetype '{}' ({}) not found", name, phase)
+    })?;
+
+    if provenance == ArchetypeProvenance::Builtin {
+        return Err("Built-in archetypes cannot be deleted".to_string());
+    }
+
+    let archs = &state.archetypes;
+    let before = archs
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .len();
+
+    archs
+        .write()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .retain(|a| !(a.name == name && a.phase == phase));
+
+    if archs
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .len() == before
+    {
+        return Err(format!(
+            "Archetype '{}' ({}) not found",
+            name, phase
+        ));
+    }
+
+    match provenance {
+        ArchetypeProvenance::User => {
+            let customs: Vec<Archetype> = archs
+                .read()
+                .map_err(|e| format!("State lock error: {e}"))?
+                .iter()
+                .filter(|a| a.provenance == ArchetypeProvenance::User)
+                .cloned()
+                .collect();
+            if customs.is_empty() {
+                custom_archetypes::delete_custom_archetypes_file(&app)?;
+            } else {
+                custom_archetypes::save_custom_archetypes(&app, &customs)?;
+            }
+        }
+        ArchetypeProvenance::Preset => {
+            let presets: Vec<Archetype> = archs
+                .read()
+                .map_err(|e| format!("State lock error: {e}"))?
+                .iter()
+                .filter(|a| a.provenance == ArchetypeProvenance::Preset)
+                .cloned()
+                .collect();
+            if presets.is_empty() {
+                preset_archetypes::delete_file(&app)?;
+            } else {
+                preset_archetypes::save(&app, &presets)?;
+            }
+        }
+        ArchetypeProvenance::Builtin => unreachable!(),
+    }
+
+    Ok(())
+}
+
+#[tauri::command]
+pub fn restore_preset_archetypes(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Vec<Archetype>, String> {
+    let seeded = preset_archetypes::seed(&app);
+
+    {
+        let mut arch_guard = state
+            .archetypes
+            .write()
+            .map_err(|e| format!("State lock error: {e}"))?;
+
+        arch_guard.retain(|a| a.provenance != ArchetypeProvenance::Preset);
+
+        let existing_keys: Vec<(String, String)> = arch_guard
+            .iter()
+            .map(|a| (a.name.clone(), a.phase.clone()))
+            .collect();
+
+        for a in &seeded {
+            let key = (a.name.clone(), a.phase.clone());
+            if !existing_keys.contains(&key) {
+                arch_guard.push(a.clone());
+            }
+        }
+    }
+
+    get_archetypes(state)
+}
+
+/// Legacy command kept for backward compat with older frontend builds.
+/// Delegates to `delete_archetype`.
 #[tauri::command]
 pub fn delete_custom_archetype(
     app: tauri::AppHandle,
@@ -126,39 +242,5 @@ pub fn delete_custom_archetype(
     name: String,
     phase: String,
 ) -> Result<(), String> {
-    let archs = &state.archetypes;
-    let before = archs
-        .read()
-        .map_err(|e| format!("State lock error: {e}"))?
-        .len();
-    archs
-        .write()
-        .map_err(|e| format!("State lock error: {e}"))?
-        .retain(|a| {
-            !(a.is_custom && a.name == name && a.phase == phase)
-        });
-    if archs
-        .read()
-        .map_err(|e| format!("State lock error: {e}"))?
-        .len() == before
-    {
-        return Err(format!(
-            "Custom archetype '{}' ({}) not found",
-            name, phase
-        ));
-    }
-
-    let customs: Vec<Archetype> = archs
-        .read()
-        .map_err(|e| format!("State lock error: {e}"))?
-        .iter()
-        .filter(|a| a.is_custom)
-        .cloned()
-        .collect();
-    if customs.is_empty() {
-        custom_archetypes::delete_custom_archetypes_file(&app)?;
-    } else {
-        custom_archetypes::save_custom_archetypes(&app, &customs)?;
-    }
-    Ok(())
+    delete_archetype(app, state, name, phase)
 }

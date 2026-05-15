@@ -12,12 +12,29 @@ use crate::percentile::percentile_rank;
 
 const CUSTOM_METRICS_FILENAME: &str = "custom_metrics.json";
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum MetricProvenance {
+    Preset,
+    User,
+}
+
+impl Default for MetricProvenance {
+    fn default() -> Self {
+        Self::User
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CustomMetric {
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     pub formula: String,
+    #[serde(default)]
+    pub provenance: MetricProvenance,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
 }
 
 impl CustomMetric {

@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Copy, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   Tooltip,
@@ -10,12 +10,31 @@ import {
   deleteCustomMetric,
   getAvailableMetrics,
   getCustomMetrics,
+  restorePresetMetrics,
   saveCustomMetric,
 } from "@/lib/tauri";
-import type { CustomMetric } from "@/lib/types";
+import type { CustomMetric, MetricProvenance } from "@/lib/types";
 
 const inputBaseClass =
   "rounded-md border border-[#242928] bg-[#1A1F1E] px-3 py-2 text-[#E1E3E1] text-sm outline-none transition-colors focus:border-[#00FF88]/50 w-full";
+
+function ProvenanceBadge({
+  provenance,
+  source,
+}: {
+  provenance?: MetricProvenance;
+  source?: string | null;
+}) {
+  if (provenance === "preset") {
+    const label = source ?? "Preset";
+    return (
+      <span className="ml-1.5 inline-block rounded bg-[#00FF88]/15 px-1.5 py-0.5 font-semibold text-[#00FF88]/70 text-[9px] uppercase tracking-wider">
+        {label}
+      </span>
+    );
+  }
+  return null;
+}
 
 export function CustomMetricsPage() {
   const [metrics, setMetrics] = useState<CustomMetric[]>([]);
@@ -23,6 +42,8 @@ export function CustomMetricsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeName, setActiveName] = useState<string | null>(null);
+  const [activeProvenance, setActiveProvenance] =
+    useState<MetricProvenance | null>(null);
 
   const [name, setName] = useState("");
   const [formula, setFormula] = useState("");
@@ -48,6 +69,7 @@ export function CustomMetricsPage() {
 
   function handleSelectMetric(metric: CustomMetric) {
     setActiveName(metric.name);
+    setActiveProvenance(metric.provenance ?? "user");
     setName(metric.name);
     setFormula(metric.formula);
     setFormulaError("");
@@ -55,9 +77,15 @@ export function CustomMetricsPage() {
 
   function handleNew() {
     setActiveName(null);
+    setActiveProvenance(null);
     setName("");
     setFormula("");
     setFormulaError("");
+  }
+
+  function handleDuplicate() {
+    setActiveName(null);
+    setActiveProvenance(null);
   }
 
   async function handleSave() {
@@ -73,12 +101,14 @@ export function CustomMetricsPage() {
       await saveCustomMetric({
         name: name.trim(),
         formula: formula.trim(),
+        provenance: "user",
       });
       const list = await getCustomMetrics();
       const updatedAvailable = await getAvailableMetrics();
       setMetrics(list);
       setAvailableMetrics(updatedAvailable);
       setActiveName(name.trim());
+      setActiveProvenance("user");
     } catch (err) {
       const msg = String(err);
       if (msg.includes("Unknown metric")) {
@@ -106,9 +136,28 @@ export function CustomMetricsPage() {
     }
   }
 
+  async function handleRestorePresets() {
+    try {
+      const list = await restorePresetMetrics();
+      const updatedAvailable = await getAvailableMetrics();
+      setMetrics(list);
+      setAvailableMetrics(updatedAvailable);
+    } catch (err) {
+      setError(String(err));
+    }
+  }
+
   const isEditingExisting = activeName !== null;
+  const isPreset = activeProvenance === "preset";
+  const isReadonly = isPreset;
   const canSave =
-    name.trim().length > 0 && formula.trim().length > 0 && !saving;
+    !isReadonly &&
+    name.trim().length > 0 &&
+    formula.trim().length > 0 &&
+    !saving;
+
+  const presetMetrics = metrics.filter((m) => m.provenance === "preset");
+  const userMetrics = metrics.filter((m) => m.provenance !== "preset");
 
   if (loading) {
     return (
@@ -142,52 +191,136 @@ export function CustomMetricsPage() {
             </button>
           </div>
 
+          {presetMetrics.length > 0 && (
+            <div className="mb-3">
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                  Community
+                </span>
+                <button
+                  className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[#849585] text-[10px] transition-colors hover:text-[#00FF88]"
+                  onClick={handleRestorePresets}
+                  title="Restore community metrics"
+                  type="button"
+                >
+                  <RotateCcw className="size-3" />
+                </button>
+              </div>
+              <div className="space-y-0.5">
+                {presetMetrics.map((m) => (
+                  <div className="group flex items-center" key={m.name}>
+                    <button
+                      className={`min-w-0 flex-1 rounded px-3 py-2 text-left text-sm transition-colors ${
+                        activeName === m.name
+                          ? "bg-[#00FF88]/10 text-[#00FF88]"
+                          : "text-[#E1E3E1] hover:bg-[#00FF88]/5"
+                      }`}
+                      onClick={() => handleSelectMetric(m)}
+                      type="button"
+                    >
+                      <span className="flex items-center truncate">
+                        {m.name}
+                        <ProvenanceBadge
+                          provenance={m.provenance}
+                          source={m.source}
+                        />
+                      </span>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="block truncate font-mono text-[#849585] text-[10px]">
+                            {m.formula}
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent className="font-mono text-[11px]">
+                          {m.formula}
+                        </TooltipContent>
+                      </Tooltip>
+                    </button>
+                    <button
+                      className="shrink-0 rounded p-1.5 text-[#849585] opacity-0 transition-all hover:bg-[#FF4D4D]/10 hover:text-[#FF4D4D] group-hover:opacity-100"
+                      onClick={() => handleDelete(m.name)}
+                      title="Remove from my library"
+                      type="button"
+                    >
+                      <Trash2 className="size-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {userMetrics.length > 0 && (
+            <div>
+              <div className="mb-1.5">
+                <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                  Your Metrics
+                </span>
+              </div>
+              <div className="space-y-0.5">
+                {userMetrics.map((m) => (
+                  <div className="group flex items-center" key={m.name}>
+                    <button
+                      className={`min-w-0 flex-1 rounded px-3 py-2 text-left text-sm transition-colors ${
+                        activeName === m.name
+                          ? "bg-[#00FF88]/10 text-[#00FF88]"
+                          : "text-[#E1E3E1] hover:bg-[#00FF88]/5"
+                      }`}
+                      onClick={() => handleSelectMetric(m)}
+                      type="button"
+                    >
+                      <span className="block truncate">{m.name}</span>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="block truncate font-mono text-[#849585] text-[10px]">
+                            {m.formula}
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent className="font-mono text-[11px]">
+                          {m.formula}
+                        </TooltipContent>
+                      </Tooltip>
+                    </button>
+                    <button
+                      className="shrink-0 rounded p-1.5 text-[#849585] opacity-0 transition-all hover:bg-[#FF4D4D]/10 hover:text-[#FF4D4D] group-hover:opacity-100"
+                      onClick={() => handleDelete(m.name)}
+                      type="button"
+                    >
+                      <Trash2 className="size-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {metrics.length === 0 && (
             <p className="text-[#849585] text-xs italic">
               No custom metrics yet
             </p>
           )}
-
-          <div className="space-y-0.5">
-            {metrics.map((m) => (
-              <div className="group flex items-center" key={m.name}>
-                <button
-                  className={`min-w-0 flex-1 rounded px-3 py-2 text-left text-sm transition-colors ${
-                    activeName === m.name
-                      ? "bg-[#00FF88]/10 text-[#00FF88]"
-                      : "text-[#E1E3E1] hover:bg-[#00FF88]/5"
-                  }`}
-                  onClick={() => handleSelectMetric(m)}
-                  type="button"
-                >
-                  <span className="block truncate">{m.name}</span>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="block truncate font-mono text-[#849585] text-[10px]">
-                        {m.formula}
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent className="font-mono text-[11px]">
-                      {m.formula}
-                    </TooltipContent>
-                  </Tooltip>
-                </button>
-                <button
-                  className="shrink-0 rounded p-1.5 text-[#849585] opacity-0 transition-all hover:bg-[#FF4D4D]/10 hover:text-[#FF4D4D] group-hover:opacity-100"
-                  onClick={() => handleDelete(m.name)}
-                  type="button"
-                >
-                  <Trash2 className="size-3" />
-                </button>
-              </div>
-            ))}
-          </div>
         </aside>
 
         <main className="flex-1 overflow-y-auto p-6">
           {error && (
             <div className="mb-4 rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 px-4 py-3 text-[#FF4D4D] text-sm">
               {error}
+            </div>
+          )}
+
+          {isPreset && (
+            <div className="mb-4 flex items-center gap-3 rounded-md border border-[#849585]/20 bg-[#849585]/5 px-4 py-3">
+              <span className="text-[#849585] text-sm">
+                This is a community metric. Duplicate it to customize.
+              </span>
+              <button
+                className="ml-auto flex shrink-0 items-center gap-1.5 rounded-md border border-[#00FF88]/30 bg-[#00FF88]/10 px-3 py-1.5 font-semibold text-[#00FF88] text-xs transition-colors hover:bg-[#00FF88]/20"
+                onClick={handleDuplicate}
+                type="button"
+              >
+                <Copy className="size-3" />
+                Duplicate & Edit
+              </button>
             </div>
           )}
 
@@ -239,16 +372,18 @@ export function CustomMetricsPage() {
             </div>
 
             <div className="flex items-center gap-3 border-[#242928] border-t pt-4">
-              <button
-                className="rounded-md bg-[#00FF88] px-5 py-2 font-bold text-black text-xs uppercase tracking-widest transition-opacity hover:opacity-90 disabled:opacity-40"
-                disabled={!canSave}
-                onClick={handleSave}
-                type="button"
-              >
-                {saving ? "Saving..." : "Save"}
-              </button>
+              {!isReadonly && (
+                <button
+                  className="rounded-md bg-[#00FF88] px-5 py-2 font-bold text-black text-xs uppercase tracking-widest transition-opacity hover:opacity-90 disabled:opacity-40"
+                  disabled={!canSave}
+                  onClick={handleSave}
+                  type="button"
+                >
+                  {saving ? "Saving..." : "Save"}
+                </button>
+              )}
 
-              {isEditingExisting && (
+              {isEditingExisting && !isPreset && (
                 <button
                   className="rounded-md border border-[#242928] px-5 py-2 font-bold text-[#FF4D4D] text-xs uppercase tracking-widest transition-colors hover:bg-[#FF4D4D]/10"
                   onClick={() => activeName && handleDelete(activeName)}

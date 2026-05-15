@@ -36,6 +36,8 @@ export function useArchetypes() {
           phase: a.phase,
           positions: a.positions,
           metrics: a.metrics,
+          provenance: a.provenance,
+          source: a.source,
           label: a.name,
         })),
     [archetypes]
@@ -50,6 +52,8 @@ export function useArchetypes() {
           phase: a.phase,
           positions: a.positions,
           metrics: a.metrics,
+          provenance: a.provenance,
+          source: a.source,
           label: a.name,
         })),
     [archetypes]

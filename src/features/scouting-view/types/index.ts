@@ -13,4 +13,6 @@ export interface ArchetypeOption {
   name: Archetype["name"];
   phase: Archetype["phase"];
   positions: Archetype["positions"];
+  provenance: Archetype["provenance"];
+  source?: Archetype["source"];
 }

@@ -5,6 +5,8 @@ use tauri::Manager;
 
 use fm_valuescout::custom_archetypes;
 use fm_valuescout::custom_metrics;
+use fm_valuescout::preset_archetypes;
+use fm_valuescout::preset_metrics;
 use fm_valuescout::state::AppState;
 
 fn main() {
@@ -17,6 +19,8 @@ fn main() {
         .setup(|app| {
             let customs = custom_archetypes::load_custom_archetypes(&app.handle());
             let saved_metrics = custom_metrics::load(&app.handle());
+            let preset_archs = preset_archetypes::seed(&app.handle());
+            let preset_metrics = preset_metrics::seed(&app.handle());
             let app_state = AppState::new();
             app_state
                 .archetypes
@@ -24,10 +28,20 @@ fn main() {
                 .map_err(|e| format!("State lock error: {e}"))?
                 .extend(customs);
             app_state
+                .archetypes
+                .write()
+                .map_err(|e| format!("State lock error: {e}"))?
+                .extend(preset_archs);
+            app_state
                 .custom_metrics
                 .write()
                 .map_err(|e| format!("State lock error: {e}"))?
                 .extend(saved_metrics);
+            app_state
+                .custom_metrics
+                .write()
+                .map_err(|e| format!("State lock error: {e}"))?
+                .extend(preset_metrics);
             app.manage(app_state);
             Ok(())
         })
@@ -39,10 +53,13 @@ fn main() {
             fm_valuescout::commands::archetypes::get_archetypes,
             fm_valuescout::commands::archetypes::save_custom_archetype,
             fm_valuescout::commands::archetypes::delete_custom_archetype,
+            fm_valuescout::commands::archetypes::delete_archetype,
+            fm_valuescout::commands::archetypes::restore_preset_archetypes,
             fm_valuescout::commands::archetypes::get_available_metrics,
             fm_valuescout::commands::custom_metrics::get_custom_metrics,
             fm_valuescout::commands::custom_metrics::save_custom_metric,
             fm_valuescout::commands::custom_metrics::delete_custom_metric,
+            fm_valuescout::commands::custom_metrics::restore_preset_metrics,
             fm_valuescout::commands::profile::get_player_profile,
             fm_valuescout::commands::tactics::get_tactics,
             fm_valuescout::commands::tactics::save_tactic,

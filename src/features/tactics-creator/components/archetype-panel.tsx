@@ -16,6 +16,31 @@ function getPhaseData(node: FormationNode, phase: TacticalPhase) {
     : node.out_of_possession;
 }
 
+function ProvenanceBadge({
+  provenance,
+  source,
+}: {
+  provenance: Archetype["provenance"];
+  source?: string | null;
+}) {
+  if (provenance === "preset") {
+    const label = source ?? "Preset";
+    return (
+      <span className="ml-1 inline-block rounded bg-[#00FF88]/15 px-1 py-0.5 font-semibold text-[#00FF88]/70 text-[9px] uppercase tracking-wider">
+        {label}
+      </span>
+    );
+  }
+  if (provenance === "user") {
+    return (
+      <span className="ml-1 inline-block rounded bg-[#849585]/15 px-1 py-0.5 font-semibold text-[#849585] text-[9px] uppercase tracking-wider">
+        Custom
+      </span>
+    );
+  }
+  return null;
+}
+
 export function ArchetypePanel({
   activePhase,
   selectedNode,
@@ -26,6 +51,21 @@ export function ArchetypePanel({
   const filteredArchetypes = useMemo(
     () => archetypes.filter((a) => a.phase === activePhase),
     [archetypes, activePhase]
+  );
+
+  const presetArchetypes = useMemo(
+    () => filteredArchetypes.filter((a) => a.provenance === "preset"),
+    [filteredArchetypes]
+  );
+
+  const builtinArchetypes = useMemo(
+    () => filteredArchetypes.filter((a) => a.provenance === "builtin"),
+    [filteredArchetypes]
+  );
+
+  const userArchetypes = useMemo(
+    () => filteredArchetypes.filter((a) => a.provenance === "user"),
+    [filteredArchetypes]
   );
 
   const phaseData = selectedNode
@@ -101,41 +141,146 @@ export function ArchetypePanel({
               <span className="text-[#849585] text-[13px]">None</span>
             </label>
 
-            {filteredArchetypes.map((arch) => {
-              const isSelected =
-                assignedRef?.name === arch.name &&
-                assignedRef?.phase === arch.phase;
-              return (
-                <label
-                  className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
-                    isSelected
-                      ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
-                      : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
-                  }`}
-                  key={`${arch.name}-${arch.phase}`}
-                >
-                  <input
-                    checked={isSelected}
-                    className="accent-[#00FF88]"
-                    name={`archetype-${selectedNode.id}-${activePhase}`}
-                    onChange={() => onAssign(selectedNode.id, arch)}
-                    type="radio"
-                  />
-                  <div className="flex flex-col">
-                    <span
-                      className={`font-medium text-[13px] ${
-                        isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
+            {presetArchetypes.length > 0 && (
+              <>
+                <div className="pt-2 pb-1 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                  Community
+                </div>
+                {presetArchetypes.map((arch) => {
+                  const isSelected =
+                    assignedRef?.name === arch.name &&
+                    assignedRef?.phase === arch.phase;
+                  return (
+                    <label
+                      className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
+                        isSelected
+                          ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
+                          : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
                       }`}
+                      key={`${arch.name}-${arch.phase}`}
                     >
-                      {arch.name}
-                    </span>
-                    <span className="text-[#849585]/70 text-[11px]">
-                      {arch.metrics.length} metrics
-                    </span>
-                  </div>
-                </label>
-              );
-            })}
+                      <input
+                        checked={isSelected}
+                        className="accent-[#00FF88]"
+                        name={`archetype-${selectedNode.id}-${activePhase}`}
+                        onChange={() => onAssign(selectedNode.id, arch)}
+                        type="radio"
+                      />
+                      <div className="flex flex-col">
+                        <span
+                          className={`font-medium text-[13px] ${
+                            isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
+                          }`}
+                        >
+                          <span className="flex items-center">
+                            {arch.name}
+                            <ProvenanceBadge
+                              provenance={arch.provenance}
+                              source={arch.source}
+                            />
+                          </span>
+                        </span>
+                        <span className="text-[#849585]/70 text-[11px]">
+                          {arch.metrics.length} metrics
+                        </span>
+                      </div>
+                    </label>
+                  );
+                })}
+              </>
+            )}
+
+            {builtinArchetypes.length > 0 && (
+              <>
+                <div className="pt-2 pb-1 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                  Default
+                </div>
+                {builtinArchetypes.map((arch) => {
+                  const isSelected =
+                    assignedRef?.name === arch.name &&
+                    assignedRef?.phase === arch.phase;
+                  return (
+                    <label
+                      className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
+                        isSelected
+                          ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
+                          : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
+                      }`}
+                      key={`${arch.name}-${arch.phase}`}
+                    >
+                      <input
+                        checked={isSelected}
+                        className="accent-[#00FF88]"
+                        name={`archetype-${selectedNode.id}-${activePhase}`}
+                        onChange={() => onAssign(selectedNode.id, arch)}
+                        type="radio"
+                      />
+                      <div className="flex flex-col">
+                        <span
+                          className={`font-medium text-[13px] ${
+                            isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
+                          }`}
+                        >
+                          {arch.name}
+                        </span>
+                        <span className="text-[#849585]/70 text-[11px]">
+                          {arch.metrics.length} metrics
+                        </span>
+                      </div>
+                    </label>
+                  );
+                })}
+              </>
+            )}
+
+            {userArchetypes.length > 0 && (
+              <>
+                <div className="pt-2 pb-1 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                  Custom
+                </div>
+                {userArchetypes.map((arch) => {
+                  const isSelected =
+                    assignedRef?.name === arch.name &&
+                    assignedRef?.phase === arch.phase;
+                  return (
+                    <label
+                      className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
+                        isSelected
+                          ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
+                          : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
+                      }`}
+                      key={`${arch.name}-${arch.phase}`}
+                    >
+                      <input
+                        checked={isSelected}
+                        className="accent-[#00FF88]"
+                        name={`archetype-${selectedNode.id}-${activePhase}`}
+                        onChange={() => onAssign(selectedNode.id, arch)}
+                        type="radio"
+                      />
+                      <div className="flex flex-col">
+                        <span
+                          className={`font-medium text-[13px] ${
+                            isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
+                          }`}
+                        >
+                          <span className="flex items-center">
+                            {arch.name}
+                            <ProvenanceBadge
+                              provenance={arch.provenance}
+                              source={arch.source}
+                            />
+                          </span>
+                        </span>
+                        <span className="text-[#849585]/70 text-[11px]">
+                          {arch.metrics.length} metrics
+                        </span>
+                      </div>
+                    </label>
+                  );
+                })}
+              </>
+            )}
           </div>
         </div>
       </div>

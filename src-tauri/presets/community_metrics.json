@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Running Index",
+    "description": "Distance covered plus high-intensity sprints per 90",
+    "formula": "@distance_covered_per_90 + @high_intensity_sprints_per_90",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Engagement Index",
+    "description": "Pressures attempted plus tackles attempted plus headers attempted per 90",
+    "formula": "@pressures_attempted_per_90 + @tackles_attempted_per_90 + @headers_attempted_per_90",
+    "source": "Mustermann FM"
+  }
+]

@@ -33,6 +33,8 @@ function archetypeToOption(a: Archetype): ArchetypeOption {
     phase: a.phase,
     positions: a.positions,
     metrics: a.metrics,
+    provenance: a.provenance,
+    source: a.source,
     label: a.name,
   };
 }

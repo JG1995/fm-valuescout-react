@@ -4,7 +4,7 @@ use arrow::record_batch::RecordBatch;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::archetype_loader::{Archetype, MetricWeight};
+use crate::archetype_loader::{Archetype, ArchetypeProvenance, MetricWeight};
 use crate::state::ArchetypeKey;
 
 pub fn compute_all_archetype_scores(
@@ -29,7 +29,7 @@ pub fn compute_all_archetype_scores(
 
     let mut result = HashMap::new();
 
-    for archetype in archetypes.iter().filter(|a| !a.is_custom) {
+    for archetype in archetypes.iter().filter(|a| a.provenance != ArchetypeProvenance::User) {
         let mut quality_builder = Float64Builder::with_capacity(num_rows);
         let mut value_builder = Float64Builder::with_capacity(num_rows);
 

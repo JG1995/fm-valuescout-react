@@ -10,23 +10,30 @@ export interface ImportResponse {
   player_count: number;
 }
 
+export type ArchetypeProvenance = "builtin" | "preset" | "user";
+
+export type MetricProvenance = "preset" | "user";
+
 export interface ArchetypeMetric {
   metric_name: string;
   weight: number;
 }
 
 export interface Archetype {
-  is_custom: boolean;
   metrics: ArchetypeMetric[];
   name: string;
   phase: string;
   positions: string[];
+  provenance: ArchetypeProvenance;
+  source?: string | null;
 }
 
 export interface CustomMetric {
   description?: string | null;
   formula: string;
   name: string;
+  provenance?: MetricProvenance;
+  source?: string | null;
 }
 
 export interface PlayerProfile {

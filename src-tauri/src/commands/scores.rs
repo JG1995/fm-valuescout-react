@@ -2,7 +2,7 @@ use std::borrow::Cow;
 use tauri::State;
 use tauri::ipc::Response;
 
-use crate::archetype_loader::MetricWeight;
+use crate::archetype_loader::{ArchetypeProvenance, MetricWeight};
 use crate::arrow_ipc::serialize_ipc;
 use crate::custom_metrics::compute_derived_metrics;
 use crate::percentile::{compute_percentiles, filter_by_positions, filter_by_all_positions, DEFAULT_INVERT_COLUMNS};
@@ -66,7 +66,7 @@ pub fn get_role_scores(
         _ => Cow::Borrowed(&data.percentiles_all),
     };
 
-    if !archetype_def.is_custom {
+    if archetype_def.provenance != ArchetypeProvenance::User {
         data.archetype_scores
             .get(&(archetype.clone(), phase.clone()))
             .ok_or_else(|| {
