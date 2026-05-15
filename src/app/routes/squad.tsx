@@ -15,6 +15,7 @@ import { ScoutingRequiredModal } from "@/features/import-csv/components/scouting
 import { useDirectImport } from "@/features/import-csv/hooks/use-direct-import";
 import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
 import { blendScores } from "@/features/scouting-view/utils/blending";
+import { FormationThumbnail } from "@/features/squad/components/formation-thumbnail";
 import { TacticPickerDialog } from "@/features/squad/components/tactic-picker-dialog";
 import { deserializePlayerData } from "@/lib/arrow";
 import {
@@ -657,29 +658,29 @@ export function SquadHubPage() {
               <Goal className="h-5 w-5 text-[#00FF88]" />
             </div>
 
-            <div className="relative mb-6 flex h-28 items-center justify-center overflow-hidden rounded border border-[#242928] bg-[#0B0E0D]">
-              <div
-                className="absolute inset-0 opacity-[0.12]"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(0deg, transparent, transparent 15px, #849585 15px, #849585 16px)",
-                }}
-              />
-              <div className="z-10 text-center">
-                <span className="mb-1 block font-bold text-[#849585] text-[11px] uppercase tracking-widest">
-                  Primary Formation
-                </span>
+            <button
+              className="mb-6 w-full cursor-pointer rounded border border-[#242928] bg-[#0B0E0D] p-3 text-left transition-colors hover:bg-[#1d201f]"
+              onClick={() => setDialogOpen(true)}
+              type="button"
+            >
+              <span className="mb-2 block font-bold text-[#849585] text-[11px] uppercase tracking-widest">
+                Primary Formation
+              </span>
+              <div className="flex items-center gap-4">
+                <div className="h-[120px] w-[80px] shrink-0">
+                  <FormationThumbnail nodes={selectedTactic?.nodes ?? []} />
+                </div>
                 {selectedTactic ? (
-                  <span className="font-semibold text-[#00FF88] text-[32px] leading-tight tracking-[-0.02em]">
+                  <span className="font-semibold text-[#00FF88] text-[20px] leading-tight tracking-[-0.02em]">
                     {selectedTactic.name || "Untitled"}
                   </span>
                 ) : (
-                  <span className="font-semibold text-[#849585] text-[32px] leading-tight tracking-[-0.02em]">
+                  <span className="font-semibold text-[#849585] text-[20px] leading-tight tracking-[-0.02em]">
                     &mdash;
                   </span>
                 )}
               </div>
-            </div>
+            </button>
 
             <div className="mb-6">
               <span className="mb-2 block font-bold text-[#849585] text-[11px] uppercase tracking-widest">
