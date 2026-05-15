@@ -25,6 +25,7 @@ export default function ScoutingView() {
   } = useArchetypes();
   const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
   const [archetypePickerOpen, setArchetypePickerOpen] = useState(false);
+  const [pickerStep, setPickerStep] = useState<1 | 2>(1);
 
   const selectedIP = useScoutingStore((s) => s.selectedIP);
   const selectedOP = useScoutingStore((s) => s.selectedOP);
@@ -99,7 +100,10 @@ export default function ScoutingView() {
   const disabled = archetypeStatus === "loading" || ipOptions.length === 0;
   const hasSelection = !!(selectedIP || selectedOP);
 
-  const openPicker = useCallback(() => setArchetypePickerOpen(true), []);
+  const openPicker = useCallback((step: 1 | 2 = 1) => {
+    setPickerStep(step);
+    setArchetypePickerOpen(true);
+  }, []);
 
   return (
     <div className="flex h-full flex-col">
@@ -111,13 +115,13 @@ export default function ScoutingView() {
         <div className="flex flex-wrap items-end gap-3 px-8 py-4">
           <ArchetypeIndicator
             archetypeName={selectedIP?.name ?? null}
-            onClick={openPicker}
+            onClick={() => openPicker(1)}
             phaseLabel="IP"
             positions={ipPositions}
           />
           <ArchetypeIndicator
             archetypeName={selectedOP?.name ?? null}
-            onClick={openPicker}
+            onClick={() => openPicker(2)}
             phaseLabel="OOP"
             positions={oopPositions}
           />
@@ -188,6 +192,7 @@ export default function ScoutingView() {
       <ArchetypePickerModal
         archetypes={archetypes}
         comparisonPool={comparisonPool}
+        initialStep={pickerStep}
         ipPositions={ipPositions}
         onClose={() => setArchetypePickerOpen(false)}
         onConfirm={(data) => {

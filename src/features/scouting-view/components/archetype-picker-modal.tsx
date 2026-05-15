@@ -7,6 +7,7 @@ import { PositionPitch } from "./position-pitch";
 interface ArchetypePickerModalProps {
   archetypes: Archetype[];
   comparisonPool: "position" | "all";
+  initialStep?: 1 | 2;
   ipPositions: string[];
   onClose: () => void;
   onConfirm: (data: {
@@ -212,6 +213,7 @@ export function ArchetypePickerModal({
   archetypes,
   comparisonPool: initialPool,
   ipPositions: storeIpPositions,
+  initialStep,
   oopPositions: storeOopPositions,
   open,
   positionMatchMode: initialMatchMode,
@@ -239,7 +241,7 @@ export function ArchetypePickerModal({
       setLocalWeight(initialWeight);
       setLocalPool(initialPool);
       setLocalMatchMode(initialMatchMode);
-      setStep(1);
+      setStep(initialStep ?? 1);
     }
   }, [
     open,
@@ -250,6 +252,7 @@ export function ArchetypePickerModal({
     initialWeight,
     initialPool,
     initialMatchMode,
+    initialStep,
   ]);
 
   useEffect(() => {

@@ -52,6 +52,7 @@ export function SquadTablePage() {
   const [viewLoadOpen, setViewLoadOpen] = useState(false);
   const [viewManageOpen, setViewManageOpen] = useState(false);
   const [archetypePickerOpen, setArchetypePickerOpen] = useState(false);
+  const [pickerStep, setPickerStep] = useState<1 | 2>(1);
   const [savedFlash, setSavedFlash] = useState(false);
   const savedFlashTimer = useRef<ReturnType<typeof setTimeout>>(null);
   const navigate = useNavigate();
@@ -163,13 +164,19 @@ export function SquadTablePage() {
             <div className="mt-6 flex gap-2">
               <ArchetypeIndicator
                 archetypeName={selectedIP?.name ?? null}
-                onClick={() => setArchetypePickerOpen(true)}
+                onClick={() => {
+                  setPickerStep(1);
+                  setArchetypePickerOpen(true);
+                }}
                 phaseLabel="IP"
                 positions={ipPositions}
               />
               <ArchetypeIndicator
                 archetypeName={selectedOP?.name ?? null}
-                onClick={() => setArchetypePickerOpen(true)}
+                onClick={() => {
+                  setPickerStep(2);
+                  setArchetypePickerOpen(true);
+                }}
                 phaseLabel="OOP"
                 positions={oopPositions}
               />
@@ -270,6 +277,7 @@ export function SquadTablePage() {
       <ArchetypePickerModal
         archetypes={archetypes}
         comparisonPool={comparisonPool}
+        initialStep={pickerStep}
         ipPositions={ipPositions}
         onClose={() => setArchetypePickerOpen(false)}
         onConfirm={(data) => {
