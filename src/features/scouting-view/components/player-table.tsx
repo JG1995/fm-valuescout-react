@@ -6,9 +6,23 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Columns2,
+  FolderOpen,
+  Save,
+  Settings2,
+} from "lucide-react";
 import { useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import {
   Tooltip,
   TooltipContent,
@@ -77,9 +91,17 @@ function MetricCell({
 export default function PlayerTable({
   data,
   displayColumns,
+  onCustomizeView,
+  onSaveView,
+  onLoadView,
+  onManageViews,
 }: {
   data: PlayerRow[];
   displayColumns: string[];
+  onCustomizeView?: () => void;
+  onSaveView?: () => void;
+  onLoadView?: () => void;
+  onManageViews?: () => void;
 }) {
   const navigate = useNavigate();
 
@@ -258,45 +280,81 @@ export default function PlayerTable({
   const paddingBottom =
     virtualRows.length > 0 ? totalSize - (virtualRows.at(-1)?.end ?? 0) : 0;
 
+  const hasContextMenu = !!(
+    onCustomizeView ||
+    onSaveView ||
+    onLoadView ||
+    onManageViews
+  );
+
+  const theadContent = (
+    <thead className="sticky top-0 z-10 border-[#242928] border-b bg-[#111413]">
+      {table.getHeaderGroups().map((hg) => (
+        <tr
+          className="font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest"
+          key={hg.id}
+        >
+          {hg.headers.map((h) => (
+            <th
+              className={`cursor-pointer select-none px-3 py-3 font-medium ${
+                IDENTITY_COLUMNS.has(h.column.id) ? "" : "text-center"
+              }`}
+              key={h.id}
+              onClick={h.column.getToggleSortingHandler()}
+              style={
+                IDENTITY_COLUMNS.has(h.column.id)
+                  ? { width: h.getSize() }
+                  : undefined
+              }
+            >
+              <span className="inline-flex items-center gap-1">
+                {flexRender(h.column.columnDef.header, h.getContext())}
+                {h.column.getIsSorted() === "asc" && (
+                  <ArrowUp className="h-3 w-3 text-[#00FF88]" />
+                )}
+                {h.column.getIsSorted() === "desc" && (
+                  <ArrowDown className="h-3 w-3 text-[#00FF88]" />
+                )}
+              </span>
+            </th>
+          ))}
+        </tr>
+      ))}
+    </thead>
+  );
+
   return (
     <div
       className="h-full w-full overflow-auto rounded-lg border border-[#242928] bg-[#111413]"
       ref={containerRef}
     >
       <table className="w-full table-fixed border-collapse text-left">
-        <thead className="sticky top-0 z-10 border-[#242928] border-b bg-[#111413]">
-          {table.getHeaderGroups().map((hg) => (
-            <tr
-              className="font-bold text-[#849585] text-[11px] uppercase leading-none tracking-widest"
-              key={hg.id}
-            >
-              {hg.headers.map((h) => (
-                <th
-                  className={`cursor-pointer select-none px-3 py-3 font-medium ${
-                    IDENTITY_COLUMNS.has(h.column.id) ? "" : "text-center"
-                  }`}
-                  key={h.id}
-                  onClick={h.column.getToggleSortingHandler()}
-                  style={
-                    IDENTITY_COLUMNS.has(h.column.id)
-                      ? { width: h.getSize() }
-                      : undefined
-                  }
-                >
-                  <span className="inline-flex items-center gap-1">
-                    {flexRender(h.column.columnDef.header, h.getContext())}
-                    {h.column.getIsSorted() === "asc" && (
-                      <ArrowUp className="h-3 w-3 text-[#00FF88]" />
-                    )}
-                    {h.column.getIsSorted() === "desc" && (
-                      <ArrowDown className="h-3 w-3 text-[#00FF88]" />
-                    )}
-                  </span>
-                </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
+        {hasContextMenu ? (
+          <ContextMenu>
+            <ContextMenuTrigger asChild>{theadContent}</ContextMenuTrigger>
+            <ContextMenuContent className="min-w-[200px]">
+              <ContextMenuItem onSelect={onCustomizeView}>
+                <Columns2 className="size-4" />
+                Customize View
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={onSaveView}>
+                <Save className="size-4" />
+                Save Custom View
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={onLoadView}>
+                <FolderOpen className="size-4" />
+                Load Custom View
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem onSelect={onManageViews}>
+                <Settings2 className="size-4" />
+                Manage Custom Views
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        ) : (
+          theadContent
+        )}
         <tbody>
           {paddingTop > 0 && (
             <tr>

@@ -1,11 +1,13 @@
 import { AlertCircle, Loader2, Search, Upload } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MetricPickerModal } from "@/features/archetype-editor/components/metric-picker-modal";
 import { useDirectImport } from "@/features/import-csv/hooks/use-direct-import";
 import { ArchetypeSelector } from "@/features/scouting-view/components/archetype-selector";
-import { ColumnPicker } from "@/features/scouting-view/components/column-picker";
 import PlayerTable from "@/features/scouting-view/components/player-table";
 import Podium from "@/features/scouting-view/components/podium";
-import { ViewManager } from "@/features/scouting-view/components/view-manager";
+import { ViewLoadPopover } from "@/features/scouting-view/components/view-load-popover";
+import { ViewManageDialog } from "@/features/scouting-view/components/view-manage-dialog";
+import { ViewSavePopover } from "@/features/scouting-view/components/view-save-popover";
 import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
 import { useBlendedScores } from "@/features/scouting-view/hooks/use-blended-scores";
 import { useDualRoleScores } from "@/features/scouting-view/hooks/use-dual-role-scores";
@@ -104,10 +106,19 @@ export function TransfersPage() {
   const setDisplayColumns = useScoutingStore((s) => s.setDisplayColumns);
   const loadView = useScoutingStore((s) => s.loadView);
   const loadSavedViews = useScoutingStore((s) => s.loadSavedViews);
+  const activeViewId = useScoutingStore((s) => s.activeViewId);
+  const views = useScoutingStore((s) => s.views);
+  const saveView = useScoutingStore((s) => s.saveView);
 
   const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
   const [dataStatus, setDataStatus] = useState<DataStatus | null>(null);
   const [dataStatusLoading, setDataStatusLoading] = useState(true);
+  const [columnPickerOpen, setColumnPickerOpen] = useState(false);
+  const [viewSaveOpen, setViewSaveOpen] = useState(false);
+  const [viewLoadOpen, setViewLoadOpen] = useState(false);
+  const [viewManageOpen, setViewManageOpen] = useState(false);
+  const [savedFlash, setSavedFlash] = useState(false);
+  const savedFlashTimer = useRef<ReturnType<typeof setTimeout>>(null);
 
   const loadDataStatus = useCallback(async () => {
     setDataStatusLoading(true);
@@ -149,6 +160,30 @@ export function TransfersPage() {
     },
     [ipOptions, opOptions, loadView]
   );
+
+  function handleCustomizeView() {
+    setColumnPickerOpen(true);
+  }
+
+  function handleSaveView() {
+    if (activeViewId) {
+      const current = views.find((v) => v.id === activeViewId);
+      if (current) {
+        saveView(current.name);
+      }
+      setSavedFlash(true);
+      if (savedFlashTimer.current) {
+        clearTimeout(savedFlashTimer.current);
+      }
+      savedFlashTimer.current = setTimeout(() => setSavedFlash(false), 1500);
+    } else {
+      setViewSaveOpen(true);
+    }
+  }
+
+  function handleManageViews() {
+    setViewManageOpen(true);
+  }
 
   const {
     playerData,
@@ -219,17 +254,6 @@ export function TransfersPage() {
             selectedOP={selectedOP}
             weight={weight}
           />
-
-          <ColumnPicker
-            allMetrics={availableMetrics}
-            disabled={
-              archetypeStatus === "loading" || !(selectedIP || selectedOP)
-            }
-            onChange={setDisplayColumns}
-            selectedColumns={defaultColumns}
-          />
-
-          <ViewManager onLoadView={handleLoadView} />
         </div>
 
         {fetchStatus === "results" && blendedData.length > 0 && (
@@ -270,7 +294,14 @@ export function TransfersPage() {
 
       {fetchStatus === "results" && blendedData.length > 0 && (
         <div className="mt-6 min-h-0 flex-1">
-          <PlayerTable data={blendedData} displayColumns={defaultColumns} />
+          <PlayerTable
+            data={blendedData}
+            displayColumns={defaultColumns}
+            onCustomizeView={handleCustomizeView}
+            onLoadView={() => setViewLoadOpen(true)}
+            onManageViews={handleManageViews}
+            onSaveView={handleSaveView}
+          />
         </div>
       )}
 
@@ -278,6 +309,35 @@ export function TransfersPage() {
         <p className="mt-6 text-[#B9CBB9] text-sm">
           No players found for this selection.
         </p>
+      )}
+
+      <MetricPickerModal
+        allMetrics={availableMetrics}
+        onAdd={setDisplayColumns}
+        onClose={() => setColumnPickerOpen(false)}
+        open={columnPickerOpen}
+        selectedMetrics={defaultColumns}
+        showSelected
+      />
+
+      <ViewSavePopover onOpenChange={setViewSaveOpen} open={viewSaveOpen} />
+
+      <ViewLoadPopover
+        onLoadView={handleLoadView}
+        onOpenChange={setViewLoadOpen}
+        open={viewLoadOpen}
+      />
+
+      <ViewManageDialog
+        onLoadView={handleLoadView}
+        onOpenChange={setViewManageOpen}
+        open={viewManageOpen}
+      />
+
+      {savedFlash && (
+        <div className="fixed top-4 right-4 z-50 rounded-md border border-[#00FF88]/30 bg-[#1A1F1E] px-3 py-2 shadow-lg">
+          <span className="font-medium text-[#00FF88] text-sm">View saved</span>
+        </div>
       )}
     </div>
   );

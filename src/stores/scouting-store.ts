@@ -23,6 +23,7 @@ interface ScoutingState {
     ip: ArchetypeOption | null,
     op: ArchetypeOption | null
   ) => void;
+  renameView: (id: string, newName: string) => void;
   requireAllPositions: boolean;
   resetView: () => void;
   saveView: (name: string) => void;
@@ -174,6 +175,15 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
       activeViewId: state.activeViewId === id ? null : state.activeViewId,
       isViewModified: state.activeViewId === id ? false : state.isViewModified,
     });
+  },
+
+  renameView: (id, newName) => {
+    const state = get();
+    const updated = state.views.map((v) =>
+      v.id === id ? { ...v, name: newName } : v
+    );
+    saveViews(updated);
+    set({ views: updated });
   },
 
   resetView: () => {

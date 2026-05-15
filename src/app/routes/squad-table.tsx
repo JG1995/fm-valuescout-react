@@ -1,11 +1,13 @@
 import { AlertCircle, Users } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { MetricPickerModal } from "@/features/archetype-editor/components/metric-picker-modal";
 import { ArchetypeSelector } from "@/features/scouting-view/components/archetype-selector";
-import { ColumnPicker } from "@/features/scouting-view/components/column-picker";
 import PlayerTable from "@/features/scouting-view/components/player-table";
 import Podium from "@/features/scouting-view/components/podium";
-import { ViewManager } from "@/features/scouting-view/components/view-manager";
+import { ViewLoadPopover } from "@/features/scouting-view/components/view-load-popover";
+import { ViewManageDialog } from "@/features/scouting-view/components/view-manage-dialog";
+import { ViewSavePopover } from "@/features/scouting-view/components/view-save-popover";
 import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
 import { useBlendedScores } from "@/features/scouting-view/hooks/use-blended-scores";
 import { useDualRoleScores } from "@/features/scouting-view/hooks/use-dual-role-scores";
@@ -37,8 +39,17 @@ export function SquadTablePage() {
   const setDisplayColumns = useScoutingStore((s) => s.setDisplayColumns);
   const loadView = useScoutingStore((s) => s.loadView);
   const loadSavedViews = useScoutingStore((s) => s.loadSavedViews);
+  const activeViewId = useScoutingStore((s) => s.activeViewId);
+  const views = useScoutingStore((s) => s.views);
+  const saveView = useScoutingStore((s) => s.saveView);
 
   const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
+  const [columnPickerOpen, setColumnPickerOpen] = useState(false);
+  const [viewSaveOpen, setViewSaveOpen] = useState(false);
+  const [viewLoadOpen, setViewLoadOpen] = useState(false);
+  const [viewManageOpen, setViewManageOpen] = useState(false);
+  const [savedFlash, setSavedFlash] = useState(false);
+  const savedFlashTimer = useRef<ReturnType<typeof setTimeout>>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -70,6 +81,30 @@ export function SquadTablePage() {
     },
     [ipOptions, opOptions, loadView]
   );
+
+  function handleCustomizeView() {
+    setColumnPickerOpen(true);
+  }
+
+  function handleSaveView() {
+    if (activeViewId) {
+      const current = views.find((v) => v.id === activeViewId);
+      if (current) {
+        saveView(current.name);
+      }
+      setSavedFlash(true);
+      if (savedFlashTimer.current) {
+        clearTimeout(savedFlashTimer.current);
+      }
+      savedFlashTimer.current = setTimeout(() => setSavedFlash(false), 1500);
+    } else {
+      setViewSaveOpen(true);
+    }
+  }
+
+  function handleManageViews() {
+    setViewManageOpen(true);
+  }
 
   const {
     playerData,
@@ -141,17 +176,6 @@ export function SquadTablePage() {
             selectedOP={selectedOP}
             weight={weight}
           />
-
-          <ColumnPicker
-            allMetrics={availableMetrics}
-            disabled={
-              archetypeStatus === "loading" || !(selectedIP || selectedOP)
-            }
-            onChange={setDisplayColumns}
-            selectedColumns={defaultColumns}
-          />
-
-          <ViewManager onLoadView={handleLoadView} />
         </div>
 
         {fetchStatus === "results" && squadData.length > 0 && (
@@ -207,7 +231,14 @@ export function SquadTablePage() {
 
       {fetchStatus === "results" && squadData.length > 0 && (
         <div className="mt-6 min-h-0 flex-1">
-          <PlayerTable data={squadData} displayColumns={defaultColumns} />
+          <PlayerTable
+            data={squadData}
+            displayColumns={defaultColumns}
+            onCustomizeView={handleCustomizeView}
+            onLoadView={() => setViewLoadOpen(true)}
+            onManageViews={handleManageViews}
+            onSaveView={handleSaveView}
+          />
         </div>
       )}
 
@@ -217,6 +248,35 @@ export function SquadTablePage() {
           <p className="text-[#E1E3E1] text-sm">
             No squad players match this archetype selection.
           </p>
+        </div>
+      )}
+
+      <MetricPickerModal
+        allMetrics={availableMetrics}
+        onAdd={setDisplayColumns}
+        onClose={() => setColumnPickerOpen(false)}
+        open={columnPickerOpen}
+        selectedMetrics={defaultColumns}
+        showSelected
+      />
+
+      <ViewSavePopover onOpenChange={setViewSaveOpen} open={viewSaveOpen} />
+
+      <ViewLoadPopover
+        onLoadView={handleLoadView}
+        onOpenChange={setViewLoadOpen}
+        open={viewLoadOpen}
+      />
+
+      <ViewManageDialog
+        onLoadView={handleLoadView}
+        onOpenChange={setViewManageOpen}
+        open={viewManageOpen}
+      />
+
+      {savedFlash && (
+        <div className="fixed top-4 right-4 z-50 rounded-md border border-[#00FF88]/30 bg-[#1A1F1E] px-3 py-2 shadow-lg">
+          <span className="font-medium text-[#00FF88] text-sm">View saved</span>
         </div>
       )}
     </div>
