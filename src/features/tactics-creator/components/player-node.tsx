@@ -8,6 +8,10 @@ interface PlayerNodeProps {
   isSelected: boolean;
   node: FormationNode;
   onDelete: (nodeId: string) => void;
+  onDragStateChange?: (
+    isDragging: boolean,
+    activeZoneId: string | null
+  ) => void;
   onPositionChange: (nodeId: string, x: number, y: number) => void;
   onSelect: (nodeId: string) => void;
   phase: TacticalPhase;
@@ -41,6 +45,7 @@ export function PlayerNode({
   phase,
   pitchElementRef,
   onPositionChange,
+  onDragStateChange,
   onSelect,
   onDelete,
 }: PlayerNodeProps) {
@@ -48,6 +53,7 @@ export function PlayerNode({
     nodeId: node.id,
     pitchElementRef,
     onPositionChange,
+    onDragStateChange,
   });
 
   const handleContextMenu = useCallback(

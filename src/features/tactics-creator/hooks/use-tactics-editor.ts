@@ -6,6 +6,7 @@ import {
   saveTactic as saveTacticIpc,
 } from "@/lib/tauri";
 import type { Archetype, FormationNode, PhaseData, Tactic } from "@/lib/types";
+import { resolveZone } from "../zone-map";
 
 export type TacticalPhase = "In-Possession" | "Out-of-Possession";
 
@@ -19,7 +20,7 @@ function makePhaseData(x: number, y: number): PhaseData {
   return {
     x,
     y,
-    resolved_position: resolvePositionClient(x, y),
+    resolved_position: resolveZone(x, y).position,
     assigned_archetype: null,
   };
 }
@@ -75,53 +76,6 @@ export const ALL_POSITIONS = [
 ] as const;
 
 export type PositionLabel = (typeof ALL_POSITIONS)[number];
-
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: position lookup table is inherently a chain of zone checks
-export function resolvePositionClient(x: number, y: number): string {
-  const cx = Math.max(0, Math.min(100, x));
-  const cy = Math.max(0, Math.min(100, y));
-
-  if (cy < 15) {
-    return "ST";
-  }
-  if (cy < 35) {
-    if (cx < 33) {
-      return "AM_L";
-    }
-    if (cx < 66) {
-      return "AM_C";
-    }
-    return "AM_R";
-  }
-  if (cy < 55) {
-    if (cx < 33) {
-      return "M_L";
-    }
-    if (cx < 66) {
-      return "M_C";
-    }
-    return "M_R";
-  }
-  if (cy < 75) {
-    if (cx < 33) {
-      return "WB_L";
-    }
-    if (cx < 66) {
-      return "DM";
-    }
-    return "WB_R";
-  }
-  if (cy < 90) {
-    if (cx < 33) {
-      return "D_L";
-    }
-    if (cx < 66) {
-      return "D_C";
-    }
-    return "D_R";
-  }
-  return "GK";
-}
 
 export function useTacticsEditor() {
   const [tactics, setTactics] = useState<Tactic[]>([]);
@@ -256,7 +210,7 @@ export function useTacticsEditor() {
               ...pd,
               x,
               y,
-              resolved_position: resolvePositionClient(x, y),
+              resolved_position: resolveZone(x, y).position,
             });
           }),
         };

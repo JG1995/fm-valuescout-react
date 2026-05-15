@@ -1,7 +1,9 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { FormationNode } from "@/lib/types";
 import type { TacticalPhase } from "../hooks/use-tactics-editor";
+import { resolveZone } from "../zone-map";
 import { PlayerNode } from "./player-node";
+import { ZoneGridOverlay } from "./zone-grid-overlay";
 
 interface PitchCanvasProps {
   activePhase: TacticalPhase;
@@ -45,6 +47,7 @@ export function PitchCanvas({
   onDeleteNode,
 }: PitchCanvasProps) {
   const pitchRef = useRef<HTMLDivElement | null>(null);
+  const [draggingZoneId, setDraggingZoneId] = useState<string | null>(null);
 
   const addNodeAtPosition = useCallback(
     (clientX: number, clientY: number) => {
@@ -55,7 +58,8 @@ export function PitchCanvas({
       const rect = el.getBoundingClientRect();
       const x = ((clientX - rect.left) / rect.width) * 100;
       const y = ((clientY - rect.top) / rect.height) * 100;
-      onAddNode(x, y);
+      const zone = resolveZone(x, y);
+      onAddNode(zone.snapX, zone.snapY);
     },
     [onAddNode]
   );
@@ -82,6 +86,13 @@ export function PitchCanvas({
       }
     },
     [addNodeAtPosition]
+  );
+
+  const handleDragStateChange = useCallback(
+    (isDragging: boolean, zoneId: string | null) => {
+      setDraggingZoneId(isDragging ? zoneId : null);
+    },
+    []
   );
 
   return (
@@ -126,6 +137,10 @@ export function PitchCanvas({
             <div className="absolute top-0 left-1/2 h-[10%] w-[28%] -translate-x-1/2 border-2 border-[#242928] border-t-0" />
             <div className="absolute bottom-0 left-1/2 h-[10%] w-[28%] -translate-x-1/2 border-2 border-[#242928] border-b-0" />
           </div>
+
+          {draggingZoneId !== null && (
+            <ZoneGridOverlay activeZoneId={draggingZoneId} />
+          )}
 
           {nodes.map((node) => {
             const activePos = getPhasePosition(node, activePhase);
@@ -182,6 +197,7 @@ export function PitchCanvas({
                   key={node.id}
                   node={node}
                   onDelete={onDeleteNode}
+                  onDragStateChange={handleDragStateChange}
                   onPositionChange={onPositionChange}
                   onSelect={onSelectNode}
                   phase={activePhase}

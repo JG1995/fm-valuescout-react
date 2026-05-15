@@ -54,7 +54,13 @@ pub fn resolve_pitch_position(x: f64, y: f64) -> String {
     let y = y.max(0.0).min(100.0);
 
     if y < 15.0 {
-        return "ST".into();
+        if x < 33.0 {
+            return "AM_L".into();
+        }
+        if x < 66.0 {
+            return "ST".into();
+        }
+        return "AM_R".into();
     }
     if y < 35.0 {
         if x < 33.0 {
@@ -147,8 +153,8 @@ mod tests {
     #[test]
     fn test_resolve_striker() {
         assert_eq!(resolve_pitch_position(50.0, 5.0), "ST");
-        assert_eq!(resolve_pitch_position(10.0, 10.0), "ST");
-        assert_eq!(resolve_pitch_position(90.0, 14.0), "ST");
+        assert_eq!(resolve_pitch_position(38.0, 10.0), "ST");
+        assert_eq!(resolve_pitch_position(62.0, 14.0), "ST");
     }
 
     #[test]
@@ -156,6 +162,13 @@ mod tests {
         assert_eq!(resolve_pitch_position(10.0, 20.0), "AM_L");
         assert_eq!(resolve_pitch_position(50.0, 25.0), "AM_C");
         assert_eq!(resolve_pitch_position(90.0, 30.0), "AM_R");
+    }
+
+    #[test]
+    fn test_resolve_am_extended_to_byline() {
+        assert_eq!(resolve_pitch_position(10.0, 5.0), "AM_L");
+        assert_eq!(resolve_pitch_position(90.0, 10.0), "AM_R");
+        assert_eq!(resolve_pitch_position(50.0, 5.0), "ST");
     }
 
     #[test]
@@ -189,7 +202,7 @@ mod tests {
 
     #[test]
     fn test_clamp_out_of_bounds() {
-        assert_eq!(resolve_pitch_position(-10.0, -5.0), "ST");
+        assert_eq!(resolve_pitch_position(-10.0, -5.0), "AM_L");
         assert_eq!(resolve_pitch_position(150.0, 200.0), "GK");
     }
 
