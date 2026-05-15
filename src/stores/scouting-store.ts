@@ -3,6 +3,10 @@ import { create } from "zustand";
 import type { ArchetypeOption } from "@/features/scouting-view/types";
 import type { ScoutingView } from "@/features/scouting-view/types/views";
 import {
+  loadLastState,
+  saveLastState,
+} from "@/features/scouting-view/utils/last-state-persistence";
+import {
   loadViews,
   saveViews,
 } from "@/features/scouting-view/utils/views-persistence";
@@ -10,6 +14,7 @@ import {
 type Updater<T> = T | ((prev: T) => T);
 
 interface ScoutingState {
+  _lastStateRestored: boolean;
   activeViewId: string | null;
   comparisonPool: "position" | "all";
   deleteView: (id: string) => void;
@@ -28,6 +33,10 @@ interface ScoutingState {
   positionMatchMode: "any" | "all";
   renameView: (id: string, newName: string) => void;
   resetView: () => void;
+  restoreLastState: (
+    ipOptions: ArchetypeOption[],
+    opOptions: ArchetypeOption[]
+  ) => void;
   saveView: (name: string) => void;
   selectedIP: ArchetypeOption | null;
   selectedOP: ArchetypeOption | null;
@@ -65,6 +74,7 @@ function computeWeight(
 }
 
 export const useScoutingStore = create<ScoutingState>((set, get) => ({
+  _lastStateRestored: false,
   comparisonPool: "position",
   ipPositions: [],
   oopPositions: [],
@@ -82,7 +92,6 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
     set((state) => ({
       selectedIP: opt,
       weight: computeWeight(opt, state.selectedOP, state.weight),
-      displayColumns: null,
       activeViewId: null,
       isViewModified: false,
     })),
@@ -91,7 +100,6 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
     set((state) => ({
       selectedOP: opt,
       weight: computeWeight(state.selectedIP, opt, state.weight),
-      displayColumns: null,
       activeViewId: null,
       isViewModified: false,
     })),
@@ -211,4 +219,89 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
   resetView: () => {
     set({ activeViewId: null, isViewModified: false });
   },
+
+  restoreLastState: (ipOptions, opOptions) => {
+    const state = get();
+    if (state._lastStateRestored) {
+      return;
+    }
+
+    const lastState = loadLastState();
+    if (!lastState) {
+      set({ _lastStateRestored: true });
+      return;
+    }
+
+    const allOptions = [...ipOptions, ...opOptions];
+    const ip =
+      allOptions.find(
+        (a) =>
+          a.name === lastState.selectedIPName &&
+          a.phase === lastState.selectedIPPhase
+      ) ?? null;
+    const op =
+      allOptions.find(
+        (a) =>
+          a.name === lastState.selectedOPName &&
+          a.phase === lastState.selectedOPPhase
+      ) ?? null;
+
+    set({
+      selectedIP: ip,
+      selectedOP: op,
+      displayColumns: lastState.displayColumns,
+      comparisonPool: lastState.comparisonPool,
+      ipPositions: lastState.ipPositions ?? [],
+      oopPositions: lastState.oopPositions ?? [],
+      positionMatchMode: lastState.positionMatchMode ?? "all",
+      weight: lastState.weight ?? 50,
+      sorting: lastState.sorting ?? [{ id: "quality_score", desc: true }],
+      _lastStateRestored: true,
+    });
+  },
 }));
+
+let _lastStateSaveTimer: ReturnType<typeof setTimeout> | null = null;
+
+useScoutingStore.subscribe((state, prevState) => {
+  if (!state._lastStateRestored) {
+    return;
+  }
+
+  const tracked: (keyof ScoutingState)[] = [
+    "displayColumns",
+    "sorting",
+    "weight",
+    "comparisonPool",
+    "ipPositions",
+    "oopPositions",
+    "positionMatchMode",
+    "selectedIP",
+    "selectedOP",
+  ];
+
+  if (!tracked.some((key) => state[key] !== prevState[key])) {
+    return;
+  }
+
+  if (_lastStateSaveTimer) {
+    clearTimeout(_lastStateSaveTimer);
+  }
+  _lastStateSaveTimer = setTimeout(() => {
+    const s = useScoutingStore.getState();
+    saveLastState({
+      displayColumns: s.displayColumns,
+      comparisonPool: s.comparisonPool,
+      ipPositions: s.ipPositions,
+      oopPositions: s.oopPositions,
+      positionMatchMode: s.positionMatchMode,
+      selectedIPName: s.selectedIP?.name ?? null,
+      selectedIPPhase: s.selectedIP?.phase ?? null,
+      selectedOPName: s.selectedOP?.name ?? null,
+      selectedOPPhase: s.selectedOP?.phase ?? null,
+      weight: s.weight,
+      sorting: s.sorting,
+    });
+    _lastStateSaveTimer = null;
+  }, 500);
+});

@@ -406,6 +406,7 @@ export function SquadHubPage() {
   const setSelectedOP = useScoutingStore((s) => s.setSelectedOP);
   const setIpPositions = useScoutingStore((s) => s.setIpPositions);
   const setOopPositions = useScoutingStore((s) => s.setOopPositions);
+  const restoreLastState = useScoutingStore((s) => s.restoreLastState);
 
   const loadDataStatus = useCallback(async () => {
     setDataStatusLoading(true);
@@ -517,6 +518,7 @@ export function SquadHubPage() {
         navigate("/transfers");
         return;
       }
+      restoreLastState(ipOptions, opOptions);
       const allOptions = [...ipOptions, ...opOptions];
       const ip =
         arch.ipArch && arch.ipPhase
@@ -544,6 +546,7 @@ export function SquadHubPage() {
       setSelectedOP,
       setIpPositions,
       setOopPositions,
+      restoreLastState,
       navigate,
     ]
   );

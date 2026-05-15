@@ -45,6 +45,7 @@ export default function ScoutingView() {
   const setDisplayColumns = useScoutingStore((s) => s.setDisplayColumns);
   const loadView = useScoutingStore((s) => s.loadView);
   const loadSavedViews = useScoutingStore((s) => s.loadSavedViews);
+  const restoreLastState = useScoutingStore((s) => s.restoreLastState);
 
   const { playerData, loading, error } = useDualRoleScores({
     selectedIP,
@@ -78,6 +79,10 @@ export default function ScoutingView() {
   useEffect(() => {
     loadSavedViews();
   }, [loadSavedViews]);
+
+  useEffect(() => {
+    restoreLastState(ipOptions, opOptions);
+  }, [ipOptions, opOptions, restoreLastState]);
 
   const handleLoadView = useCallback(
     (view: ScoutingViewType) => {
@@ -203,6 +208,7 @@ export default function ScoutingView() {
           setSelectedOP(data.selectedOP);
           setWeight(data.weight);
           setComparisonPool(data.comparisonPool);
+          setDisplayColumns(null);
           setArchetypePickerOpen(false);
         }}
         oopPositions={oopPositions}
