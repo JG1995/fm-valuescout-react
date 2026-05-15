@@ -1,5 +1,10 @@
 import { Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { FormulaTextArea } from "@/features/custom-metrics";
 import {
   deleteCustomMetric,
@@ -147,7 +152,7 @@ export function CustomMetricsPage() {
             {metrics.map((m) => (
               <div className="group flex items-center" key={m.name}>
                 <button
-                  className={`flex-1 rounded px-3 py-2 text-left text-sm transition-colors ${
+                  className={`min-w-0 flex-1 rounded px-3 py-2 text-left text-sm transition-colors ${
                     activeName === m.name
                       ? "bg-[#00FF88]/10 text-[#00FF88]"
                       : "text-[#E1E3E1] hover:bg-[#00FF88]/5"
@@ -156,9 +161,16 @@ export function CustomMetricsPage() {
                   type="button"
                 >
                   <span className="block truncate">{m.name}</span>
-                  <span className="block truncate font-mono text-[#849585] text-[10px]">
-                    {m.formula}
-                  </span>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="block truncate font-mono text-[#849585] text-[10px]">
+                        {m.formula}
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent className="font-mono text-[11px]">
+                      {m.formula}
+                    </TooltipContent>
+                  </Tooltip>
                 </button>
                 <button
                   className="shrink-0 rounded p-1.5 text-[#849585] opacity-0 transition-all hover:bg-[#FF4D4D]/10 hover:text-[#FF4D4D] group-hover:opacity-100"
