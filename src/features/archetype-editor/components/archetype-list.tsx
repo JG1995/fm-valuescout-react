@@ -10,7 +10,14 @@ export interface ArchetypeListProps {
 }
 
 function makeKey(a: Archetype): string {
-  return `${a.name}::${a.phase}`;
+  return `${a.name}::${formatPhase(a.phase)}`;
+}
+
+function formatPhase(phase: string): string {
+  if (phase === "Both") {
+    return "IP & OOP";
+  }
+  return phase;
 }
 
 function ProvenanceBadge({
@@ -97,7 +104,7 @@ export function ArchetypeList({
                     />
                   </div>
                   <div className="mt-0.5 truncate text-[#849585] text-[11px]">
-                    {a.phase} &middot; {a.positions.join(", ")}
+                    {formatPhase(a.phase)} &middot; {a.positions.join(", ")}
                   </div>
                 </button>
               );
@@ -138,7 +145,7 @@ export function ArchetypeList({
                 <ProvenanceBadge provenance={a.provenance} source={a.source} />
               </div>
               <div className="mt-0.5 truncate text-[#849585] text-[11px]">
-                {a.phase} &middot; {a.positions.join(", ")}
+                {formatPhase(a.phase)} &middot; {a.positions.join(", ")}
               </div>
             </button>
           );

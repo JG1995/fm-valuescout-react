@@ -4,7 +4,13 @@ import type { Archetype } from "@/lib/types";
 import type { BuilderFormData, BuilderPhase } from "../types";
 import { MetricWeightRow } from "./metric-weight-row";
 
-const PHASES: BuilderPhase[] = ["In-Possession", "Out-of-Possession"];
+const PHASES: BuilderPhase[] = ["In-Possession", "Out-of-Possession", "Both"];
+
+const PHASE_LABELS: Record<BuilderPhase, string> = {
+  "In-Possession": "In-Possession",
+  "Out-of-Possession": "Out-of-Possession",
+  Both: "Both",
+};
 
 const inputBaseClass =
   "rounded-md border border-[#242928] bg-[#1A1F1E] px-3 py-2 text-[#E1E3E1] text-sm outline-none transition-colors focus:border-[#00FF88]/50 w-full";
@@ -129,7 +135,7 @@ export function ArchetypeForm({
                 onClick={() => update("phase", p)}
                 type="button"
               >
-                {p === "In-Possession" ? "In-Possession" : "Out-of-Possession"}
+                {PHASE_LABELS[p]}
               </button>
             );
           })}

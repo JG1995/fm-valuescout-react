@@ -49,7 +49,8 @@ export function ArchetypePanel({
   onAssign,
 }: ArchetypePanelProps) {
   const filteredArchetypes = useMemo(
-    () => archetypes.filter((a) => a.phase === activePhase),
+    () =>
+      archetypes.filter((a) => a.phase === activePhase || a.phase === "Both"),
     [archetypes, activePhase]
   );
 

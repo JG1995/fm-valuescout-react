@@ -346,7 +346,12 @@ fn hungarian_solve(cost: &[Vec<f64>]) -> Vec<usize> {
 fn build_archetype_lookup(archetypes: &[Archetype]) -> HashMap<(String, String), Vec<MetricWeight>> {
     let mut map = HashMap::new();
     for a in archetypes {
-        map.insert((a.name.clone(), a.phase.clone()), a.metrics.clone());
+        if a.phase == "Both" {
+            map.insert((a.name.clone(), "In-Possession".to_string()), a.metrics.clone());
+            map.insert((a.name.clone(), "Out-of-Possession".to_string()), a.metrics.clone());
+        } else {
+            map.insert((a.name.clone(), a.phase.clone()), a.metrics.clone());
+        }
     }
     map
 }

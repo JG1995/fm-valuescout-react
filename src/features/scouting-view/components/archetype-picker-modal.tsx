@@ -288,7 +288,7 @@ export function ArchetypePickerModal({
 
   const filteredArchetypes = useMemo(() => {
     return archetypes.filter((a) => {
-      if (a.phase !== activePhase) {
+      if (a.phase !== activePhase && a.phase !== "Both") {
         return false;
       }
       if (activePositions.length === 0) {

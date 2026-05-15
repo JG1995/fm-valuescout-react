@@ -43,7 +43,7 @@ pub fn save_tactic(
             if let Some(ref arch_ref) = pd.assigned_archetype {
                 let found = archetypes.iter().any(|a| {
                     a.name == arch_ref.name
-                        && a.phase == arch_ref.phase
+                        && (a.phase == arch_ref.phase || a.phase == "Both")
                         && a.positions.contains(&pd.resolved_position)
                 });
                 if !found {

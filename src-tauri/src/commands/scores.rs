@@ -36,7 +36,7 @@ pub fn get_role_scores(
         .map_err(|e| format!("State lock error: {e}"))?
         .iter()
         .find(|a| {
-            a.name == archetype && a.phase == phase
+            a.name == archetype && (a.phase == phase || a.phase == "Both")
         })
         .cloned()
         .ok_or_else(|| {
@@ -156,7 +156,7 @@ pub fn get_dual_role_scores(
     {
         (Some(name), Some(phase)) => arch_guard
             .iter()
-            .find(|a| a.name == *name && a.phase == *phase)
+            .find(|a| a.name == *name && (a.phase == *phase || a.phase == "Both"))
             .map(|a| a.metrics.clone()),
         _ => None,
     };
@@ -165,7 +165,7 @@ pub fn get_dual_role_scores(
     {
         (Some(name), Some(phase)) => arch_guard
             .iter()
-            .find(|a| a.name == *name && a.phase == *phase)
+            .find(|a| a.name == *name && (a.phase == *phase || a.phase == "Both"))
             .map(|a| a.metrics.clone()),
         _ => None,
     };

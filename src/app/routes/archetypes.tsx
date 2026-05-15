@@ -127,7 +127,7 @@ export function ArchetypesPage() {
       (a) =>
         a.provenance === "user" &&
         a.name === form.name &&
-        a.phase === form.phase
+        (a.phase === form.phase || a.phase === "Both" || form.phase === "Both")
     );
     if (matchesExisting) {
       setConfirmOpen(true);

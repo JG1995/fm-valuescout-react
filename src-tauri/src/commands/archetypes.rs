@@ -71,7 +71,7 @@ fn find_archetype_provenance(
         .ok()
         .and_then(|g| {
             g.iter()
-                .find(|a| a.name == name && a.phase == phase)
+                .find(|a| a.name == name && (a.phase == phase || a.phase == "Both"))
                 .map(|a| a.provenance.clone())
         })
 }
@@ -89,6 +89,27 @@ pub fn save_custom_archetype(
         return Err("Archetype must have at least one metric".to_string());
     }
     validate_metrics_exist(&archetype.metrics, &state)?;
+
+    if archetype.phase == "Both" {
+        let arch_guard = state
+            .archetypes
+            .read()
+            .map_err(|e| format!("State lock error: {e}"))?;
+        for existing_phase in &["In-Possession", "Out-of-Possession"] {
+            if arch_guard.iter().any(|a| {
+                a.name == archetype.name
+                    && (a.phase == *existing_phase || a.phase == "Both")
+                    && !(a.provenance == ArchetypeProvenance::User
+                        && a.name == archetype.name
+                        && a.phase == archetype.phase)
+            }) {
+                return Err(format!(
+                    "An archetype named '{}' already exists for phase {}. Choose a different name.",
+                    archetype.name, existing_phase
+                ));
+            }
+        }
+    }
 
     {
         let mut arch_guard = state
@@ -154,7 +175,7 @@ pub fn delete_archetype(
     archs
         .write()
         .map_err(|e| format!("State lock error: {e}"))?
-        .retain(|a| !(a.name == name && a.phase == phase));
+        .retain(|a| !(a.name == name && (a.phase == phase || a.phase == "Both")));
 
     if archs
         .read()

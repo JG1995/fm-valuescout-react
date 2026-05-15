@@ -30,7 +30,7 @@ export function useArchetypes() {
   const ipOptions = useMemo(
     () =>
       archetypes
-        .filter((a) => a.phase === "In-Possession")
+        .filter((a) => a.phase === "In-Possession" || a.phase === "Both")
         .map((a) => ({
           name: a.name,
           phase: a.phase,
@@ -46,7 +46,7 @@ export function useArchetypes() {
   const opOptions = useMemo(
     () =>
       archetypes
-        .filter((a) => a.phase === "Out-of-Possession")
+        .filter((a) => a.phase === "Out-of-Possession" || a.phase === "Both")
         .map((a) => ({
           name: a.name,
           phase: a.phase,

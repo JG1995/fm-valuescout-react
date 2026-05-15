@@ -29,40 +29,50 @@ pub fn compute_all_archetype_scores(
 
     let mut result = HashMap::new();
 
+    const PHASE_EXPANSIONS: &[&str] = &["In-Possession", "Out-of-Possession"];
+
     for archetype in archetypes.iter().filter(|a| a.provenance != ArchetypeProvenance::User) {
-        let mut quality_builder = Float64Builder::with_capacity(num_rows);
-        let mut value_builder = Float64Builder::with_capacity(num_rows);
+        let phases: Vec<&str> = if archetype.phase == "Both" {
+            PHASE_EXPANSIONS.to_vec()
+        } else {
+            vec![archetype.phase.as_str()]
+        };
 
-        for row in 0..num_rows {
-            let quality = compute_quality_score(&archetype.metrics, percentiles_all, row);
-            let value = compute_value_score(quality, cost_pcts.value(row));
-            quality_builder.append_value(quality);
-            value_builder.append_value(value);
+        for phase in phases {
+            let mut quality_builder = Float64Builder::with_capacity(num_rows);
+            let mut value_builder = Float64Builder::with_capacity(num_rows);
+
+            for row in 0..num_rows {
+                let quality = compute_quality_score(&archetype.metrics, percentiles_all, row);
+                let value = compute_value_score(quality, cost_pcts.value(row));
+                quality_builder.append_value(quality);
+                value_builder.append_value(value);
+            }
+
+            let batch = RecordBatch::try_new(
+                schema.clone(),
+                vec![
+                    uid_col.clone(),
+                    name_col.clone(),
+                    {
+                        let mut name_builder = StringBuilder::new();
+                        for _ in 0..num_rows {
+                            name_builder.append_value(&archetype.name);
+                        }
+                        Arc::new(name_builder.finish())
+                    },
+                    Arc::new(quality_builder.finish()),
+                    Arc::new(value_builder.finish()),
+                ],
+            )
+            .expect("archetype batch should build");
+
+            let key: ArchetypeKey = (
+                archetype.name.clone(),
+                phase.to_string(),
+            );
+            result.insert(key, batch);
         }
-
-        let batch = RecordBatch::try_new(
-            schema.clone(),
-            vec![
-                uid_col.clone(),
-                name_col.clone(),
-                {
-                    let mut name_builder = StringBuilder::new();
-                    for _ in 0..num_rows {
-                        name_builder.append_value(&archetype.name);
-                    }
-                    Arc::new(name_builder.finish())
-                },
-                Arc::new(quality_builder.finish()),
-                Arc::new(value_builder.finish()),
-            ],
-        )
-        .expect("archetype batch should build");
-
-        let key: ArchetypeKey = (
-            archetype.name.clone(),
-            archetype.phase.clone(),
-        );
-        result.insert(key, batch);
     }
 
     result

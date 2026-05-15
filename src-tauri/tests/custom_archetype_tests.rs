@@ -145,6 +145,46 @@ fn test_preset_archetype_is_precomputed() {
     );
 }
 
+#[test]
+fn test_both_phase_archetype_expands_into_two_entries() {
+    let raw = load_batch();
+    let pct = load_percentiles();
+    let mut archetypes = load_default_archetypes();
+
+    let both_arch = Archetype {
+        name: "Effort Score".into(),
+        phase: "Both".into(),
+        positions: vec!["ST".into(), "M_C".into()],
+        tags: vec![],
+        metrics: vec![MetricWeight {
+            metric_name: "distance_covered_per_90".into(),
+            weight: 1.0,
+        }],
+        provenance: ArchetypeProvenance::Preset,
+        source: Some("TestCreator".into()),
+    };
+    archetypes.push(both_arch);
+
+    let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+
+    let ip_key = ("Effort Score".to_string(), "In-Possession".to_string());
+    let op_key = ("Effort Score".to_string(), "Out-of-Possession".to_string());
+    let both_key = ("Effort Score".to_string(), "Both".to_string());
+
+    assert!(
+        map.contains_key(&ip_key),
+        "Both-phase archetype should produce an In-Possession score entry"
+    );
+    assert!(
+        map.contains_key(&op_key),
+        "Both-phase archetype should produce an Out-of-Possession score entry"
+    );
+    assert!(
+        !map.contains_key(&both_key),
+        "Both-phase archetype should NOT produce a 'Both' score entry"
+    );
+}
+
 // ── On-the-fly custom scoring ──────────────────────────────────────────
 
 #[test]
