@@ -1,6 +1,5 @@
 import {
   AlertCircle,
-  ArrowRight,
   ChevronDown,
   Crosshair,
   Goal,
@@ -16,6 +15,9 @@ import { useDirectImport } from "@/features/import-csv/hooks/use-direct-import";
 import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
 import { blendScores } from "@/features/scouting-view/utils/blending";
 import { FormationThumbnail } from "@/features/squad/components/formation-thumbnail";
+import type { RecruitmentGap } from "@/features/squad/components/recruitment-gap-card";
+import { RecruitmentGapCard } from "@/features/squad/components/recruitment-gap-card";
+import { RecruitmentOverviewModal } from "@/features/squad/components/recruitment-overview-modal";
 import { TacticPickerDialog } from "@/features/squad/components/tactic-picker-dialog";
 import { deserializePlayerData } from "@/lib/arrow";
 import {
@@ -33,16 +35,6 @@ import type {
   Tactic,
 } from "@/lib/types";
 import { useScoutingStore } from "@/stores/scouting-store";
-
-interface RecruitmentGap {
-  gap: number;
-  position: string;
-  priority: string;
-  priorityClass: string;
-  squadQuality: number;
-  topOption: PlayerRow;
-  valueOption: PlayerRow | null;
-}
 
 const GAP_TIERS = [
   {
@@ -161,7 +153,8 @@ async function computeRecruitmentGaps(
       const squadNode = lineup?.nodes.find(
         (n) => n.position === pos && n.first
       );
-      const squadQuality = squadNode?.first?.quality_score ?? 0;
+      const squadPlayer = squadNode?.first ?? null;
+      const squadQuality = squadPlayer?.quality_score ?? 0;
 
       const gap = topOption.quality_score - squadQuality;
       if (gap <= 0) {
@@ -175,9 +168,10 @@ async function computeRecruitmentGaps(
         priority: classifyGap(gap).label,
         priorityClass: classifyGap(gap).className,
         gap,
+        squadPlayer,
+        squadQuality,
         topOption,
         valueOption,
-        squadQuality,
       });
     } catch {
       /* skip positions that fail to fetch */
@@ -297,6 +291,7 @@ function RecruitmentPanel({
   selectedTactic,
   savedLineup,
   onNavigateToScouting,
+  onViewAll,
 }: {
   recruitmentData: RecruitmentGap[];
   recruitmentLoading: boolean;
@@ -304,8 +299,9 @@ function RecruitmentPanel({
   selectedTactic: Tactic | null;
   savedLineup: SavedLineup | null;
   onNavigateToScouting?: (position: string) => void;
+  onViewAll: () => void;
 }) {
-  const navigate = useNavigate();
+  const canViewAll = !!selectedTactic && !recruitmentLoading;
   return (
     <div className="flex h-full flex-col rounded-lg border border-[#242928] bg-[#191c1b] p-6">
       <div className="mb-6 flex items-start justify-between border-[#242928] border-b pb-4">
@@ -317,7 +313,18 @@ function RecruitmentPanel({
             Top Positional Needs
           </p>
         </div>
-        <Crosshair className="h-5 w-5 shrink-0 text-[#00FF88]" />
+        <button
+          className={`shrink-0 rounded-md border px-3 py-1.5 font-bold text-[11px] uppercase tracking-widest transition-colors ${
+            canViewAll
+              ? "cursor-pointer border-[#242928] text-[#849585] hover:text-[#00FF88]"
+              : "cursor-not-allowed border-[#242928] text-[#849585] opacity-40"
+          }`}
+          disabled={!canViewAll}
+          onClick={onViewAll}
+          type="button"
+        >
+          View All
+        </button>
       </div>
 
       <div className="flex flex-1 flex-col gap-4">
@@ -375,98 +382,11 @@ function RecruitmentPanel({
 
         {!(recruitmentLoading || recruitmentError) &&
           recruitmentData.map((gap) => (
-            <div
-              className="group rounded border border-[#242928] bg-[#0B0E0D] p-4 transition-colors hover:bg-[#1d201f]"
+            <RecruitmentGapCard
+              gap={gap}
               key={gap.position}
-            >
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`rounded px-2 py-0.5 font-bold text-[11px] uppercase tracking-widest ${gap.priorityClass}`}
-                  >
-                    {gap.position}
-                  </span>
-                  <span className="font-medium text-[#E1E3E1] text-[13px]">
-                    {gap.priority}
-                  </span>
-                  <span className="text-[#849585] text-[11px]">
-                    +{gap.gap.toFixed(1)}
-                  </span>
-                </div>
-                <button
-                  className="cursor-pointer"
-                  onClick={() => onNavigateToScouting?.(gap.position)}
-                  type="button"
-                >
-                  <ArrowRight className="h-4 w-4 text-[#849585] transition-colors group-hover:text-[#00FF88]" />
-                </button>
-              </div>
-
-              <button
-                className="flex w-full cursor-pointer items-center gap-4 rounded border border-[#242928] bg-[#191c1b] p-3 text-left transition-colors hover:bg-[#242928]"
-                onClick={() => navigate(`/player/${gap.topOption.uid}`)}
-                type="button"
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#242928] bg-[#0B0E0D]">
-                  <User className="h-5 w-5 text-[#849585]" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-[#00FF88] text-[15px]">
-                    {gap.topOption.name}
-                  </div>
-                  <div className="mt-0.5 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
-                    {gap.topOption.club} &bull; {gap.topOption.age}y
-                  </div>
-                </div>
-                <div className="shrink-0 text-right">
-                  <div className="rounded border border-[#00FF88]/30 bg-[#00FF88]/10 px-2 py-0.5">
-                    <span className="font-bold text-[#E1E3E1] text-[12px]">
-                      {gap.topOption.quality_score.toFixed(1)}
-                    </span>
-                    <span className="ml-1 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
-                      Qual
-                    </span>
-                  </div>
-                </div>
-              </button>
-
-              {gap.valueOption && (
-                <button
-                  className="mt-2 flex w-full cursor-pointer items-center gap-4 rounded border border-[#242928] bg-[#1d201f] p-2.5 text-left opacity-80 transition-colors hover:bg-[#242928]"
-                  onClick={() => navigate(`/player/${gap.valueOption?.uid}`)}
-                  type="button"
-                >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[#242928] bg-[#0B0E0D]">
-                    <User className="h-4 w-4 text-[#849585]" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-medium text-[#B9CBB9] text-[13px]">
-                      {gap.valueOption.name}
-                    </div>
-                    <div className="font-bold text-[#849585] text-[9px] uppercase tracking-widest">
-                      {gap.valueOption.club} &bull; {gap.valueOption.age}y
-                      &middot; Value Option
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5 text-right">
-                    <span className="font-medium text-[#E1E3E1] text-[11px] tabular-nums">
-                      {gap.valueOption.quality_score.toFixed(1)} Q
-                    </span>
-                    <span className="font-medium text-[#849585] text-[11px] tabular-nums">
-                      {gap.valueOption.value_score.toFixed(1)} V
-                    </span>
-                  </div>
-                </button>
-              )}
-
-              {!gap.valueOption && (
-                <div className="mt-2 rounded bg-[#1d201f] px-3 py-2 text-center">
-                  <span className="text-[#849585] text-[11px]">
-                    No value upgrade available
-                  </span>
-                </div>
-              )}
-            </div>
+              onNavigateToScouting={onNavigateToScouting}
+            />
           ))}
       </div>
     </div>
@@ -518,10 +438,20 @@ export function SquadHubPage() {
     [config?.selected_tactic_id, tactics]
   );
 
+  const allPositions = useMemo(
+    () =>
+      selectedTactic ? [...buildPositionArchMap(selectedTactic).keys()] : [],
+    [selectedTactic]
+  );
+
   const [savedLineup, setSavedLineup] = useState<SavedLineup | null>(null);
   const [recruitmentData, setRecruitmentData] = useState<RecruitmentGap[]>([]);
+  const [allRecruitmentGaps, setAllRecruitmentGaps] = useState<
+    RecruitmentGap[]
+  >([]);
   const [recruitmentLoading, setRecruitmentLoading] = useState(false);
   const [recruitmentError, setRecruitmentError] = useState("");
+  const [overviewModalOpen, setOverviewModalOpen] = useState(false);
 
   const loadRecruitmentData = useCallback(async () => {
     if (!selectedTactic) {
@@ -552,6 +482,7 @@ export function SquadHubPage() {
 
       const gaps = await computeRecruitmentGaps(positionSet, lineup);
       gaps.sort((a, b) => b.gap - a.gap);
+      setAllRecruitmentGaps(gaps);
       setRecruitmentData(gaps.slice(0, 3));
     } catch (e) {
       setRecruitmentError(String(e));
@@ -565,6 +496,7 @@ export function SquadHubPage() {
       loadRecruitmentData();
     } else {
       setRecruitmentData([]);
+      setAllRecruitmentGaps([]);
       setSavedLineup(null);
     }
   }, [selectedTactic, loadRecruitmentData]);
@@ -752,6 +684,7 @@ export function SquadHubPage() {
         <div className="xl:col-span-2">
           <RecruitmentPanel
             onNavigateToScouting={handleNavigateToScouting}
+            onViewAll={() => setOverviewModalOpen(true)}
             recruitmentData={recruitmentData}
             recruitmentError={recruitmentError}
             recruitmentLoading={recruitmentLoading}
@@ -766,6 +699,15 @@ export function SquadHubPage() {
         onSelect={handleTacticSelect}
         open={dialogOpen}
         selectedTacticId={config?.selected_tactic_id ?? null}
+      />
+
+      <RecruitmentOverviewModal
+        allPositions={allPositions}
+        gaps={allRecruitmentGaps}
+        onClose={() => setOverviewModalOpen(false)}
+        onNavigateToScouting={handleNavigateToScouting}
+        open={overviewModalOpen}
+        tacticName={selectedTactic?.name ?? ""}
       />
     </div>
   );
