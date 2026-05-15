@@ -228,7 +228,7 @@ export function ArchetypePickerModal({
   const [localOOP, setLocalOOP] = useState<ArchetypeOption | null>(null);
   const [localWeight, setLocalWeight] = useState(50);
   const [localPool, setLocalPool] = useState<"position" | "all">("position");
-  const [localMatchMode, setLocalMatchMode] = useState<"any" | "all">("any");
+  const [localMatchMode, setLocalMatchMode] = useState<"any" | "all">("all");
 
   useEffect(() => {
     if (open) {
