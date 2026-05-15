@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>APEX - Squad</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#434847",
+                        "on-surface": "#e4e2e0",
+                        "secondary-fixed": "#dfe3e2",
+                        "error": "#ffb4ab",
+                        "surface-highest": "#323534",
+                        "on-primary-container": "#00743a",
+                        "tertiary": "#ffffff",
+                        "primary-fixed-dim": "#00e479",
+                        "on-error": "#690005",
+                        "error-container": "#93000a",
+                        "surface-container": "#1D201F",
+                        "on-tertiary-fixed-variant": "#484646",
+                        "surface-lowest": "#0C0F0E",
+                        "on-secondary-container": "#b2b6b5",
+                        "secondary-container": "#434847",
+                        "tertiary-fixed": "#e6e1e0",
+                        "on-surface-variant": "#c4c8c1",
+                        "inverse-primary": "#006d37",
+                        "surface-container-low": "#1b1c1b",
+                        "inverse-surface": "#e4e2e0",
+                        "on-primary-fixed": "#00210c",
+                        "secondary": "#c3c7c6",
+                        "on-primary": "#003919",
+                        "outline": "#242928",
+                        "surface-container-highest": "#353534",
+                        "on-secondary": "#2d3131",
+                        "on-tertiary-container": "#666463",
+                        "primary-fixed": "#60ff99",
+                        "surface-container-lowest": "#0e0e0d",
+                        "neon-ping-low-opacity": "rgba(0, 255, 136, 0.15)",
+                        "status-neutral": "#8E9593",
+                        "secondary-fixed-dim": "#c3c7c6",
+                        "on-error-container": "#ffdad6",
+                        "primary": "#ffffff",
+                        "status-negative": "#FF4D4D",
+                        "surface-tint": "#00e479",
+                        "on-tertiary-fixed": "#1c1b1b",
+                        "surface-variant": "#353534",
+                        "status-positive": "#00FF88",
+                        "surface-bright": "#393938",
+                        "outline-variant": "#434843",
+                        "tertiary-container": "#e6e1e0",
+                        "background": "#111413",
+                        "on-tertiary": "#313030",
+                        "tertiary-fixed-dim": "#cac6c5",
+                        "surface-container-high": "#2a2a29",
+                        "on-secondary-fixed": "#181c1c",
+                        "on-background": "#e4e2e0",
+                        "inverse-on-surface": "#30302f",
+                        "surface": "#131312",
+                        "primary-container": "#60ff99",
+                        "surface-dim": "#131312",
+                        "on-primary-fixed-variant": "#005228"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sidebar-width": "72px",
+                        "container_padding": "32px",
+                        "row-height": "48px",
+                        "container-padding": "32px",
+                        "gutter": "16px",
+                        "row_height": "48px",
+                        "element-gap": "8px",
+                        "sidebar_width": "72px",
+                        "element_gap": "8px"
+                    },
+                    "fontFamily": {
+                        "label-caps": [
+                            "Space Grotesk"
+                        ],
+                        "body-lg": [
+                            "Space Grotesk"
+                        ],
+                        "table-cell": [
+                            "Space Grotesk"
+                        ],
+                        "rating-digit": [
+                            "Space Grotesk"
+                        ],
+                        "h1": [
+                            "Space Grotesk"
+                        ],
+                        "h2": [
+                            "Space Grotesk"
+                        ],
+                        "body-md": [
+                            "Space Grotesk"
+                        ]
+                    },
+                    "fontSize": {
+                        "label-caps": [
+                            "11px",
+                            {
+                                "lineHeight": "1",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "body-lg": [
+                            "16px",
+                            {
+                                "lineHeight": "1.5",
+                                "fontWeight": "400"
+                            }
+                        ],
+                        "table-cell": [
+                            "13px",
+                            {
+                                "lineHeight": "1",
+                                "fontWeight": "500"
+                            }
+                        ],
+                        "rating-digit": [
+                            "12px",
+                            {
+                                "lineHeight": "1",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "h1": [
+                            "32px",
+                            {
+                                "lineHeight": "1.2",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "600"
+                            }
+                        ],
+                        "h2": [
+                            "24px",
+                            {
+                                "lineHeight": "1.2",
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "600"
+                            }
+                        ],
+                        "body-md": [
+                            "14px",
+                            {
+                                "lineHeight": "1.5",
+                                "fontWeight": "400"
+                            }
+                        ]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B0E0D;
+            /* background */
+            color: #e4e2e0;
+            /* on-background */
+        }
+    </style>
+</head>
+
+<body class="font-body-md text-body-md bg-background text-on-background min-h-screen overflow-x-hidden">
+    <!-- SideNavBar -->
+    <nav
+        class="bg-surface-lowest dark:bg-surface-lowest fixed left-0 top-0 h-full w-[72px] border-r border-outline flex flex-col items-center py-8 gap-gutter z-50">
+        <div class="mb-8">
+            <span class="font-h2 text-h2 text-primary-fixed tracking-tighter">APEX</span>
+        </div>
+        <ul class="flex flex-col gap-4 w-full">
+            <li class="w-full flex justify-center">
+                <a class="flex flex-col items-center justify-center p-2 text-status-neutral hover:bg-surface-container-highest hover:text-on-surface transition-colors duration-200 ease-in-out rounded"
+                    href="#">
+                    <span class="material-symbols-outlined mb-1"
+                        style="font-variation-settings: 'FILL' 0;">dashboard</span>
+                    <span class="font-label-caps text-label-caps">Dashboard</span>
+                </a>
+            </li>
+            <li class="w-full flex justify-center">
+                <a aria-current="page"
+                    class="flex flex-col items-center justify-center p-2 text-primary-fixed border-l-4 border-primary-fixed bg-neon-ping-low-opacity hover:bg-surface-container-highest hover:text-on-surface transition-colors duration-200 ease-in-out w-full"
+                    href="#">
+                    <span class="material-symbols-outlined mb-1"
+                        style="font-variation-settings: 'FILL' 1;">groups</span>
+                    <span class="font-label-caps text-label-caps">Squad</span>
+                </a>
+            </li>
+            <li class="w-full flex justify-center">
+                <a class="flex flex-col items-center justify-center p-2 text-status-neutral hover:bg-surface-container-highest hover:text-on-surface transition-colors duration-200 ease-in-out rounded"
+                    href="#">
+                    <span class="material-symbols-outlined mb-1"
+                        style="font-variation-settings: 'FILL' 0;">strategy</span>
+                    <span class="font-label-caps text-label-caps">Tactics</span>
+                </a>
+            </li>
+            <li class="w-full flex justify-center">
+                <a class="flex flex-col items-center justify-center p-2 text-status-neutral hover:bg-surface-container-highest hover:text-on-surface transition-colors duration-200 ease-in-out rounded"
+                    href="#">
+                    <span class="material-symbols-outlined mb-1"
+                        style="font-variation-settings: 'FILL' 0;">search_insights</span>
+                    <span class="font-label-caps text-label-caps">Scouting</span>
+                </a>
+            </li>
+            <li class="w-full flex justify-center mt-auto">
+                <a class="flex flex-col items-center justify-center p-2 text-status-neutral hover:bg-surface-container-highest hover:text-on-surface transition-colors duration-200 ease-in-out rounded"
+                    href="#">
+                    <span class="material-symbols-outlined mb-1"
+                        style="font-variation-settings: 'FILL' 0;">settings</span>
+                    <span class="font-label-caps text-label-caps">Settings</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <!-- TopAppBar -->
+    <header
+        class="bg-surface-container dark:bg-surface-container fixed top-0 right-0 w-[calc(100%-72px)] h-[48px] border-b border-outline flex justify-between items-center px-container-padding z-40">
+        <div class="flex items-center">
+            <span class="font-h2 text-h2 text-primary-fixed mr-6">APEX</span>
+            <div class="relative w-64">
+                <span
+                    class="material-symbols-outlined absolute left-3 top-1/2 transform -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+                <input
+                    class="w-full bg-surface-highest text-on-surface border-none rounded pl-9 pr-3 py-1.5 focus:ring-1 focus:ring-primary-fixed focus:outline-none font-body-md text-body-md transition-colors duration-150 ease-linear"
+                    placeholder="Search..." type="text" />
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button
+                class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors duration-150 ease-linear flex items-center justify-center">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+            </button>
+            <button
+                class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors duration-150 ease-linear flex items-center justify-center">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">account_circle</span>
+            </button>
+        </div>
+    </header>
+    <!-- Main Content -->
+    <main class="ml-sidebar-width pt-[48px] p-container-padding min-h-screen">
+        <div class="mb-8">
+            <h1 class="font-h1 text-h1 text-on-surface">Squad Hub</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant mt-1">First Team Overview &amp; Strategic
+                Recruitment</p>
+        </div>
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-gutter">
+            <!-- Column 1: Overview & Tactics -->
+            <div class="xl:col-span-1 flex flex-col gap-gutter">
+                <!-- Squad Overview Card -->
+                <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col h-full">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="font-h2 text-h2 text-on-surface">Squad Overview</h2>
+                        <span class="material-symbols-outlined text-primary-fixed">groups</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-8 flex-grow">
+                        <div class="bg-surface-highest p-4 rounded flex flex-col items-center justify-center">
+                            <span class="font-label-caps text-label-caps text-on-surface-variant mb-2 uppercase">Total
+                                Players</span>
+                            <span class="font-h1 text-h1 text-on-surface">24</span>
+                        </div>
+                        <div class="bg-surface-highest p-4 rounded flex flex-col items-center justify-center">
+                            <span class="font-label-caps text-label-caps text-on-surface-variant mb-2 uppercase">Avg
+                                Age</span>
+                            <span class="font-h1 text-h1 text-on-surface">26.4</span>
+                        </div>
+                        <div
+                            class="bg-surface-highest p-4 rounded flex flex-col items-center justify-center col-span-2">
+                            <div class="flex justify-between w-full mb-2">
+                                <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Fit
+                                    Squad %</span>
+                                <span class="font-label-caps text-label-caps text-status-positive uppercase">92%</span>
+                            </div>
+                            <div class="w-full bg-surface-container-high rounded-full h-2">
+                                <div class="bg-status-positive h-2 rounded-full" style="width: 92%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button
+                        class="w-full bg-primary-fixed text-on-primary-fixed font-table-cell text-table-cell py-3 rounded hover:bg-primary-fixed-dim transition-colors mt-auto font-bold uppercase tracking-wide">
+                        View Full Roster
+                    </button>
+                </div>
+                <!-- Tactics Card -->
+                <div class="bg-surface-container border border-outline rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="font-h2 text-h2 text-on-surface">Current Tactics</h2>
+                        <span class="material-symbols-outlined text-status-neutral">strategy</span>
+                    </div>
+                    <div
+                        class="flex items-center justify-center bg-surface-highest rounded h-32 mb-6 border border-outline-variant relative overflow-hidden">
+                        <!-- Simplified Tactical Pitch background -->
+                        <div class="absolute inset-0 opacity-20"
+                            style="background-image: repeating-linear-gradient(0deg, transparent, transparent 19px, #242928 19px, #242928 20px);">
+                        </div>
+                        <div class="z-10 text-center">
+                            <span
+                                class="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-1">Primary
+                                Formation</span>
+                            <span class="font-h1 text-h1 text-primary-fixed">4-3-3</span>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label
+                            class="block font-label-caps text-label-caps text-on-surface-variant uppercase mb-2">Preferred
+                            Starting XI</label>
+                        <div
+                            class="flex items-center justify-between bg-surface-highest border border-outline-variant rounded p-3 cursor-pointer hover:border-primary-fixed transition-colors">
+                            <span class="font-body-md text-body-md text-on-surface">Balanced 4-3-3</span>
+                            <span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+                        </div>
+                    </div>
+                    <button
+                        class="w-full flex items-center justify-center gap-2 bg-neon-ping-low-opacity border border-primary-fixed/30 text-primary-fixed font-table-cell text-table-cell py-3 rounded hover:bg-neon-ping-low-opacity/30 transition-colors mb-4 font-bold uppercase tracking-wide">
+                        <span class="material-symbols-outlined text-sm">auto_fix_high</span>
+                        Run Lineup Optimizer
+                    </button>
+                    <button
+                        class="w-full border border-outline-variant text-on-surface font-table-cell text-table-cell py-3 rounded hover:bg-surface-highest transition-colors font-bold uppercase tracking-wide">
+                        Manage Tactics
+                    </button>
+                </div>
+            </div>
+            <!-- Column 2 & 3: Recruitment Pane -->
+            <div class="xl:col-span-2">
+                <div class="bg-surface-container border border-outline rounded-lg p-6 h-full flex flex-col">
+                    <div class="flex items-center justify-between mb-6 border-b border-outline pb-4">
+                        <div>
+                            <h2 class="font-h2 text-h2 text-on-surface">Recruitment &amp; Upgrades</h2>
+                            <p class="font-label-caps text-label-caps text-on-surface-variant mt-1 uppercase">Top
+                                Positional Needs</p>
+                        </div>
+                        <span class="material-symbols-outlined text-primary-fixed">target</span>
+                    </div>
+                    <div class="flex flex-col gap-4 flex-grow">
+                        <!-- Target 1 -->
+                        <div
+                            class="bg-surface-highest rounded border border-outline p-4 hover:bg-[#1A1F1E] transition-colors group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <span
+                                        class="bg-error-container text-on-error-container font-label-caps text-label-caps px-2 py-1 rounded">ST</span>
+                                    <span class="font-table-cell text-table-cell text-on-surface">Critical Need</span>
+                                </div>
+                                <span
+                                    class="material-symbols-outlined text-status-neutral group-hover:text-primary-fixed transition-colors">arrow_forward</span>
+                            </div>
+                            <div
+                                class="flex items-center gap-4 bg-surface-container rounded p-3 border border-outline-variant">
+                                <div
+                                    class="w-12 h-12 rounded bg-surface-lowest border border-outline flex items-center justify-center overflow-hidden">
+                                    <span
+                                        class="material-symbols-outlined text-on-surface-variant text-2xl">person</span>
+                                </div>
+                                <div>
+                                    <div class="font-body-lg text-body-lg text-primary-fixed font-semibold">V. Gyökeres
+                                    </div>
+                                    <div class="font-label-caps text-label-caps text-on-surface-variant uppercase mt-1">
+                                        Sporting CP • 25y • €65M Est.</div>
+                                </div>
+                                <div class="ml-auto text-right">
+                                    <div
+                                        class="font-rating-digit text-rating-digit text-on-surface bg-neon-ping-low-opacity px-2 py-1 rounded border border-primary-fixed">
+                                        94 Match</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Target 2 -->
+                        <div
+                            class="bg-surface-highest rounded border border-outline p-4 hover:bg-[#1A1F1E] transition-colors group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <span
+                                        class="bg-secondary-container text-on-secondary-container font-label-caps text-label-caps px-2 py-1 rounded">LB</span>
+                                    <span class="font-table-cell text-table-cell text-on-surface">High Priority</span>
+                                </div>
+                                <span
+                                    class="material-symbols-outlined text-status-neutral group-hover:text-primary-fixed transition-colors">arrow_forward</span>
+                            </div>
+                            <div
+                                class="flex items-center gap-4 bg-surface-container rounded p-3 border border-outline-variant">
+                                <div
+                                    class="w-12 h-12 rounded bg-surface-lowest border border-outline flex items-center justify-center overflow-hidden">
+                                    <span
+                                        class="material-symbols-outlined text-on-surface-variant text-2xl">person</span>
+                                </div>
+                                <div>
+                                    <div class="font-body-lg text-body-lg text-primary-fixed font-semibold">A. Davies
+                                    </div>
+                                    <div class="font-label-caps text-label-caps text-on-surface-variant uppercase mt-1">
+                                        Bayern Mun. • 23y • €70M Est.</div>
+                                </div>
+                                <div class="ml-auto text-right">
+                                    <div
+                                        class="font-rating-digit text-rating-digit text-on-surface bg-neon-ping-low-opacity px-2 py-1 rounded border border-primary-fixed">
+                                        89 Match</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Target 3 -->
+                        <div
+                            class="bg-surface-highest rounded border border-outline p-4 hover:bg-[#1A1F1E] transition-colors group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <span
+                                        class="bg-secondary-container text-on-secondary-container font-label-caps text-label-caps px-2 py-1 rounded">CM</span>
+                                    <span class="font-table-cell text-table-cell text-on-surface">Depth Required</span>
+                                </div>
+                                <span
+                                    class="material-symbols-outlined text-status-neutral group-hover:text-primary-fixed transition-colors">arrow_forward</span>
+                            </div>
+                            <div
+                                class="flex items-center gap-4 bg-surface-container rounded p-3 border border-outline-variant">
+                                <div
+                                    class="w-12 h-12 rounded bg-surface-lowest border border-outline flex items-center justify-center overflow-hidden">
+                                    <span
+                                        class="material-symbols-outlined text-on-surface-variant text-2xl">person</span>
+                                </div>
+                                <div>
+                                    <div class="font-body-lg text-body-lg text-primary-fixed font-semibold">M. Zubimendi
+                                    </div>
+                                    <div class="font-label-caps text-label-caps text-on-surface-variant uppercase mt-1">
+                                        Real Sociedad • 25y • €60M Est.</div>
+                                </div>
+                                <div class="ml-auto text-right">
+                                    <div
+                                        class="font-rating-digit text-rating-digit text-on-surface bg-neon-ping-low-opacity px-2 py-1 rounded border border-primary-fixed">
+                                        85 Match</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
