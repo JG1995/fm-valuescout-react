@@ -74,6 +74,8 @@ function classifyGap(gap: number): { label: string; className: string } {
 interface PositionArch {
   ipArch: string | null;
   ipPhase: string | null;
+  ipPosition: string;
+  oopPosition: string;
   opArch: string | null;
   opPhase: string | null;
 }
@@ -93,6 +95,8 @@ function buildPositionArchMap(tactic: Tactic): Map<string, PositionArch> {
     map.set(pos, {
       ipArch: ip?.name ?? null,
       ipPhase: ip?.phase ?? null,
+      ipPosition: node.in_possession.resolved_position,
+      oopPosition: node.out_of_possession.resolved_position,
       opArch: op?.name ?? null,
       opPhase: op?.phase ?? null,
     });
@@ -589,7 +593,11 @@ export function SquadHubPage() {
           : null;
       setSelectedIP(ip);
       setSelectedOP(op);
-      setSelectedPositions([position]);
+      const positions = [arch.ipPosition];
+      if (arch.oopPosition && arch.oopPosition !== arch.ipPosition) {
+        positions.push(arch.oopPosition);
+      }
+      setSelectedPositions(positions);
       navigate("/transfers");
     },
     [
