@@ -180,8 +180,16 @@ pub async fn import_csv(
             .map_err(|e| format!("Derived metrics: {e}"))?;
         app_handle.emit("import-progress", 55).ok();
 
-        let percentiles_by_position =
+        let mut percentiles_by_position =
             compute_percentiles_by_position(&merged, DEFAULT_INVERT_COLUMNS);
+        let pos_keys: Vec<String> = percentiles_by_position.keys().cloned().collect();
+        for pos in pos_keys {
+            if let Some(batch) = percentiles_by_position.remove(&pos) {
+                let enriched = compute_derived_metrics(&batch, &custom_metrics)
+                    .map_err(|e| format!("Derived metrics for {pos}: {e}"))?;
+                percentiles_by_position.insert(pos, enriched);
+            }
+        }
         app_handle.emit("import-progress", 70).ok();
 
         let archetype_scores =
