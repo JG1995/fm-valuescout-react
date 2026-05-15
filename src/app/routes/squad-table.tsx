@@ -2,6 +2,7 @@ import { AlertCircle, Crosshair, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { MetricPickerModal } from "@/features/archetype-editor/components/metric-picker-modal";
+import { ArchetypeIndicator } from "@/features/scouting-view/components/archetype-indicator";
 import { ArchetypePickerModal } from "@/features/scouting-view/components/archetype-picker-modal";
 import PlayerTable from "@/features/scouting-view/components/player-table";
 import { ViewLoadPopover } from "@/features/scouting-view/components/view-load-popover";
@@ -13,25 +14,6 @@ import { useDualRoleScores } from "@/features/scouting-view/hooks/use-dual-role-
 import type { ScoutingView as ScoutingViewType } from "@/features/scouting-view/types/views";
 import { getAvailableMetrics } from "@/lib/tauri";
 import { useScoutingStore } from "@/stores/scouting-store";
-
-function buildPickerLabel(
-  ipPositions: string[],
-  oopPositions: string[],
-  selectedIP: { name: string } | null,
-  selectedOP: { name: string } | null
-): string {
-  const allPositions = [...new Set([...ipPositions, ...oopPositions])];
-  if (allPositions.length === 0) {
-    return "Select Archetypes";
-  }
-  const posLabel = allPositions.join(", ");
-  const ipLabel = selectedIP?.name ?? "None";
-  const opLabel = selectedOP?.name ?? "None";
-  if (!(selectedIP || selectedOP)) {
-    return `${posLabel} — No Archetype`;
-  }
-  return `${posLabel} — IP: ${ipLabel}, OOP: ${opLabel}`;
-}
 
 export function SquadTablePage() {
   const {
@@ -164,13 +146,6 @@ export function SquadTablePage() {
 
   const hasSelection = !!(selectedIP || selectedOP);
 
-  const pickerLabel = buildPickerLabel(
-    ipPositions,
-    oopPositions,
-    selectedIP,
-    selectedOP
-  );
-
   return (
     <div className="flex h-full flex-col overflow-hidden p-6">
       <div className="flex justify-between gap-6">
@@ -185,14 +160,19 @@ export function SquadTablePage() {
           </h1>
 
           {hasSelection && (
-            <div className="mt-6">
-              <button
-                className="rounded-md border border-[#242928] bg-[#1A1F1E] px-4 py-2 font-bold text-[#849585] text-xs uppercase tracking-widest transition-colors hover:border-[#849585] hover:text-[#E1E3E1]"
+            <div className="mt-6 flex gap-2">
+              <ArchetypeIndicator
+                archetypeName={selectedIP?.name ?? null}
                 onClick={() => setArchetypePickerOpen(true)}
-                type="button"
-              >
-                {pickerLabel}
-              </button>
+                phaseLabel="IP"
+                positions={ipPositions}
+              />
+              <ArchetypeIndicator
+                archetypeName={selectedOP?.name ?? null}
+                onClick={() => setArchetypePickerOpen(true)}
+                phaseLabel="OOP"
+                positions={oopPositions}
+              />
             </div>
           )}
         </div>

@@ -1,3 +1,4 @@
+export { ArchetypeIndicator } from "./archetype-indicator";
 export { ArchetypePickerModal } from "./archetype-picker-modal";
 export type { ArchetypeSelectorProps } from "./archetype-selector";
 export { ArchetypeSelector } from "./archetype-selector";

@@ -1,6 +1,7 @@
 import { Crosshair } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ArchetypeIndicator,
   ArchetypePickerModal,
   ColumnPicker,
   PlayerTable,
@@ -14,25 +15,6 @@ import {
 import type { ScoutingView as ScoutingViewType } from "@/features/scouting-view/types/views";
 import { getAvailableMetrics } from "@/lib/tauri";
 import { useScoutingStore } from "@/stores/scouting-store";
-
-function buildPickerLabel(
-  ipPositions: string[],
-  oopPositions: string[],
-  selectedIP: { name: string } | null,
-  selectedOP: { name: string } | null
-): string {
-  const allPositions = [...new Set([...ipPositions, ...oopPositions])];
-  if (allPositions.length === 0) {
-    return "Select Archetypes";
-  }
-  const posLabel = allPositions.join(", ");
-  const ipLabel = selectedIP?.name ?? "None";
-  const opLabel = selectedOP?.name ?? "None";
-  if (!(selectedIP || selectedOP)) {
-    return `${posLabel} — No Archetype`;
-  }
-  return `${posLabel} — IP: ${ipLabel}, OOP: ${opLabel}`;
-}
 
 export default function ScoutingView() {
   const {
@@ -117,12 +99,7 @@ export default function ScoutingView() {
   const disabled = archetypeStatus === "loading" || ipOptions.length === 0;
   const hasSelection = !!(selectedIP || selectedOP);
 
-  const pickerLabel = buildPickerLabel(
-    ipPositions,
-    oopPositions,
-    selectedIP,
-    selectedOP
-  );
+  const openPicker = useCallback(() => setArchetypePickerOpen(true), []);
 
   return (
     <div className="flex h-full flex-col">
@@ -132,14 +109,18 @@ export default function ScoutingView() {
 
       {hasSelection && (
         <div className="flex flex-wrap items-end gap-3 px-8 py-4">
-          <button
-            className="rounded-md border border-[#242928] bg-[#1A1F1E] px-4 py-2 font-bold text-[#849585] text-xs uppercase tracking-widest transition-colors hover:border-[#849585] hover:text-[#E1E3E1] disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={disabled}
-            onClick={() => setArchetypePickerOpen(true)}
-            type="button"
-          >
-            {pickerLabel}
-          </button>
+          <ArchetypeIndicator
+            archetypeName={selectedIP?.name ?? null}
+            onClick={openPicker}
+            phaseLabel="IP"
+            positions={ipPositions}
+          />
+          <ArchetypeIndicator
+            archetypeName={selectedOP?.name ?? null}
+            onClick={openPicker}
+            phaseLabel="OOP"
+            positions={oopPositions}
+          />
 
           <ColumnPicker
             allMetrics={availableMetrics}

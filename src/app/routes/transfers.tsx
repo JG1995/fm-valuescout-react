@@ -2,6 +2,7 @@ import { AlertCircle, Crosshair, Loader2, Search, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MetricPickerModal } from "@/features/archetype-editor/components/metric-picker-modal";
 import { useDirectImport } from "@/features/import-csv/hooks/use-direct-import";
+import { ArchetypeIndicator } from "@/features/scouting-view/components/archetype-indicator";
 import { ArchetypePickerModal } from "@/features/scouting-view/components/archetype-picker-modal";
 import PlayerTable from "@/features/scouting-view/components/player-table";
 import { ViewLoadPopover } from "@/features/scouting-view/components/view-load-popover";
@@ -79,25 +80,6 @@ function TransfersEmptyState({ onImported }: { onImported: () => void }) {
       </div>
     </div>
   );
-}
-
-function buildPickerLabel(
-  ipPositions: string[],
-  oopPositions: string[],
-  selectedIP: { name: string } | null,
-  selectedOP: { name: string } | null
-): string {
-  const allPositions = [...new Set([...ipPositions, ...oopPositions])];
-  if (allPositions.length === 0) {
-    return "Select Archetypes";
-  }
-  const posLabel = allPositions.join(", ");
-  const ipLabel = selectedIP?.name ?? "None";
-  const opLabel = selectedOP?.name ?? "None";
-  if (!(selectedIP || selectedOP)) {
-    return `${posLabel} — No Archetype`;
-  }
-  return `${posLabel} — IP: ${ipLabel}, OOP: ${opLabel}`;
 }
 
 export function TransfersPage() {
@@ -235,13 +217,6 @@ export function TransfersPage() {
 
   const hasSelection = !!(selectedIP || selectedOP);
 
-  const pickerLabel = buildPickerLabel(
-    ipPositions,
-    oopPositions,
-    selectedIP,
-    selectedOP
-  );
-
   if (dataStatusLoading) {
     return (
       <div className="flex h-full items-center justify-center p-6">
@@ -263,14 +238,19 @@ export function TransfersPage() {
           </h1>
 
           {hasSelection && (
-            <div className="mt-6">
-              <button
-                className="rounded-md border border-[#242928] bg-[#1A1F1E] px-4 py-2 font-bold text-[#849585] text-xs uppercase tracking-widest transition-colors hover:border-[#849585] hover:text-[#E1E3E1]"
+            <div className="mt-6 flex gap-2">
+              <ArchetypeIndicator
+                archetypeName={selectedIP?.name ?? null}
                 onClick={() => setArchetypePickerOpen(true)}
-                type="button"
-              >
-                {pickerLabel}
-              </button>
+                phaseLabel="IP"
+                positions={ipPositions}
+              />
+              <ArchetypeIndicator
+                archetypeName={selectedOP?.name ?? null}
+                onClick={() => setArchetypePickerOpen(true)}
+                phaseLabel="OOP"
+                positions={oopPositions}
+              />
             </div>
           )}
         </div>
