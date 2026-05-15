@@ -1,5 +1,6 @@
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Loader2, Search, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useDirectImport } from "@/features/import-csv/hooks/use-direct-import";
 import { ArchetypeSelector } from "@/features/scouting-view/components/archetype-selector";
 import { ColumnPicker } from "@/features/scouting-view/components/column-picker";
 import PlayerTable from "@/features/scouting-view/components/player-table";
@@ -9,8 +10,75 @@ import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
 import { useBlendedScores } from "@/features/scouting-view/hooks/use-blended-scores";
 import { useDualRoleScores } from "@/features/scouting-view/hooks/use-dual-role-scores";
 import type { ScoutingView as ScoutingViewType } from "@/features/scouting-view/types/views";
-import { getAvailableMetrics } from "@/lib/tauri";
+import { getAvailableMetrics, getDataStatus } from "@/lib/tauri";
+import type { DataStatus } from "@/lib/types";
 import { useScoutingStore } from "@/stores/scouting-store";
+
+function TransfersEmptyState({ onImported }: { onImported: () => void }) {
+  const { status, progress, errorMessage, start, reset } =
+    useDirectImport("scouting");
+
+  useEffect(() => {
+    if (status === "success") {
+      onImported();
+      reset();
+    }
+  }, [status, onImported, reset]);
+
+  const isBusy = status === "picking" || status === "importing";
+
+  return (
+    <div className="flex h-full flex-col items-center justify-center p-6">
+      <div className="flex flex-col items-center justify-center gap-4 rounded-lg border border-[#242928] bg-[#191c1b] p-12">
+        <Search className="h-12 w-12 text-[#B9CBB9]" />
+        <div className="text-center">
+          <p className="font-semibold text-[#E1E3E1] text-lg">
+            No scouting data found
+          </p>
+          <p className="mt-1 text-[#B9CBB9] text-sm">
+            Import your scouting CSV to start analyzing players.
+          </p>
+
+          {status !== "importing" && (
+            <button
+              className="mt-4 rounded-md bg-[#00FF88] px-4 py-2 font-semibold text-black text-sm transition-opacity hover:opacity-90"
+              disabled={isBusy}
+              onClick={start}
+              type="button"
+            >
+              <span className="flex items-center gap-2">
+                <Upload className="h-4 w-4" />
+                Upload Scouting CSV
+              </span>
+            </button>
+          )}
+
+          {status === "importing" && (
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center justify-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin text-[#00FF88]" />
+                <span className="text-[#B9CBB9] text-sm">Importing…</span>
+              </div>
+              <div className="h-1 w-full overflow-hidden rounded-full bg-[#242928]">
+                <div
+                  className="h-full rounded-full bg-[#00FF88] transition-all duration-300"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {status === "error" && (
+            <div className="mt-4 flex items-start gap-2 rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4 text-left">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF4D4D]" />
+              <p className="text-[#E1E3E1] text-sm">{errorMessage}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function TransfersPage() {
   const {
@@ -38,6 +106,19 @@ export function TransfersPage() {
   const loadSavedViews = useScoutingStore((s) => s.loadSavedViews);
 
   const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
+  const [dataStatus, setDataStatus] = useState<DataStatus | null>(null);
+  const [dataStatusLoading, setDataStatusLoading] = useState(true);
+
+  const loadDataStatus = useCallback(async () => {
+    setDataStatusLoading(true);
+    const s = await getDataStatus();
+    setDataStatus(s);
+    setDataStatusLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadDataStatus();
+  }, [loadDataStatus]);
 
   useEffect(() => {
     getAvailableMetrics()
@@ -96,6 +177,18 @@ export function TransfersPage() {
   const podiumName = [selectedIP?.label, selectedOP?.label]
     .filter(Boolean)
     .join(" / ");
+
+  if (dataStatusLoading) {
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <Loader2 className="h-6 w-6 animate-spin text-[#00FF88]" />
+      </div>
+    );
+  }
+
+  if (dataStatus && !dataStatus.has_scouting) {
+    return <TransfersEmptyState onImported={loadDataStatus} />;
+  }
 
   return (
     <div className="flex h-full flex-col overflow-hidden p-6">

@@ -1,5 +1,6 @@
 pub mod archetypes;
 pub mod custom_metrics;
+pub mod data_status;
 pub mod import;
 pub mod lineup;
 pub mod lineup_data;

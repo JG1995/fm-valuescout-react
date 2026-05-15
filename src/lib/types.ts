@@ -1,3 +1,11 @@
+export interface DataStatus {
+  has_scouting: boolean;
+  has_squad: boolean;
+  scouting_count: number;
+  squad_avg_age: number | null;
+  squad_count: number;
+}
+
 export interface ImportResponse {
   player_count: number;
 }

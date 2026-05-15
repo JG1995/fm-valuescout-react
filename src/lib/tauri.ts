@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   Archetype,
   CustomMetric,
+  DataStatus,
   ImportResponse,
   OptimizedLineup,
   PlayerProfile,
@@ -16,6 +17,10 @@ export function importCsv(
   sourceType: "scouting" | "squad"
 ): Promise<ImportResponse> {
   return invoke<ImportResponse>("import_csv", { path, sourceType });
+}
+
+export function getDataStatus(): Promise<DataStatus> {
+  return invoke<DataStatus>("get_data_status");
 }
 
 export function getRoleScores(params: {
