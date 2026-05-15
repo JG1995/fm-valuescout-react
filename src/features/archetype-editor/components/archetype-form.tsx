@@ -105,105 +105,109 @@ export function ArchetypeForm({
         </div>
       </div>
 
-      <div>
-        <span className="mb-1.5 block font-bold text-[#849585] text-[11px] uppercase tracking-widest">
-          Eligible Positions
-          {form.positions.length > 0 && (
-            <span className="ml-2 font-normal text-[#849585]/60">
-              ({form.positions.length})
-            </span>
-          )}
-        </span>
-        <PositionPitch
-          onTogglePosition={(pos) => {
-            if (form.positions.includes(pos)) {
-              update(
-                "positions",
-                form.positions.filter((p) => p !== pos)
-              );
-            } else {
-              update("positions", [...form.positions, pos]);
-            }
-          }}
-          selectedPositions={form.positions}
-        />
-      </div>
-
-      <div className="min-h-0 flex-1">
-        <span className="mb-1.5 block font-bold text-[#849585] text-[11px] uppercase tracking-widest">
-          Metrics
-          {form.metrics.length > 0 && (
-            <span className="ml-2 font-normal text-[#849585]/60">
-              ({form.metrics.length})
-            </span>
-          )}
-        </span>
-
-        <div className="space-y-1.5">
-          {form.metrics.map((m, i) => (
-            <MetricWeightRow
-              key={m.metric_name}
-              metricName={m.metric_name}
-              onRemove={() => handleRemoveMetric(i)}
-              onWeightChange={(w) => handleMetricWeight(i, w)}
-              totalWeight={totalWeight}
-              weight={m.weight}
-            />
-          ))}
+      <div className="flex min-h-0 flex-1 gap-6">
+        <div className="flex w-72 shrink-0 flex-col">
+          <span className="mb-1.5 block font-bold text-[#849585] text-[11px] uppercase tracking-widest">
+            Eligible Positions
+            {form.positions.length > 0 && (
+              <span className="ml-2 font-normal text-[#849585]/60">
+                ({form.positions.length})
+              </span>
+            )}
+          </span>
+          <PositionPitch
+            onTogglePosition={(pos) => {
+              if (form.positions.includes(pos)) {
+                update(
+                  "positions",
+                  form.positions.filter((p) => p !== pos)
+                );
+              } else {
+                update("positions", [...form.positions, pos]);
+              }
+            }}
+            selectedPositions={form.positions}
+          />
         </div>
 
-        {form.metrics.length === 0 && (
-          <p className="py-8 text-center text-[#849585] text-sm">
-            No metrics selected yet
-          </p>
-        )}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <span className="mb-1.5 block font-bold text-[#849585] text-[11px] uppercase tracking-widest">
+            Metrics
+            {form.metrics.length > 0 && (
+              <span className="ml-2 font-normal text-[#849585]/60">
+                ({form.metrics.length})
+              </span>
+            )}
+          </span>
 
-        <button
-          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md border border-[#242928] border-dashed px-3 py-2.5 text-[#849585] text-sm transition-colors hover:border-[#00FF88]/30 hover:text-[#00FF88]"
-          onClick={onAddMetric}
-          type="button"
-        >
-          <Plus className="size-4" />
-          Add Metric
-        </button>
-      </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="space-y-1.5">
+              {form.metrics.map((m, i) => (
+                <MetricWeightRow
+                  key={m.metric_name}
+                  metricName={m.metric_name}
+                  onRemove={() => handleRemoveMetric(i)}
+                  onWeightChange={(w) => handleMetricWeight(i, w)}
+                  totalWeight={totalWeight}
+                  weight={m.weight}
+                />
+              ))}
+            </div>
 
-      <div className="flex items-center gap-3 border-[#242928] border-t pt-4">
-        <button
-          className="rounded-md bg-[#00FF88] px-5 py-2 font-bold text-black text-xs uppercase tracking-widest transition-opacity hover:opacity-90 disabled:opacity-40"
-          disabled={!canSave}
-          onClick={onSave}
-          type="button"
-        >
-          {saveLabel}
-        </button>
+            {form.metrics.length === 0 && (
+              <p className="py-8 text-center text-[#849585] text-sm">
+                No metrics selected yet
+              </p>
+            )}
+          </div>
 
-        {editingId && (
           <button
-            className="rounded-md border border-[#242928] px-5 py-2 font-bold text-[#FF4D4D] text-xs uppercase tracking-widest transition-colors hover:bg-[#FF4D4D]/10"
-            onClick={onDelete}
+            className="mt-3 flex w-full shrink-0 items-center justify-center gap-1.5 rounded-md border border-[#242928] border-dashed px-3 py-2.5 text-[#849585] text-sm transition-colors hover:border-[#00FF88]/30 hover:text-[#00FF88]"
+            onClick={onAddMetric}
             type="button"
           >
-            Delete
+            <Plus className="size-4" />
+            Add Metric
           </button>
-        )}
 
-        {editingId && (
-          <button
-            className="ml-auto rounded-md px-3 py-2 text-[#849585] text-xs transition-colors hover:text-[#E1E3E1]"
-            onClick={() => {
-              onChange({
-                name: "",
-                phase: "",
-                positions: [],
-                metrics: [],
-              });
-            }}
-            type="button"
-          >
-            Reset
-          </button>
-        )}
+          <div className="flex shrink-0 items-center gap-3 border-[#242928] border-t pt-4">
+            <button
+              className="rounded-md bg-[#00FF88] px-5 py-2 font-bold text-black text-xs uppercase tracking-widest transition-opacity hover:opacity-90 disabled:opacity-40"
+              disabled={!canSave}
+              onClick={onSave}
+              type="button"
+            >
+              {saveLabel}
+            </button>
+
+            {editingId && (
+              <button
+                className="rounded-md border border-[#242928] px-5 py-2 font-bold text-[#FF4D4D] text-xs uppercase tracking-widest transition-colors hover:bg-[#FF4D4D]/10"
+                onClick={onDelete}
+                type="button"
+              >
+                Delete
+              </button>
+            )}
+
+            {editingId && (
+              <button
+                className="ml-auto rounded-md px-3 py-2 text-[#849585] text-xs transition-colors hover:text-[#E1E3E1]"
+                onClick={() => {
+                  onChange({
+                    name: "",
+                    phase: "",
+                    positions: [],
+                    metrics: [],
+                  });
+                }}
+                type="button"
+              >
+                Reset
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

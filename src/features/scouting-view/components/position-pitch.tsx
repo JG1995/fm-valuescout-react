@@ -36,9 +36,9 @@ export function PositionPitch({
   );
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden rounded-lg border border-[#242928] bg-[#111413]">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[#242928] bg-[#111413]">
       <button
-        className="flex flex-1 cursor-default items-center justify-center border-0 bg-[#0A1A0D] p-4"
+        className="flex min-h-0 flex-1 cursor-default items-center justify-center border-0 bg-[#0A1A0D] p-4"
         type="button"
       >
         <div className="relative aspect-[2/3] w-full max-w-xs border-2 border-[#242928]">
