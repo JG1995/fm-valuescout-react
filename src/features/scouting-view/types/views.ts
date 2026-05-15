@@ -7,12 +7,12 @@ export interface ScoutingView {
   displayColumns: string[] | null;
   id: string;
   name: string;
-  requireAllPositions: boolean;
 
   selectedIPName: string | null;
   selectedIPPhase: string | null;
   selectedOPName: string | null;
   selectedOPPhase: string | null;
+  selectedPositions: string[];
   sorting: SortingState;
 
   weight: number;

@@ -24,17 +24,17 @@ interface ScoutingState {
     op: ArchetypeOption | null
   ) => void;
   renameView: (id: string, newName: string) => void;
-  requireAllPositions: boolean;
   resetView: () => void;
   saveView: (name: string) => void;
   selectedIP: ArchetypeOption | null;
   selectedOP: ArchetypeOption | null;
+  selectedPositions: string[];
 
   setComparisonPool: (v: "position" | "all") => void;
   setDisplayColumns: (cols: string[] | null) => void;
-  setRequireAllPositions: (v: boolean) => void;
   setSelectedIP: (opt: ArchetypeOption | null) => void;
   setSelectedOP: (opt: ArchetypeOption | null) => void;
+  setSelectedPositions: (positions: string[]) => void;
   setSorting: (sorting: Updater<SortingState>) => void;
   setWeight: (w: number) => void;
   sorting: SortingState;
@@ -62,9 +62,9 @@ function computeWeight(
 
 export const useScoutingStore = create<ScoutingState>((set, get) => ({
   comparisonPool: "position",
-  requireAllPositions: false,
   selectedIP: null,
   selectedOP: null,
+  selectedPositions: [],
   sorting: [{ id: "quality_score", desc: true }],
   weight: 50,
   displayColumns: null,
@@ -90,15 +90,15 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
       isViewModified: false,
     })),
 
-  setComparisonPool: (comparisonPool) =>
+  setSelectedPositions: (selectedPositions) =>
     set((state) => ({
-      comparisonPool,
+      selectedPositions,
       isViewModified: !!state.activeViewId,
     })),
 
-  setRequireAllPositions: (requireAllPositions) =>
+  setComparisonPool: (comparisonPool) =>
     set((state) => ({
-      requireAllPositions,
+      comparisonPool,
       isViewModified: !!state.activeViewId,
     })),
 
@@ -135,7 +135,7 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
       createdAt: Date.now(),
       displayColumns: state.displayColumns,
       comparisonPool: state.comparisonPool,
-      requireAllPositions: state.requireAllPositions,
+      selectedPositions: state.selectedPositions,
       selectedIPName: state.selectedIP?.name ?? null,
       selectedIPPhase: state.selectedIP?.phase ?? null,
       selectedOPName: state.selectedOP?.name ?? null,
@@ -158,7 +158,7 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
       selectedOP: op,
       displayColumns: view.displayColumns,
       comparisonPool: view.comparisonPool,
-      requireAllPositions: view.requireAllPositions,
+      selectedPositions: view.selectedPositions ?? [],
       weight: view.weight ?? 50,
       sorting: view.sorting ?? [{ id: "quality_score", desc: true }],
       activeViewId: view.id,

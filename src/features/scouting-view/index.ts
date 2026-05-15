@@ -1,9 +1,11 @@
 export type { ArchetypeSelectorProps } from "./components";
 export {
+  ArchetypePickerModal,
   ArchetypeSelector,
   ColumnPicker,
   PlayerTable,
   Podium,
+  PositionPitch,
   ScoreBadge,
   ScoutingView,
   ViewManager,

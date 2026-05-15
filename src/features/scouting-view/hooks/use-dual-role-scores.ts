@@ -7,14 +7,14 @@ import type { PlayerRow } from "@/lib/types";
 export function useDualRoleScores({
   selectedIP,
   selectedOP,
+  selectedPositions,
   comparisonPool,
-  requireAllPositions,
   displayColumns,
 }: {
   selectedIP: ArchetypeOption | null;
   selectedOP: ArchetypeOption | null;
+  selectedPositions: string[];
   comparisonPool: string;
-  requireAllPositions: boolean;
   displayColumns: string[] | null;
 }) {
   const [playerData, setPlayerData] = useState<PlayerRow[]>([]);
@@ -25,6 +25,12 @@ export function useDualRoleScores({
   >("idle");
 
   useEffect(() => {
+    if (selectedPositions.length === 0) {
+      setPlayerData([]);
+      setFetchStatus("idle");
+      return;
+    }
+
     if (!(selectedIP || selectedOP)) {
       setPlayerData([]);
       setFetchStatus("idle");
@@ -51,13 +57,10 @@ export function useDualRoleScores({
       setError("");
 
       try {
-        const ipPositions = ip?.positions ?? [];
-        const opPositions = op?.positions ?? [];
-        const positions = [...new Set([...ipPositions, ...opPositions])];
         const buffer = await getDualRoleScores({
-          positions,
+          positions: selectedPositions,
           comparisonPool,
-          requireAllPositions,
+          requireAllPositions: false,
           ipArchetype: ip?.name,
           ipPhase: ip?.phase,
           opArchetype: op?.name,
@@ -90,8 +93,8 @@ export function useDualRoleScores({
   }, [
     selectedIP,
     selectedOP,
+    selectedPositions,
     comparisonPool,
-    requireAllPositions,
     displayColumns,
   ]);
 

@@ -1,8 +1,8 @@
-import { AlertCircle, Users } from "lucide-react";
+import { AlertCircle, Crosshair, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { MetricPickerModal } from "@/features/archetype-editor/components/metric-picker-modal";
-import { ArchetypeSelector } from "@/features/scouting-view/components/archetype-selector";
+import { ArchetypePickerModal } from "@/features/scouting-view/components/archetype-picker-modal";
 import PlayerTable from "@/features/scouting-view/components/player-table";
 import Podium from "@/features/scouting-view/components/podium";
 import { ViewLoadPopover } from "@/features/scouting-view/components/view-load-popover";
@@ -15,8 +15,26 @@ import type { ScoutingView as ScoutingViewType } from "@/features/scouting-view/
 import { getAvailableMetrics } from "@/lib/tauri";
 import { useScoutingStore } from "@/stores/scouting-store";
 
+function buildPickerLabel(
+  selectedPositions: string[],
+  selectedIP: { name: string } | null,
+  selectedOP: { name: string } | null
+): string {
+  if (selectedPositions.length === 0) {
+    return "Select Archetypes";
+  }
+  const posLabel = selectedPositions.join(", ");
+  const ipLabel = selectedIP?.name ?? "None";
+  const opLabel = selectedOP?.name ?? "None";
+  if (!(selectedIP || selectedOP)) {
+    return `${posLabel} — No Archetype`;
+  }
+  return `${posLabel} — IP: ${ipLabel}, OOP: ${opLabel}`;
+}
+
 export function SquadTablePage() {
   const {
+    archetypes,
     ipOptions,
     opOptions,
     status: archetypeStatus,
@@ -27,14 +45,12 @@ export function SquadTablePage() {
   const selectedOP = useScoutingStore((s) => s.selectedOP);
   const setSelectedIP = useScoutingStore((s) => s.setSelectedIP);
   const setSelectedOP = useScoutingStore((s) => s.setSelectedOP);
+  const selectedPositions = useScoutingStore((s) => s.selectedPositions);
+  const setSelectedPositions = useScoutingStore((s) => s.setSelectedPositions);
   const comparisonPool = useScoutingStore((s) => s.comparisonPool);
   const setComparisonPool = useScoutingStore((s) => s.setComparisonPool);
   const weight = useScoutingStore((s) => s.weight);
   const setWeight = useScoutingStore((s) => s.setWeight);
-  const requireAllPositions = useScoutingStore((s) => s.requireAllPositions);
-  const setRequireAllPositions = useScoutingStore(
-    (s) => s.setRequireAllPositions
-  );
   const displayColumns = useScoutingStore((s) => s.displayColumns);
   const setDisplayColumns = useScoutingStore((s) => s.setDisplayColumns);
   const loadView = useScoutingStore((s) => s.loadView);
@@ -48,6 +64,7 @@ export function SquadTablePage() {
   const [viewSaveOpen, setViewSaveOpen] = useState(false);
   const [viewLoadOpen, setViewLoadOpen] = useState(false);
   const [viewManageOpen, setViewManageOpen] = useState(false);
+  const [archetypePickerOpen, setArchetypePickerOpen] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
   const savedFlashTimer = useRef<ReturnType<typeof setTimeout>>(null);
   const navigate = useNavigate();
@@ -114,8 +131,8 @@ export function SquadTablePage() {
   } = useDualRoleScores({
     selectedIP,
     selectedOP,
+    selectedPositions,
     comparisonPool,
-    requireAllPositions,
     displayColumns,
   });
 
@@ -142,6 +159,14 @@ export function SquadTablePage() {
   const hasSquad =
     fetchStatus === "results" && blendedData.some((r) => r.source === 1);
 
+  const hasSelection = !!(selectedIP || selectedOP);
+
+  const pickerLabel = buildPickerLabel(
+    selectedPositions,
+    selectedIP,
+    selectedOP
+  );
+
   return (
     <div className="flex h-full flex-col overflow-hidden p-6">
       <div className="flex justify-between gap-6">
@@ -155,27 +180,17 @@ export function SquadTablePage() {
             )}
           </h1>
 
-          <ArchetypeSelector
-            comparisonPool={comparisonPool}
-            disabled={archetypeStatus === "loading"}
-            ipOptions={ipOptions}
-            onComparisonPoolToggle={() =>
-              setComparisonPool(
-                comparisonPool === "position" ? "all" : "position"
-              )
-            }
-            onIPChange={setSelectedIP}
-            onOPChange={setSelectedOP}
-            onRequireAllPositionsToggle={() =>
-              setRequireAllPositions(!requireAllPositions)
-            }
-            onWeightChange={setWeight}
-            opOptions={opOptions}
-            requireAllPositions={requireAllPositions}
-            selectedIP={selectedIP}
-            selectedOP={selectedOP}
-            weight={weight}
-          />
+          {hasSelection && (
+            <div className="mt-6">
+              <button
+                className="rounded-md border border-[#242928] bg-[#1A1F1E] px-4 py-2 font-bold text-[#849585] text-xs uppercase tracking-widest transition-colors hover:border-[#849585] hover:text-[#E1E3E1]"
+                onClick={() => setArchetypePickerOpen(true)}
+                type="button"
+              >
+                {pickerLabel}
+              </button>
+            </div>
+          )}
         </div>
 
         {fetchStatus === "results" && squadData.length > 0 && (
@@ -229,6 +244,29 @@ export function SquadTablePage() {
         <p className="mt-6 text-[#B9CBB9] text-sm">Loading player data…</p>
       )}
 
+      {!(hasSelection || searchLoading) && archetypeStatus !== "loading" && (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+          <div className="flex flex-col items-center justify-center gap-4 rounded-lg border border-[#242928] bg-[#191c1b] p-12">
+            <Crosshair className="h-12 w-12 text-[#B9CBB9]" />
+            <div className="text-center">
+              <p className="font-semibold text-[#E1E3E1] text-lg">
+                Select Archetypes
+              </p>
+              <p className="mt-1 text-[#B9CBB9] text-sm">
+                Choose positions and archetypes to analyze your squad.
+              </p>
+              <button
+                className="mt-4 rounded-md bg-[#00FF88] px-5 py-2.5 font-bold text-black text-xs uppercase tracking-widest transition-opacity hover:opacity-90"
+                onClick={() => setArchetypePickerOpen(true)}
+                type="button"
+              >
+                Select Archetypes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {fetchStatus === "results" && squadData.length > 0 && (
         <div className="mt-6 min-h-0 flex-1">
           <PlayerTable
@@ -242,7 +280,7 @@ export function SquadTablePage() {
         </div>
       )}
 
-      {hasSquad && squadData.length === 0 && (
+      {hasSquad && squadData.length === 0 && hasSelection && (
         <div className="mt-6 flex items-center gap-2 rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4">
           <AlertCircle className="h-5 w-5 text-[#FF4D4D]" />
           <p className="text-[#E1E3E1] text-sm">
@@ -250,6 +288,25 @@ export function SquadTablePage() {
           </p>
         </div>
       )}
+
+      <ArchetypePickerModal
+        archetypes={archetypes}
+        comparisonPool={comparisonPool}
+        onClose={() => setArchetypePickerOpen(false)}
+        onConfirm={(data) => {
+          setSelectedPositions(data.selectedPositions);
+          setSelectedIP(data.selectedIP);
+          setSelectedOP(data.selectedOP);
+          setWeight(data.weight);
+          setComparisonPool(data.comparisonPool);
+          setArchetypePickerOpen(false);
+        }}
+        open={archetypePickerOpen}
+        selectedIP={selectedIP}
+        selectedOP={selectedOP}
+        selectedPositions={selectedPositions}
+        weight={weight}
+      />
 
       <MetricPickerModal
         allMetrics={availableMetrics}
