@@ -52,7 +52,14 @@ export function ArchetypeSelector({
             const idx = Number(e.target.value);
             onIPChange(ipOptions[idx] ?? null);
           }}
-          value={selectedIP ? ipOptions.indexOf(selectedIP) : ""}
+          value={
+            selectedIP
+              ? ipOptions.findIndex(
+                  (o) =>
+                    o.name === selectedIP.name && o.phase === selectedIP.phase
+                )
+              : ""
+          }
         >
           <option value="">Select archetype</option>
           {ipOptions.map((o, i) => (
@@ -79,7 +86,14 @@ export function ArchetypeSelector({
             const idx = Number(e.target.value);
             onOPChange(opOptions[idx] ?? null);
           }}
-          value={selectedOP ? opOptions.indexOf(selectedOP) : ""}
+          value={
+            selectedOP
+              ? opOptions.findIndex(
+                  (o) =>
+                    o.name === selectedOP.name && o.phase === selectedOP.phase
+                )
+              : ""
+          }
         >
           <option value="">Select archetype</option>
           {opOptions.map((o, i) => (

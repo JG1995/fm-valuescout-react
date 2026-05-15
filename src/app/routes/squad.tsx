@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { ScoutingRequiredModal } from "@/features/import-csv/components/scouting-required-modal";
 import { useDirectImport } from "@/features/import-csv/hooks/use-direct-import";
+import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
 import { blendScores } from "@/features/scouting-view/utils/blending";
 import { TacticPickerDialog } from "@/features/squad/components/tactic-picker-dialog";
 import { deserializePlayerData } from "@/lib/arrow";
@@ -30,6 +31,7 @@ import type {
   SquadConfig,
   Tactic,
 } from "@/lib/types";
+import { useScoutingStore } from "@/stores/scouting-store";
 
 interface RecruitmentGap {
   gap: number;
@@ -283,12 +285,14 @@ function RecruitmentPanel({
   recruitmentError,
   selectedTactic,
   savedLineup,
+  onNavigateToScouting,
 }: {
   recruitmentData: RecruitmentGap[];
   recruitmentLoading: boolean;
   recruitmentError: string;
   selectedTactic: Tactic | null;
   savedLineup: SavedLineup | null;
+  onNavigateToScouting?: (position: string) => void;
 }) {
   return (
     <div className="flex h-full flex-col rounded-lg border border-[#242928] bg-[#191c1b] p-6">
@@ -377,7 +381,13 @@ function RecruitmentPanel({
                     +{gap.gap.toFixed(1)}
                   </span>
                 </div>
-                <ArrowRight className="h-4 w-4 text-[#849585] transition-colors group-hover:text-[#00FF88]" />
+                <button
+                  className="cursor-pointer"
+                  onClick={() => onNavigateToScouting?.(gap.position)}
+                  type="button"
+                >
+                  <ArrowRight className="h-4 w-4 text-[#849585] transition-colors group-hover:text-[#00FF88]" />
+                </button>
               </div>
 
               <div className="flex items-center gap-4 rounded border border-[#242928] bg-[#191c1b] p-3">
@@ -450,6 +460,10 @@ export function SquadHubPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dataStatus, setDataStatus] = useState<DataStatus | null>(null);
   const [dataStatusLoading, setDataStatusLoading] = useState(true);
+
+  const { ipOptions, opOptions } = useArchetypes();
+  const setSelectedIP = useScoutingStore((s) => s.setSelectedIP);
+  const setSelectedOP = useScoutingStore((s) => s.setSelectedOP);
 
   const loadDataStatus = useCallback(async () => {
     setDataStatusLoading(true);
@@ -537,6 +551,44 @@ export function SquadHubPage() {
     loadConfig();
     loadTactics();
   }, [loadConfig, loadTactics]);
+
+  const handleNavigateToScouting = useCallback(
+    (position: string) => {
+      if (!selectedTactic) {
+        return;
+      }
+      const posArchMap = buildPositionArchMap(selectedTactic);
+      const arch = posArchMap.get(position);
+      if (!arch) {
+        navigate("/transfers");
+        return;
+      }
+      const allOptions = [...ipOptions, ...opOptions];
+      const ip =
+        arch.ipArch && arch.ipPhase
+          ? (allOptions.find(
+              (o) => o.name === arch.ipArch && o.phase === arch.ipPhase
+            ) ?? null)
+          : null;
+      const op =
+        arch.opArch && arch.opPhase
+          ? (allOptions.find(
+              (o) => o.name === arch.opArch && o.phase === arch.opPhase
+            ) ?? null)
+          : null;
+      setSelectedIP(ip);
+      setSelectedOP(op);
+      navigate("/transfers");
+    },
+    [
+      selectedTactic,
+      ipOptions,
+      opOptions,
+      setSelectedIP,
+      setSelectedOP,
+      navigate,
+    ]
+  );
 
   if (dataStatusLoading) {
     return (
@@ -673,6 +725,7 @@ export function SquadHubPage() {
 
         <div className="xl:col-span-2">
           <RecruitmentPanel
+            onNavigateToScouting={handleNavigateToScouting}
             recruitmentData={recruitmentData}
             recruitmentError={recruitmentError}
             recruitmentLoading={recruitmentLoading}
