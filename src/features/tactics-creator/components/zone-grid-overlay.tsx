@@ -5,8 +5,8 @@ interface ZoneGridOverlayProps {
 }
 
 const ROW_LINES = [15, 35, 55, 75, 90] as const;
-const MAIN_COL_LINES = [33, 66] as const;
-const SUB_COL_LINES = [44, 56] as const;
+const MAIN_COL_LINES = [30, 70] as const;
+const SUB_COL_LINES = [43, 57] as const;
 
 export function ZoneGridOverlay({ activeZoneId }: ZoneGridOverlayProps) {
   const activeZone = activeZoneId

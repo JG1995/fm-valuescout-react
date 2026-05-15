@@ -2,18 +2,18 @@ import { useMemo } from "react";
 
 const POSITION_NODES: { pos: string; x: number; y: number }[] = [
   { pos: "GK", x: 50, y: 93 },
-  { pos: "D_L", x: 18, y: 82 },
+  { pos: "D_L", x: 15, y: 82 },
   { pos: "D_C", x: 50, y: 82 },
-  { pos: "D_R", x: 82, y: 82 },
-  { pos: "WB_L", x: 18, y: 65 },
+  { pos: "D_R", x: 85, y: 82 },
+  { pos: "WB_L", x: 15, y: 65 },
   { pos: "DM", x: 50, y: 65 },
-  { pos: "WB_R", x: 82, y: 65 },
-  { pos: "M_L", x: 18, y: 45 },
+  { pos: "WB_R", x: 85, y: 65 },
+  { pos: "M_L", x: 15, y: 45 },
   { pos: "M_C", x: 50, y: 45 },
-  { pos: "M_R", x: 82, y: 45 },
-  { pos: "AM_L", x: 18, y: 25 },
+  { pos: "M_R", x: 85, y: 45 },
+  { pos: "AM_L", x: 15, y: 25 },
   { pos: "AM_C", x: 50, y: 25 },
-  { pos: "AM_R", x: 82, y: 25 },
+  { pos: "AM_R", x: 85, y: 25 },
   { pos: "ST", x: 50, y: 8 },
 ];
 

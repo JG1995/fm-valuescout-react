@@ -54,46 +54,46 @@ pub fn resolve_pitch_position(x: f64, y: f64) -> String {
     let y = y.max(0.0).min(100.0);
 
     if y < 15.0 {
-        if x < 33.0 {
+        if x < 30.0 {
             return "AM_L".into();
         }
-        if x < 66.0 {
+        if x < 70.0 {
             return "ST".into();
         }
         return "AM_R".into();
     }
     if y < 35.0 {
-        if x < 33.0 {
+        if x < 30.0 {
             return "AM_L".into();
         }
-        if x < 66.0 {
+        if x < 70.0 {
             return "AM_C".into();
         }
         return "AM_R".into();
     }
     if y < 55.0 {
-        if x < 33.0 {
+        if x < 30.0 {
             return "M_L".into();
         }
-        if x < 66.0 {
+        if x < 70.0 {
             return "M_C".into();
         }
         return "M_R".into();
     }
     if y < 75.0 {
-        if x < 33.0 {
+        if x < 30.0 {
             return "WB_L".into();
         }
-        if x < 66.0 {
+        if x < 70.0 {
             return "DM".into();
         }
         return "WB_R".into();
     }
     if y < 90.0 {
-        if x < 33.0 {
+        if x < 30.0 {
             return "D_L".into();
         }
-        if x < 66.0 {
+        if x < 70.0 {
             return "D_C".into();
         }
         return "D_R".into();
@@ -153,44 +153,44 @@ mod tests {
     #[test]
     fn test_resolve_striker() {
         assert_eq!(resolve_pitch_position(50.0, 5.0), "ST");
-        assert_eq!(resolve_pitch_position(38.0, 10.0), "ST");
-        assert_eq!(resolve_pitch_position(62.0, 14.0), "ST");
+        assert_eq!(resolve_pitch_position(37.0, 10.0), "ST");
+        assert_eq!(resolve_pitch_position(63.0, 14.0), "ST");
     }
 
     #[test]
     fn test_resolve_attacking_midfield() {
-        assert_eq!(resolve_pitch_position(10.0, 20.0), "AM_L");
+        assert_eq!(resolve_pitch_position(15.0, 20.0), "AM_L");
         assert_eq!(resolve_pitch_position(50.0, 25.0), "AM_C");
-        assert_eq!(resolve_pitch_position(90.0, 30.0), "AM_R");
+        assert_eq!(resolve_pitch_position(85.0, 30.0), "AM_R");
     }
 
     #[test]
     fn test_resolve_am_extended_to_byline() {
-        assert_eq!(resolve_pitch_position(10.0, 5.0), "AM_L");
-        assert_eq!(resolve_pitch_position(90.0, 10.0), "AM_R");
+        assert_eq!(resolve_pitch_position(15.0, 5.0), "AM_L");
+        assert_eq!(resolve_pitch_position(85.0, 10.0), "AM_R");
         assert_eq!(resolve_pitch_position(50.0, 5.0), "ST");
     }
 
     #[test]
     fn test_resolve_midfield() {
-        assert_eq!(resolve_pitch_position(10.0, 40.0), "M_L");
+        assert_eq!(resolve_pitch_position(15.0, 40.0), "M_L");
         assert_eq!(resolve_pitch_position(50.0, 45.0), "M_C");
-        assert_eq!(resolve_pitch_position(90.0, 50.0), "M_R");
+        assert_eq!(resolve_pitch_position(85.0, 50.0), "M_R");
     }
 
     #[test]
     fn test_resolve_defensive_mid() {
-        assert_eq!(resolve_pitch_position(10.0, 60.0), "WB_L");
+        assert_eq!(resolve_pitch_position(15.0, 60.0), "WB_L");
         assert_eq!(resolve_pitch_position(50.0, 60.0), "DM");
-        assert_eq!(resolve_pitch_position(90.0, 65.0), "WB_R");
+        assert_eq!(resolve_pitch_position(85.0, 65.0), "WB_R");
     }
 
     #[test]
     fn test_resolve_defenders() {
         assert_eq!(resolve_pitch_position(10.0, 80.0), "D_L");
-        assert_eq!(resolve_pitch_position(30.0, 85.0), "D_L");
+        assert_eq!(resolve_pitch_position(25.0, 85.0), "D_L");
         assert_eq!(resolve_pitch_position(50.0, 80.0), "D_C");
-        assert_eq!(resolve_pitch_position(70.0, 85.0), "D_R");
+        assert_eq!(resolve_pitch_position(75.0, 85.0), "D_R");
         assert_eq!(resolve_pitch_position(90.0, 80.0), "D_R");
     }
 
