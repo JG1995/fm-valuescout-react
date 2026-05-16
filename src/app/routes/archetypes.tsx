@@ -10,6 +10,7 @@ import {
   deleteArchetype,
   getArchetypes,
   getAvailableMetrics,
+  recomputeDerived,
   restorePresetArchetypes,
   saveCustomArchetype,
 } from "@/lib/tauri";
@@ -111,6 +112,7 @@ export function ArchetypesPage() {
         })),
         provenance: "user",
       });
+      await recomputeDerived();
       const archs = await getArchetypes();
       setArchetypes(archs);
       setEditingId(`${form.name}::${form.phase}`);
@@ -143,6 +145,7 @@ export function ArchetypesPage() {
     const [name, phase] = editingId.split("::");
     try {
       await deleteArchetype(name, phase);
+      await recomputeDerived();
       const archs = await getArchetypes();
       setArchetypes(archs);
       handleNew();
@@ -154,6 +157,7 @@ export function ArchetypesPage() {
   async function handleRestorePresets() {
     try {
       const archs = await restorePresetArchetypes();
+      await recomputeDerived();
       setArchetypes(archs);
     } catch (err) {
       setError(String(err));

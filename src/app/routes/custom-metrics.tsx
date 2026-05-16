@@ -10,6 +10,7 @@ import {
   deleteCustomMetric,
   getAvailableMetrics,
   getCustomMetrics,
+  recomputeDerived,
   restorePresetMetrics,
   saveCustomMetric,
 } from "@/lib/tauri";
@@ -103,6 +104,7 @@ export function CustomMetricsPage() {
         formula: formula.trim(),
         provenance: "user",
       });
+      await recomputeDerived();
       const list = await getCustomMetrics();
       const updatedAvailable = await getAvailableMetrics();
       setMetrics(list);
@@ -124,6 +126,7 @@ export function CustomMetricsPage() {
   async function handleDelete(targetName: string) {
     try {
       await deleteCustomMetric(targetName);
+      await recomputeDerived();
       const list = await getCustomMetrics();
       const updatedAvailable = await getAvailableMetrics();
       setMetrics(list);
@@ -139,6 +142,7 @@ export function CustomMetricsPage() {
   async function handleRestorePresets() {
     try {
       const list = await restorePresetMetrics();
+      await recomputeDerived();
       const updatedAvailable = await getAvailableMetrics();
       setMetrics(list);
       setAvailableMetrics(updatedAvailable);

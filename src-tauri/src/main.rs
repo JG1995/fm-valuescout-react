@@ -47,6 +47,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             fm_valuescout::commands::import::import_csv,
+            fm_valuescout::commands::import::recompute_derived,
             fm_valuescout::commands::data_status::get_data_status,
             fm_valuescout::commands::scores::get_role_scores,
             fm_valuescout::commands::scores::get_dual_role_scores,

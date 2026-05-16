@@ -4,7 +4,7 @@ use arrow::record_batch::RecordBatch;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::archetype_loader::{Archetype, ArchetypeProvenance, MetricWeight};
+use crate::archetype_loader::{Archetype, MetricWeight};
 use crate::state::ArchetypeKey;
 
 pub fn compute_all_archetype_scores(
@@ -31,7 +31,7 @@ pub fn compute_all_archetype_scores(
 
     const PHASE_EXPANSIONS: &[&str] = &["In-Possession", "Out-of-Possession"];
 
-    for archetype in archetypes.iter().filter(|a| a.provenance != ArchetypeProvenance::User) {
+    for archetype in archetypes.iter() {
         let phases: Vec<&str> = if archetype.phase == "Both" {
             PHASE_EXPANSIONS.to_vec()
         } else {

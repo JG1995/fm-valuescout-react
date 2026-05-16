@@ -17,6 +17,11 @@ pub struct ImportResponse {
     pub player_count: usize,
 }
 
+#[derive(Serialize)]
+pub struct RecomputeResponse {
+    pub player_count: usize,
+}
+
 fn source_column_idx(schema: &arrow::datatypes::Schema) -> Result<usize, String> {
     schema
         .index_of("source")
@@ -222,6 +227,89 @@ pub async fn import_csv(
     app.emit("import-progress", 100).ok();
 
     Ok(ImportResponse {
+        player_count: data.1,
+    })
+}
+
+#[tauri::command]
+pub async fn recompute_derived(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<RecomputeResponse, String> {
+    let archetypes = state
+        .archetypes
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .clone();
+
+    let custom_metrics = state
+        .custom_metrics
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .clone();
+
+    let existing_data = state
+        .players
+        .read()
+        .map_err(|e| format!("State lock error: {e}"))?
+        .clone();
+
+    let existing = existing_data
+        .ok_or_else(|| "No data imported yet. Import a CSV first.".to_string())?;
+
+    let raw = existing.raw.clone();
+    let app_handle = app.clone();
+
+    let data = tauri::async_runtime::spawn_blocking(move || {
+        app_handle.emit("recompute-progress", 0).ok();
+
+        let percentiles_all = compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS);
+        app_handle.emit("recompute-progress", 25).ok();
+
+        let percentiles_all = compute_derived_metrics(&percentiles_all, &custom_metrics)
+            .map_err(|e| format!("Derived metrics: {e}"))?;
+        app_handle.emit("recompute-progress", 40).ok();
+
+        let mut percentiles_by_position =
+            compute_percentiles_by_position(&raw, DEFAULT_INVERT_COLUMNS);
+        let pos_keys: Vec<String> = percentiles_by_position.keys().cloned().collect();
+        for pos in pos_keys {
+            if let Some(batch) = percentiles_by_position.remove(&pos) {
+                let enriched = compute_derived_metrics(&batch, &custom_metrics)
+                    .map_err(|e| format!("Derived metrics for {pos}: {e}"))?;
+                percentiles_by_position.insert(pos, enriched);
+            }
+        }
+        app_handle.emit("recompute-progress", 70).ok();
+
+        let archetype_scores =
+            compute_all_archetype_scores(&raw, &percentiles_all, &archetypes);
+        app_handle.emit("recompute-progress", 90).ok();
+
+        let data = PrecomputedData {
+            raw,
+            percentiles_all,
+            percentiles_by_position,
+            archetype_scores,
+        };
+
+        let player_count = data.raw.num_rows();
+        Ok::<_, String>((data, player_count))
+    })
+    .await
+    .map_err(|e| format!("Recompute task failed: {e}"))??;
+
+    *state
+        .players
+        .write()
+        .map_err(|e| format!("State lock error: {e}"))? = Some(Arc::new(data.0));
+
+    state.bump_import_generation();
+    state.invalidate_recruitment_cache();
+
+    app.emit("recompute-progress", 100).ok();
+
+    Ok(RecomputeResponse {
         player_count: data.1,
     })
 }

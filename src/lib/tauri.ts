@@ -104,6 +104,14 @@ export function onImportProgress(
   });
 }
 
+export function onRecomputeProgress(
+  callback: (progress: number) => void
+): Promise<UnlistenFn> {
+  return listen<number>("recompute-progress", (event) => {
+    callback(event.payload);
+  });
+}
+
 export function getCustomMetrics(): Promise<CustomMetric[]> {
   return invoke<CustomMetric[]>("get_custom_metrics");
 }
@@ -178,4 +186,8 @@ export function getRecruitmentGaps(
 
 export function getPlayerTacticalFit(uid: number): Promise<TacticalFitData> {
   return invoke<TacticalFitData>("get_player_tactical_fit", { uid });
+}
+
+export function recomputeDerived(): Promise<{ player_count: number }> {
+  return invoke<{ player_count: number }>("recompute_derived");
 }

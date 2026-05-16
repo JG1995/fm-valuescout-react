@@ -74,7 +74,7 @@ fn test_backward_compat_is_custom_true_deserializes_as_user() {
 // ── Eager precomputation filtering ─────────────────────────────────────
 
 #[test]
-fn test_eager_precomputation_skips_user_archetypes() {
+fn test_eager_precomputation_includes_user_archetypes() {
     let raw = load_batch();
     let pct = load_percentiles();
     let mut archetypes = load_default_archetypes();
@@ -100,8 +100,8 @@ fn test_eager_precomputation_skips_user_archetypes() {
         "In-Possession".to_string(),
     );
     assert!(
-        !map.contains_key(&user_key),
-        "user archetype should be excluded from precomputed scores"
+        map.contains_key(&user_key),
+        "user archetype should be included in precomputed scores"
     );
 
     for a in load_default_archetypes() {
