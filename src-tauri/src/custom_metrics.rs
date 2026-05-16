@@ -158,16 +158,32 @@ pub fn compute_derived_metrics(
     for cm in custom_metrics {
         let mut raw = vec![f64::NAN; num_rows];
 
+        let ref_indices: Vec<(String, usize)> = cm
+            .metric_refs()
+            .into_iter()
+            .filter_map(|name| {
+                col_index.get(&name).map(|&idx| (name, idx))
+            })
+            .collect();
+
+        let ref_arrays: Vec<(String, &Float64Array)> = ref_indices
+            .iter()
+            .filter_map(|(name, idx)| {
+                batch
+                    .column(*idx)
+                    .as_any()
+                    .downcast_ref::<Float64Array>()
+                    .map(|arr| (name.clone(), arr))
+            })
+            .collect();
+
         for row in 0..num_rows {
-            let mut values = HashMap::new();
-            for (name, &idx) in &col_index {
-                let col = batch.column(idx);
-                if col.is_null(row) {
+            let mut values = HashMap::with_capacity(ref_arrays.len());
+            for (name, arr) in &ref_arrays {
+                if arr.is_null(row) {
                     continue;
                 }
-                if let Some(arr) = col.as_any().downcast_ref::<Float64Array>() {
-                    values.insert(name.clone(), arr.value(row));
-                }
+                values.insert(name.clone(), arr.value(row));
             }
             raw[row] = eval_formula(&cm.formula, &values).unwrap_or(f64::NAN);
         }
