@@ -1,3 +1,4 @@
+import { PlayerPitchPositions } from "@/features/player-profile/components/player-pitch-positions";
 import { RadarChartPanel } from "@/features/player-profile/components/radar-chart";
 import { TacticalFitGauge } from "@/features/player-profile/components/tactical-fit-gauge";
 import {
@@ -162,6 +163,10 @@ export function ProfileHeader({
             </span>
           </div>
         </div>
+      </div>
+
+      <div className="flex items-center border-[#242928]/30 border-r border-l px-6 py-2">
+        <PlayerPitchPositions positions={profile.positions_list} />
       </div>
 
       <div className="flex items-center border-[#242928]/30 border-r border-l px-6 py-2">
