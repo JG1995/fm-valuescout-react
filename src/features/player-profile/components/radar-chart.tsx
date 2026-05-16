@@ -13,6 +13,7 @@ interface RadarChartProps {
   mode: "all" | "position";
   profile: PlayerProfile;
   selectedPosition: string | null;
+  unstyled?: boolean;
 }
 
 const RADAR_CATEGORIES = [
@@ -35,6 +36,7 @@ export function RadarChartPanel({
   mode,
   profile,
   selectedPosition,
+  unstyled,
 }: RadarChartProps) {
   const radarData = useMemo(() => {
     const percentiles =
@@ -73,16 +75,10 @@ export function RadarChartPanel({
     );
   }, [mode, profile, selectedPosition]);
 
-  if (radarData.length === 0) {
-    return (
-      <div className="flex shrink-0 items-center justify-center rounded-lg border border-[#242928] bg-[#111413] p-6">
-        <p className="text-[#849585] text-xs">No metric data available</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="shrink-0 rounded-lg border border-[#242928] bg-[#111413] px-3 pt-1 pb-1">
+  const chartContent =
+    radarData.length === 0 ? (
+      <p className="text-[#849585] text-xs">No metric data available</p>
+    ) : (
       <ResponsiveContainer height={240} width={280}>
         <RadarChart
           data={radarData}
@@ -107,6 +103,17 @@ export function RadarChartPanel({
           />
         </RadarChart>
       </ResponsiveContainer>
+    );
+
+  if (unstyled) {
+    return (
+      <div className="flex items-center justify-center">{chartContent}</div>
+    );
+  }
+
+  return (
+    <div className="shrink-0 rounded-lg border border-[#242928] bg-[#111413] px-3 pt-1 pb-1">
+      {chartContent}
     </div>
   );
 }

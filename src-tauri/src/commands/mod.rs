@@ -9,3 +9,4 @@ pub mod recruitment;
 pub mod scores;
 pub mod squad_config;
 pub mod tactics;
+pub mod tactical_fit;

@@ -11,6 +11,7 @@ import type {
   SavedLineup,
   SquadConfig,
   Tactic,
+  TacticalFitData,
 } from "./types";
 
 export function importCsv(
@@ -173,4 +174,8 @@ export function getRecruitmentGaps(
   tacticId: string
 ): Promise<RecruitmentGap[]> {
   return invoke<RecruitmentGap[]>("get_recruitment_gaps", { tacticId });
+}
+
+export function getPlayerTacticalFit(uid: number): Promise<TacticalFitData> {
+  return invoke<TacticalFitData>("get_player_tactical_fit", { uid });
 }

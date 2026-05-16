@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Player Profile - Srđan Kuzmić</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        surface: '#111413',
+                        'surface-dim': '#111413',
+                        'surface-bright': '#373a38',
+                        'surface-container-lowest': '#0c0f0e',
+                        'surface-container-low': '#191c1b',
+                        'surface-container': '#1d201f',
+                        'surface-container-high': '#282b29',
+                        'surface-container-highest': '#323534',
+                        primary: '#9debe5',
+                        'on-primary': '#003734',
+                        'primary-container': '#00504d',
+                        'on-primary-container': '#b9fff8',
+                        secondary: '#a1f2c2',
+                        'on-secondary': '#003823',
+                        'secondary-container': '#085135',
+                        'on-secondary-container': '#bcf8e0',
+                        tertiary: '#9cd7ff',
+                        'on-tertiary': '#003354',
+                        'tertiary-container': '#004a75',
+                        'on-tertiary-container': '#cbe6ff',
+                        error: '#ffb4ab',
+                        'on-error': '#690005',
+                        'error-container': '#93000a',
+                        'on-error-container': '#ffdad6',
+                        outline: '#889390',
+                        'outline-variant': '#3f4946',
+                        neon: {
+                            green: '#00E676',
+                            red: '#FF1744',
+                        }
+                    },
+                    borderRadius: {
+                        'none': '0',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        '2xl': '32px',
+                        'full': '9999px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style data-purpose="custom-styles">
+        body {
+            background-color: theme('colors.surface');
+            color: theme('colors.gray.300');
+        }
+
+        .data-table-row {
+            height: 48px;
+        }
+
+        .radar-chart-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .radar-polygon {
+            fill: rgba(0, 230, 118, 0.1);
+            stroke: theme('colors.neon.green');
+            stroke-width: 2;
+        }
+
+        .radar-grid {
+            fill: none;
+            stroke: theme('colors.surface-container-highest');
+            stroke-width: 1;
+        }
+
+        .radar-axis {
+            stroke: theme('colors.surface-container-highest');
+            stroke-width: 1;
+        }
+
+        .stat-badge-green {
+            background-color: rgba(0, 230, 118, 0.1);
+            color: theme('colors.neon.green');
+            border: 1px solid rgba(0, 230, 118, 0.2);
+        }
+
+        .stat-badge-red {
+            background-color: rgba(255, 23, 68, 0.1);
+            color: theme('colors.neon.red');
+            border: 1px solid rgba(255, 23, 68, 0.2);
+        }
+
+        .stat-badge-neutral {
+            background-color: theme('colors.surface-container');
+            color: theme('colors.gray.400');
+            border: 1px solid theme('colors.surface-container-highest');
+        }
+
+        /* Scrollbar styling for data-heavy sections */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: theme('colors.surface-container');
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.outline-variant');
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.outline');
+        }
+    </style>
+</head>
+
+<body class="antialiased flex h-screen overflow-hidden text-sm">
+    <!-- BEGIN: Side Navigation -->
+    <nav
+        class="w-[72px] bg-surface-container-low flex flex-col items-center py-4 border-r border-outline-variant flex-shrink-0 z-20">
+        <div
+            class="mb-8 w-10 h-10 bg-primary-container rounded flex items-center justify-center text-on-primary-container font-bold text-lg">
+            FM
+        </div>
+        <div class="flex flex-col gap-6 w-full items-center">
+            <button
+                class="w-12 h-12 rounded flex items-center justify-center text-outline hover:text-primary hover:bg-surface-container-highest transition-colors">
+                <span class="material-symbols-outlined">grid_view</span>
+            </button>
+            <button
+                class="w-12 h-12 rounded flex items-center justify-center text-outline hover:text-primary hover:bg-surface-container-highest transition-colors">
+                <span class="material-symbols-outlined">search</span>
+            </button>
+            <button
+                class="w-12 h-12 rounded flex items-center justify-center text-primary bg-surface-container-highest transition-colors">
+                <span class="material-symbols-outlined">group</span>
+            </button>
+            <button
+                class="w-12 h-12 rounded flex items-center justify-center text-outline hover:text-primary hover:bg-surface-container-highest transition-colors">
+                <span class="material-symbols-outlined">swap_horiz</span>
+            </button>
+            <button
+                class="w-12 h-12 rounded flex items-center justify-center text-outline hover:text-primary hover:bg-surface-container-highest transition-colors">
+                <span class="material-symbols-outlined">tune</span>
+            </button>
+            <button
+                class="w-12 h-12 rounded flex items-center justify-center text-outline hover:text-primary hover:bg-surface-container-highest transition-colors">
+                <span class="material-symbols-outlined">bar_chart</span>
+            </button>
+        </div>
+        <div class="mt-auto">
+            <button
+                class="w-12 h-12 rounded-full bg-neon-green/20 text-neon-green flex items-center justify-center hover:bg-neon-green/30 transition-colors">
+                <span class="material-symbols-outlined">upgrade</span>
+            </button>
+        </div>
+    </nav>
+    <!-- END: Side Navigation -->
+    <!-- BEGIN: Main Content Area -->
+    <main class="flex-1 flex flex-col overflow-hidden relative bg-surface">
+        <!-- BEGIN: Top App Bar -->
+        <header
+            class="h-14 bg-surface-container-low border-b border-outline-variant flex items-center px-6 flex-shrink-0">
+            <button class="flex items-center text-gray-400 hover:text-white transition-colors text-sm">
+                <span class="material-symbols-outlined mr-2 text-lg">arrow_back</span>
+                Back to Transfers
+            </button>
+        </header>
+        <!-- END: Top App Bar -->
+        <div class="flex-1 overflow-auto p-6">
+            <div class="max-w-[1600px] mx-auto flex flex-col gap-6">
+                <!-- BEGIN: Player Header Profile -->
+                <section
+                    class="bg-surface-container rounded-lg border border-outline-variant p-5 flex flex-wrap lg:flex-nowrap items-center gap-6">
+                    <!-- Bio & Info -->
+                    <div class="flex-1 min-w-[300px]">
+                        <div class="flex items-center gap-4 mb-3">
+                            <div
+                                class="w-10 h-7 border border-outline-variant rounded flex flex-col overflow-hidden bg-white shrink-0">
+                                <div class="flex-1 bg-white"></div>
+                                <div class="flex-1 bg-blue-600"></div>
+                                <div class="flex-1 bg-red-600"></div>
+                            </div>
+                            <div>
+                                <h1 class="text-xl font-bold text-white leading-tight">Srđan Kuzmić</h1>
+                                <div class="flex items-center gap-2 text-xs text-gray-400">
+                                    <span>22 years</span>
+                                    <span class="text-gray-600">•</span>
+                                    <span>183cm</span>
+                                    <span class="text-gray-600">•</span>
+                                    <span class="text-primary hover:underline cursor-pointer">Viborg FF</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="grid grid-cols-2 md:grid-cols-3 gap-y-2 gap-x-4 text-[11px] border-t border-outline-variant/30 pt-3">
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 uppercase font-bold tracking-tighter">Ability</span>
+                                <span class="text-white"><span class="text-primary font-bold">108</span>/127 CA</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 uppercase font-bold tracking-tighter">Market Value</span>
+                                <span class="text-white font-medium">€850k</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 uppercase font-bold tracking-tighter">Wage</span>
+                                <span class="text-white">€3.6k/w</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 uppercase font-bold tracking-tighter">Contract</span>
+                                <span class="text-white">2028</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 uppercase font-bold tracking-tighter">Apps</span>
+                                <span class="text-white">9 (25)</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 uppercase font-bold tracking-tighter">Avg Rating</span>
+                                <span class="text-secondary font-bold">6.86</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Key KPIs & Suitability -->
+                    <div class="flex items-center gap-4 border-l border-r border-outline-variant/30 px-6">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div
+                                class="bg-surface-container-highest/50 p-2 rounded border border-outline-variant/20 flex flex-col items-center w-24">
+                                <span class="text-[9px] text-gray-500 uppercase font-bold">Form</span>
+                                <span class="text-secondary font-bold text-sm">7.20</span>
+                            </div>
+                            <div
+                                class="bg-surface-container-highest/50 p-2 rounded border border-outline-variant/20 flex flex-col items-center w-24">
+                                <span class="text-[9px] text-gray-500 uppercase font-bold">Potential</span>
+                                <span class="text-primary font-bold text-sm">Elite</span>
+                            </div>
+                            <div
+                                class="bg-surface-container-highest/50 p-2 rounded border border-outline-variant/20 flex flex-col items-center w-24">
+                                <span class="text-[9px] text-gray-500 uppercase font-bold">Injury Risk</span>
+                                <span class="text-green-400 font-bold text-sm">Low</span>
+                            </div>
+                            <div
+                                class="bg-surface-container-highest/50 p-2 rounded border border-outline-variant/20 flex flex-col items-center w-24">
+                                <span class="text-[9px] text-gray-500 uppercase font-bold">Role</span>
+                                <span class="text-white font-bold text-sm">Wingback</span>
+                            </div>
+                        </div>
+                        <div
+                            class="flex flex-col items-center justify-center bg-primary-container/10 border border-primary/20 rounded-lg p-3">
+                            <div class="relative flex items-center justify-center w-16 h-16">
+                                <svg class="w-full h-full -rotate-90">
+                                    <circle class="text-surface-container-highest" cx="32" cy="32" fill="none" r="28"
+                                        stroke="currentColor" stroke-width="4"></circle>
+                                    <circle class="text-primary" cx="32" cy="32" fill="none" r="28"
+                                        stroke="currentColor" stroke-dasharray="176" stroke-dashoffset="21"
+                                        stroke-width="4"></circle>
+                                </svg>
+                                <span class="absolute text-white font-bold text-lg">88%</span>
+                            </div>
+                            <span class="text-[9px] text-primary/70 uppercase font-bold mt-2">Tactical Fit</span>
+                        </div>
+                    </div>
+                    <!-- Radar Chart -->
+                    <div class="w-40 h-40 relative shrink-0 ml-auto">
+                        <svg class="w-full h-full" viewbox="0 0 100 100">
+                            <polygon class="radar-grid" points="50,10 84.6,30 84.6,70 50,90 15.4,70 15.4,30"></polygon>
+                            <polygon class="radar-grid"
+                                points="50,23.3 73.1,36.6 73.1,63.3 50,76.6 26.9,63.3 26.9,36.6"></polygon>
+                            <polygon class="radar-axis" points="50,50 50,10"></polygon>
+                            <polygon class="radar-axis" points="50,50 84.6,30"></polygon>
+                            <polygon class="radar-axis" points="50,50 84.6,70"></polygon>
+                            <polygon class="radar-axis" points="50,50 50,90"></polygon>
+                            <polygon class="radar-axis" points="50,50 15.4,70"></polygon>
+                            <polygon class="radar-axis" points="50,50 15.4,30"></polygon>
+                            <polygon class="radar-polygon" fill="rgba(0, 230, 118, 0.2)"
+                                points="50,25 78,35 60,65 50,85 25,60 35,28" stroke="#00E676"></polygon>
+                        </svg>
+                        <span class="absolute top-0 left-1/2 -translate-x-1/2 text-[8px] text-gray-500">ATK</span>
+                        <span class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[8px] text-gray-500">DEF</span>
+                        <span class="absolute top-1/2 right-0 -translate-y-1/2 text-[8px] text-gray-500">CRE</span>
+                        <span class="absolute top-1/2 left-0 -translate-y-1/2 text-[8px] text-gray-500">DIS</span>
+                    </div>
+                </section>
+                <!-- END: Player Header Profile -->
+                <!-- BEGIN: Data Section -->
+                <section class="flex flex-col gap-4">
+                    <!-- Filters / Tabs -->
+                    <div class="flex items-center gap-4 text-sm">
+                        <span class="text-gray-400 uppercase tracking-wider text-xs">Percentile Comparison:</span>
+                        <div class="flex gap-2">
+                            <button
+                                class="px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container border border-primary text-xs font-medium tracking-wide">All
+                                Players</button>
+                            <button
+                                class="px-3 py-1.5 rounded-full bg-surface-container-highest text-gray-300 border border-outline-variant hover:border-outline transition-colors text-xs font-medium tracking-wide">Position:
+                                D_C</button>
+                        </div>
+                    </div>
+                    <!-- Category Tabs -->
+                    <div class="flex gap-1 border-b border-outline-variant mb-2">
+                        <button
+                            class="px-4 py-2 text-neon-green border-b-2 border-neon-green font-medium text-xs tracking-wider uppercase bg-neon-green/5">Attacking
+                            &amp; Finishing</button>
+                        <button
+                            class="px-4 py-2 text-gray-400 hover:text-gray-200 font-medium text-xs tracking-wider uppercase transition-colors">Creativity
+                            &amp; Chance Creation</button>
+                        <button
+                            class="px-4 py-2 text-gray-400 hover:text-gray-200 font-medium text-xs tracking-wider uppercase transition-colors">Transition
+                            &amp; Ball Progression</button>
+                        <button
+                            class="px-4 py-2 text-gray-400 hover:text-gray-200 font-medium text-xs tracking-wider uppercase transition-colors">Defensive
+                            Actions</button>
+                        <button
+                            class="px-4 py-2 text-gray-400 hover:text-gray-200 font-medium text-xs tracking-wider uppercase transition-colors">Aerial
+                            Presence</button>
+                        <button
+                            class="px-4 py-2 text-gray-400 hover:text-gray-200 font-medium text-xs tracking-wider uppercase transition-colors">Goalkeeper
+                            &amp; Shot Stopping</button>
+                        <button
+                            class="px-4 py-2 text-gray-400 hover:text-gray-200 font-medium text-xs tracking-wider uppercase transition-colors">Discipline
+                            &amp; Error Margins</button>
+                        <button
+                            class="px-4 py-2 text-gray-400 hover:text-gray-200 font-medium text-xs tracking-wider uppercase transition-colors">Match
+                            Impact</button>
+                    </div>
+                    <!-- Data Table -->
+                    <div class="bg-surface-container rounded-lg border border-outline-variant overflow-hidden w-full max-w-5xl"
+                        style="column-count: 2; column-gap: 0; height: 460px; column-fill: auto;">
+                        <table class="w-full text-left border-collapse"
+                            style="display: block; width: 100%; border-collapse: collapse;">
+                            <thead class="block sticky top-0 z-10">
+                                <tr class="bg-surface-container-highest border-b border-outline-variant"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <th class="p-4 text-xs font-medium text-gray-400 uppercase tracking-wider w-[40%] flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Attacking
+                                        &amp; Finishing</th>
+                                    <th class="p-4 text-xs font-medium text-gray-400 uppercase tracking-wider text-center flex-1 flex items-center justify-center min-h-[48px]"
+                                        colspan="2">Total</th>
+                                    <th class="p-4 text-xs font-medium text-gray-400 uppercase tracking-wider text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px]"
+                                        colspan="2">Per 90</th>
+                                </tr>
+                                <tr class="bg-surface-container-low border-b border-outline-variant"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <th class="p-2 flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;"></th>
+                                    <th
+                                        class="p-2 text-[10px] text-gray-500 text-center uppercase flex-1 flex items-center justify-center min-h-[48px]">
+                                        Raw</th>
+                                    <th
+                                        class="p-2 text-[10px] text-gray-500 text-center uppercase flex-1 flex items-center justify-center min-h-[48px]">
+                                        Pct</th>
+                                    <th
+                                        class="p-2 text-[10px] text-gray-500 text-center uppercase border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        Raw</th>
+                                    <th
+                                        class="p-2 text-[10px] text-gray-500 text-center uppercase flex-1 flex items-center justify-center min-h-[48px]">
+                                        Pct</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant block">
+                                <!-- Row: Goals -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Goals</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">1</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">32</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="text-gray-300">0.06</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-neutral">50</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Goals From Outside The Box -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Goals From
+                                        Outside The Box</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-neutral">1</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-neutral">69</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-green">0.06</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-green">89</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: xG -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">xG</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.19</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">12</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.01</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">14</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Non-Penalty xG -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Non-Penalty xG
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.19</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">12</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.01</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">15</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: xG Overperformance -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">xG
+                                        Overperformance</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="text-gray-300">0.81</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-neutral">75</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-green">0.05</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-green">81</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: xG per shot -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">xG per shot
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.05</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">23</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="text-gray-500">—</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="text-gray-500">—</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Shots -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Shots</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">4</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">12</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.26</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">17</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Shots From Outside The Box -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Shots From
+                                        Outside The Box</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">3</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">23</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.20</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">30</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Shots On Target -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Shots On
+                                        Target</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">1</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">11</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.06</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">15</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Penalties Taken -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Penalties
+                                        Taken</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.00</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Penalties Scored -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Penalties
+                                        Scored</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0.00</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">0</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Free Kicks -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Free Kicks
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-green">1</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-green">82</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span
+                                            class="px-2 py-1 rounded text-xs font-medium stat-badge-neutral">0.06</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-green">91</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Minutes Per Goal -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Minutes Per
+                                        Goal</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">1385</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">19</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="text-gray-500">—</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="text-gray-500">—</span>
+                                    </td>
+                                </tr>
+                                <!-- Row: Minutes Per Goal Or Assist -->
+                                <tr class="data-table-row hover:bg-surface-container-highest transition-colors"
+                                    style="display: flex; width: 100%; break-inside: avoid;">
+                                    <td class="p-4 text-gray-200 text-sm flex-1 flex items-center justify-center min-h-[48px]"
+                                        style="flex: 2; justify-content: flex-start; padding-left: 1rem;">Minutes Per
+                                        Goal Or Assist</td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">461.67</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="px-2 py-1 rounded text-xs font-medium stat-badge-red">39</span>
+                                    </td>
+                                    <td
+                                        class="p-2 text-center border-l border-outline-variant flex-1 flex items-center justify-center min-h-[48px] border-l border-outline-variant">
+                                        <span class="text-gray-500">—</span>
+                                    </td>
+                                    <td class="p-2 text-center flex-1 flex items-center justify-center min-h-[48px]">
+                                        <span class="text-gray-500">—</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <!-- END: Data Section -->
+            </div>
+        </div>
+    </main>
+    <!-- END: Main Content Area -->
+</body>
+
+</html>

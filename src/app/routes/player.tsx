@@ -4,8 +4,8 @@ import { useNavigate, useParams } from "react-router";
 import { MetricTabs } from "@/features/player-profile/components/metric-tabs";
 import { PercentileToggle } from "@/features/player-profile/components/percentile-toggle";
 import { ProfileHeader } from "@/features/player-profile/components/profile-header";
-import { RadarChartPanel } from "@/features/player-profile/components/radar-chart";
 import { usePlayerProfile } from "@/features/player-profile/hooks/use-player-profile";
+import { useTacticalFit } from "@/features/player-profile/hooks/use-tactical-fit";
 
 export function PlayerPage() {
   const { uid } = useParams<{ uid: string }>();
@@ -13,6 +13,7 @@ export function PlayerPage() {
   const { data, status, error } = usePlayerProfile(Number(uid));
   const [selectedPosition, setSelectedPosition] = useState<string | null>(null);
   const [mode, setMode] = useState<"all" | "position">("all");
+  const tacticalFit = useTacticalFit(data?.uid ?? null);
 
   if (status === "loading") {
     return (
@@ -60,16 +61,12 @@ export function PlayerPage() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
-        <div className="flex gap-4">
-          <div className="min-w-0 flex-1">
-            <ProfileHeader profile={profile} />
-          </div>
-          <RadarChartPanel
-            mode={mode}
-            profile={profile}
-            selectedPosition={selectedPosition}
-          />
-        </div>
+        <ProfileHeader
+          mode={mode}
+          profile={profile}
+          selectedPosition={selectedPosition}
+          tacticalFit={tacticalFit}
+        />
 
         {hasPositions && (
           <PercentileToggle

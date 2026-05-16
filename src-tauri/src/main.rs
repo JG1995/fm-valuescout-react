@@ -73,6 +73,7 @@ fn main() {
             fm_valuescout::commands::lineup_data::load_starting_xi,
             fm_valuescout::commands::lineup_data::delete_starting_xi,
             fm_valuescout::commands::recruitment::get_recruitment_gaps,
+            fm_valuescout::commands::tactical_fit::get_player_tactical_fit,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

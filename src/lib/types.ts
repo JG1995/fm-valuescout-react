@@ -187,3 +187,16 @@ export interface RecruitmentGap {
   top_option: RecGapPlayer;
   value_option: RecGapPlayer | null;
 }
+
+export interface TacticalFitResult {
+  ip_archetype_name: string | null;
+  op_archetype_name: string | null;
+  op_position: string;
+  position: string;
+  quality_score: number;
+}
+
+export interface TacticalFitData {
+  fit: TacticalFitResult | null;
+  reason: string | null;
+}
