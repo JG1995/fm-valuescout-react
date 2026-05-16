@@ -110,9 +110,13 @@ export default function Sidebar({
     <aside className="fixed top-0 left-0 z-40 flex h-screen w-[72px] flex-col border-[#242928] border-r bg-[#0B0E0D] pt-6 pb-4">
       <div className="flex w-full flex-col items-center gap-6">
         <div className="flex flex-col items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#007139]">
-            <span className="font-bold text-[#00FF88] text-sm">FM</span>
-          </div>
+          <img
+            alt="ValueScout"
+            className="h-10 w-10 rounded-xl"
+            height={40}
+            src="/logo.png"
+            width={40}
+          />
           <span className="font-medium text-[#849585] text-[10px] tracking-wide">
             v0.1
           </span>
