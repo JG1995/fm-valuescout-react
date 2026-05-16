@@ -4,7 +4,7 @@ use arrow::record_batch::RecordBatch;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::archetype_loader::{Archetype, MetricWeight};
+use crate::archetype::model::{Archetype, MetricWeight};
 use crate::state::ArchetypeKey;
 
 pub fn compute_all_archetype_scores(
@@ -133,7 +133,7 @@ pub fn compute_cost_pct_array(batch: &RecordBatch) -> Float64Array {
         } else {
             arr.value(i) as f64
         };
-        let pct = crate::util::arrow_helpers::percentile_rank(&pool, val);
+        let pct = crate::data::arrow::percentile_rank(&pool, val);
         builder.append_value(pct);
     }
     builder.finish()
@@ -167,7 +167,7 @@ fn get_percentile_value(batch: &RecordBatch, metric: &str, row: usize) -> f64 {
 mod tests {
     use super::*;
     use arrow::array::Int64Array;
-    use crate::archetype_loader::load_default_archetypes;
+    use crate::archetype::model::load_default_archetypes;
 
     const CSV_PATH: &str = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -175,12 +175,12 @@ mod tests {
     );
 
     fn load_batch() -> RecordBatch {
-        crate::ingest::ingest_csv(CSV_PATH, 0).expect("test CSV should load")
+        crate::data::ingest::ingest_csv(CSV_PATH, 0).expect("test CSV should load")
     }
 
     fn load_percentiles() -> RecordBatch {
         let raw = load_batch();
-        crate::percentile::compute_percentiles(&raw, &raw, crate::percentile::DEFAULT_INVERT_COLUMNS)
+        crate::analysis::percentile::compute_percentiles(&raw, &raw,         crate::analysis::percentile::DEFAULT_INVERT_COLUMNS)
     }
 
     fn find_archetype<'a>(

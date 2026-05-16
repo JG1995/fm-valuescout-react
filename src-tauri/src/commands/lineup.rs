@@ -1,8 +1,8 @@
 use tauri::{AppHandle, State};
 
-use crate::lineup_optimizer::{self, OptimizedLineup};
+use crate::squad::optimizer::{self, OptimizedLineup};
 use crate::state::AppState;
-use crate::tactics;
+use crate::squad::tactic;
 
 #[tauri::command]
 pub fn optimize_lineup(
@@ -10,7 +10,7 @@ pub fn optimize_lineup(
     state: State<'_, AppState>,
     tactic_id: String,
 ) -> Result<OptimizedLineup, String> {
-    let config = crate::squad_config::load(&app);
+    let config = crate::squad::config::load(&app);
     if config.selected_tactic_id.as_deref() != Some(&tactic_id) {
         return Err("The requested tactic does not match the squad's selected tactic.".to_string());
     }
@@ -27,7 +27,7 @@ pub fn optimize_lineup(
         .map_err(|e| format!("State lock error: {e}"))?
         .clone();
 
-    let tactics_list = tactics::load_tactics(&app);
+    let tactics_list = tactic::load_tactics(&app);
     let tactic = tactics_list
         .iter()
         .find(|t| t.id == tactic_id)
@@ -45,6 +45,6 @@ pub fn optimize_lineup(
         return Err("No squad data imported. Import your squad CSV first.".to_string());
     }
 
-    let result = lineup_optimizer::optimize(data, tactic, &archetypes);
+    let result = optimizer::optimize(data, tactic, &archetypes);
     Ok(result)
 }

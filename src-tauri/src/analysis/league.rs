@@ -23,7 +23,7 @@ static STATE: OnceLock<LeagueState> = OnceLock::new();
 
 pub fn init() {
     let data: LeagueData =
-        serde_json::from_str(include_str!("../league_strength.json"))
+        serde_json::from_str(include_str!("../../league_strength.json"))
             .expect("Failed to parse league_strength.json");
 
     let mut strength_map = HashMap::new();

@@ -3,13 +3,13 @@ use serde::Serialize;
 use arrow::array::{Int64Array, Int8Array, StringArray};
 use arrow::record_batch::RecordBatch;
 
-use crate::archetype_loader::Archetype;
+use crate::archetype::model::Archetype;
 use crate::state::PrecomputedData;
-use crate::tactics::Tactic;
-use crate::league_strength;
-use crate::percentile::filter_by_all_positions;
-use crate::scoring::compute_quality_score;
-use crate::util::arrow_helpers;
+use crate::squad::tactic::Tactic;
+use crate::analysis::league;
+use crate::analysis::percentile::filter_by_all_positions;
+use crate::analysis::scoring::compute_quality_score;
+use crate::data::arrow as ah;
 
 #[derive(Debug, Serialize)]
 pub struct LineupAssignment {
@@ -55,7 +55,7 @@ pub fn optimize(
     let pinfo = build_player_info(&data.raw);
     let squad_uids = get_squad_uids(&data.raw);
 
-    let arch_lookup = crate::archetype_loader::build_archetype_lookup(archetypes);
+    let arch_lookup = crate::archetype::model::build_archetype_lookup(archetypes);
 
     let mut pct_by_pos: PctBatchMap = HashMap::new();
     for (pos, batch) in &data.percentiles_by_position {
@@ -65,9 +65,9 @@ pub fn optimize(
 
     let mut uid_cache: UidRowCache = HashMap::new();
     for (pos, batch) in &pct_by_pos {
-        uid_cache.insert(pos.clone(), arrow_helpers::build_uid_map(batch));
+        uid_cache.insert(pos.clone(), ah::build_uid_map(batch));
     }
-    let all_uid_map = arrow_helpers::build_uid_map(pct_all);
+    let all_uid_map = ah::build_uid_map(pct_all);
 
     let mut unassigned_nodes: Vec<String> = Vec::new();
 
@@ -117,7 +117,7 @@ pub fn optimize(
     for meta in &opt_nodes {
         let positions = vec![meta.ip_pos.clone(), meta.op_pos.clone()];
         let filtered = filter_by_all_positions(&data.raw, &positions);
-        let eligible: HashSet<i64> = arrow_helpers::build_uid_set(&filtered);
+        let eligible: HashSet<i64> = ah::build_uid_set(&filtered);
 
         let mut row = vec![f64::INFINITY; squad_uids.len()];
         let mut detail = vec![None; squad_uids.len()];
@@ -132,7 +132,7 @@ pub fn optimize(
             let ip_qual = match &meta.ip_arch {
                 Some(key) => {
                     let metrics = arch_lookup.get(key);
-                    let batch_and_row = arrow_helpers::resolve_pct_row(
+                    let batch_and_row = ah::resolve_pct_row(
                         &meta.ip_pos,
                         uid,
                         &uid_cache,
@@ -153,7 +153,7 @@ pub fn optimize(
             let op_qual = match &meta.op_arch {
                 Some(key) => {
                     let metrics = arch_lookup.get(key);
-                    let batch_and_row = arrow_helpers::resolve_pct_row(
+                    let batch_and_row = ah::resolve_pct_row(
                         &meta.op_pos,
                         uid,
                         &uid_cache,
@@ -332,7 +332,7 @@ fn build_league_mult_map(raw: &RecordBatch) -> HashMap<i64, f64> {
     for i in 0..raw.num_rows() {
         let uid = uid_arr.value(i);
         let div = div_arr.value(i);
-        map.insert(uid, league_strength::multiplier(div));
+        map.insert(uid, league::multiplier(div));
     }
     map
 }

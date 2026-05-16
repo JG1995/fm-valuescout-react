@@ -3,12 +3,12 @@ use serde::Serialize;
 use tauri::{AppHandle, State};
 use arrow::array::{Array, Float64Array, Int64Array, ListArray, StringArray};
 
-use crate::archetype_loader::{Archetype, MetricWeight, ArchetypeProvenance};
-use crate::scoring::compute_quality_score;
+use crate::archetype::model::{Archetype, MetricWeight, ArchetypeProvenance};
+use crate::analysis::scoring::compute_quality_score;
 use crate::state::AppState;
-use crate::tactics;
-use crate::squad_config;
-use crate::util::arrow_helpers as ah;
+use crate::squad::tactic;
+use crate::squad::config;
+use crate::data::arrow as ah;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct TacticalFitResult {
@@ -31,7 +31,7 @@ pub fn get_player_tactical_fit(
     state: State<AppState>,
     uid: i64,
 ) -> Result<TacticalFitData, String> {
-    let config = squad_config::load(&app);
+    let config = config::load(&app);
     let tactic_id = match config.selected_tactic_id {
         Some(id) => id,
         None => {
@@ -42,7 +42,7 @@ pub fn get_player_tactical_fit(
         }
     };
 
-    let all_tactics = tactics::load_tactics(&app);
+    let all_tactics = tactic::load_tactics(&app);
     let tactic = match all_tactics.iter().find(|t| t.id == tactic_id) {
         Some(t) => t,
         None => {
@@ -64,14 +64,14 @@ pub fn get_player_tactical_fit(
     let (player_row, positions_list) = find_player_positions(&data.raw, uid)?;
     let league_mult = {
         let div = ah::read_str_by_name(&data.raw, "division", player_row).unwrap_or("");
-        crate::league_strength::multiplier(div)
+        crate::analysis::league::multiplier(div)
     };
 
     let arch_guard = state
         .archetypes
         .read()
         .map_err(|e| format!("State lock error: {e}"))?;
-    let arch_lookup = crate::archetype_loader::build_archetype_lookup(&arch_guard);
+    let arch_lookup = crate::archetype::model::build_archetype_lookup(&arch_guard);
     let pos_arch_index = build_position_archetype_index(&arch_guard);
 
     let pct_by_pos_uid_maps = ah::build_pct_uid_maps(&data.percentiles_by_position);
@@ -147,7 +147,7 @@ pub fn get_player_tactical_fit(
 }
 
 fn resolve_phase_score(
-    assigned_archetype: &Option<tactics::ArchetypeRef>,
+    assigned_archetype: &Option<tactic::ArchetypeRef>,
     position: &str,
     phase_label: &str,
     uid: i64,

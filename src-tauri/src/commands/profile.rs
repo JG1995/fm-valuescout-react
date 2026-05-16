@@ -6,8 +6,8 @@ use arrow::datatypes::DataType;
 use arrow::record_batch::RecordBatch;
 
 use crate::state::AppState;
-use crate::league_strength;
-use crate::util::arrow_helpers as ah;
+use crate::analysis::league;
+use crate::data::arrow as ah;
 
 #[derive(Serialize)]
 pub struct PlayerProfile {
@@ -129,7 +129,7 @@ pub fn get_player_profile(
     drop(arch_guard);
 
     let division = ah::read_str_by_name(&data.raw, "division", row).unwrap_or("");
-    let league_multiplier = league_strength::multiplier(division);
+    let league_multiplier = league::multiplier(division);
 
     let profile = PlayerProfile {
         uid,

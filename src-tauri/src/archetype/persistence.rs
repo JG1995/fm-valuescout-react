@@ -1,11 +1,11 @@
 use std::path::PathBuf;
 
-use crate::archetype_loader::{Archetype, ArchetypeProvenance};
-use crate::util::persistence;
+use crate::archetype::model::{Archetype, ArchetypeProvenance};
+use crate::persistence;
 
 const CUSTOM_FILE: &str = "custom_archetypes.json";
 const PRESET_FILE: &str = "preset_archetypes.json";
-const BUNDLED_PRESETS: &str = include_str!("../presets/community_archetypes.json");
+const BUNDLED_PRESETS: &str = include_str!("../../presets/community_archetypes.json");
 
 fn custom_path(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
     persistence::app_data_path(app_handle, CUSTOM_FILE)
@@ -100,4 +100,25 @@ pub fn seed_preset_archetypes(app_handle: &tauri::AppHandle) -> Vec<Archetype> {
 pub fn delete_preset_file(app_handle: &tauri::AppHandle) -> Result<(), String> {
     let path = preset_path(app_handle)?;
     persistence::delete_file(&path)
+}
+
+// ── Command-friendly wrappers (replaces preset_archetypes.rs) ───────────────
+
+pub fn seed(app: &tauri::AppHandle) -> Vec<Archetype> {
+    seed_preset_archetypes(app)
+}
+
+pub fn load(app: &tauri::AppHandle) -> Vec<Archetype> {
+    load_preset_archetypes(app)
+}
+
+pub fn save(
+    app: &tauri::AppHandle,
+    archetypes: &[Archetype],
+) -> Result<(), String> {
+    save_preset_archetypes(app, archetypes)
+}
+
+pub fn delete_file(app: &tauri::AppHandle) -> Result<(), String> {
+    delete_preset_file(app)
 }

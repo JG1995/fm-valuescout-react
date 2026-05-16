@@ -1,11 +1,11 @@
 use std::path::PathBuf;
 
-use crate::custom_metrics::{CustomMetric, MetricProvenance};
-use crate::util::persistence;
+use crate::metric::model::{CustomMetric, MetricProvenance};
+use crate::persistence;
 
 const CUSTOM_FILE: &str = "custom_metrics.json";
 const PRESET_FILE: &str = "preset_metrics.json";
-const BUNDLED_PRESETS: &str = include_str!("../presets/community_metrics.json");
+const BUNDLED_PRESETS: &str = include_str!("../../presets/community_metrics.json");
 
 fn custom_path(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
     persistence::app_data_path(app_handle, CUSTOM_FILE)
@@ -88,4 +88,22 @@ pub fn seed_preset_metrics(app_handle: &tauri::AppHandle) -> Vec<CustomMetric> {
 pub fn delete_preset_file(app_handle: &tauri::AppHandle) -> Result<(), String> {
     let path = preset_path(app_handle)?;
     persistence::delete_file(&path)
+}
+
+// ── Command-friendly wrappers (replaces preset_metrics.rs) ────────────────
+
+pub fn load(app: &tauri::AppHandle) -> Vec<CustomMetric> {
+    load_preset_metrics(app)
+}
+
+pub fn save(app: &tauri::AppHandle, metrics: &[CustomMetric]) -> Result<(), String> {
+    save_preset_metrics(app, metrics)
+}
+
+pub fn seed(app: &tauri::AppHandle) -> Vec<CustomMetric> {
+    seed_preset_metrics(app)
+}
+
+pub fn delete_file(app: &tauri::AppHandle) -> Result<(), String> {
+    delete_preset_file(app)
 }

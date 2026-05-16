@@ -7,7 +7,7 @@ use arrow::record_batch::RecordBatch;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::util::arrow_helpers;
+use crate::data::arrow as ah;
 
 pub const DEFAULT_INVERT_COLUMNS: &[&str] = &[
     "minutes_per_goal",
@@ -62,7 +62,7 @@ pub fn compute_percentiles(
         let pool_array = pool.column(col_idx);
         let batch_array = batch.column(col_idx);
 
-        let mut pool_values = arrow_helpers::extract_f64_values(pool_array);
+        let mut pool_values = ah::extract_f64_values(pool_array);
         pool_values.sort_unstable_by(|a, b| {
             a.partial_cmp(b)
                 .unwrap_or(std::cmp::Ordering::Equal)
@@ -85,7 +85,7 @@ pub fn compute_percentiles(
             let val = if batch_array.is_null(row) {
                 0.0
             } else {
-                arrow_helpers::get_f64(batch_array, row)
+                ah::get_f64(batch_array, row)
             };
 
             if val.is_nan() {
@@ -93,7 +93,7 @@ pub fn compute_percentiles(
                 continue;
             }
 
-            let mut pct = arrow_helpers::percentile_rank(&pool_values, val);
+            let mut pct = ah::percentile_rank(&pool_values, val);
 
             if invert {
                 pct = 100.0 - pct;
@@ -238,7 +238,7 @@ pub fn compute_percentiles_by_position(
 /// Build a boolean mask indicating which rows in `batch` have `positions_list`
 /// containing the given position (after normalization via `parse_positions`).
 fn build_position_mask(batch: &RecordBatch, position: &str) -> BooleanArray {
-    let target = crate::parsers::parse_positions(position);
+    let target = crate::data::parsers::parse_positions(position);
     let target = target.first().cloned().unwrap_or_default();
 
     if target.is_empty() {
@@ -290,25 +290,25 @@ mod tests {
     #[test]
     fn rank_below_min() {
         let pool = vec![10.0, 20.0, 30.0];
-        assert_eq!(arrow_helpers::percentile_rank(&pool, 5.0), 0.0);
+        assert_eq!(ah::percentile_rank(&pool, 5.0), 0.0);
     }
 
     #[test]
     fn rank_above_max() {
         let pool = vec![10.0, 20.0, 30.0];
-        assert_eq!(arrow_helpers::percentile_rank(&pool, 100.0), 100.0);
+        assert_eq!(ah::percentile_rank(&pool, 100.0), 100.0);
     }
 
     #[test]
     fn rank_exact_match() {
         let pool = vec![10.0, 20.0, 30.0, 40.0, 50.0];
-        assert_eq!(arrow_helpers::percentile_rank(&pool, 30.0), 50.0);
+        assert_eq!(ah::percentile_rank(&pool, 30.0), 50.0);
     }
 
     #[test]
     fn rank_between() {
         let pool = vec![10.0, 20.0, 30.0, 40.0];
-        let result = arrow_helpers::percentile_rank(&pool, 25.0);
+        let result = ah::percentile_rank(&pool, 25.0);
         let expected = (2.0_f64 / 3.0) * 100.0;
         assert!((result - expected).abs() < 1e-12, "got {result}, expected {expected}");
     }
@@ -316,24 +316,24 @@ mod tests {
     #[test]
     fn rank_ties_bottom() {
         let pool = vec![5.0, 5.0, 10.0, 10.0, 20.0];
-        assert_eq!(arrow_helpers::percentile_rank(&pool, 5.0), 0.0);
+        assert_eq!(ah::percentile_rank(&pool, 5.0), 0.0);
     }
 
     #[test]
     fn rank_ties_middle() {
         let pool = vec![5.0, 5.0, 10.0, 10.0, 20.0];
-        assert_eq!(arrow_helpers::percentile_rank(&pool, 10.0), 50.0);
+        assert_eq!(ah::percentile_rank(&pool, 10.0), 50.0);
     }
 
     #[test]
     fn rank_single_element() {
         let pool = vec![42.0];
-        assert_eq!(arrow_helpers::percentile_rank(&pool, 100.0), 50.0);
+        assert_eq!(ah::percentile_rank(&pool, 100.0), 50.0);
     }
 
     #[test]
     fn rank_empty() {
         let pool = vec![];
-        assert_eq!(arrow_helpers::percentile_rank(&pool, 100.0), 50.0);
+        assert_eq!(ah::percentile_rank(&pool, 100.0), 50.0);
     }
 }

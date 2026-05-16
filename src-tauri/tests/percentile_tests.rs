@@ -1,11 +1,11 @@
 use arrow::array::{Array, Float64Array, Int32Array, Int64Array, Int8Array, ListBuilder, StringArray, StringBuilder};
 use arrow::datatypes::DataType;
 use arrow::record_batch::RecordBatch;
-use fm_valuescout::ingest::ingest_csv;
-use fm_valuescout::percentile::{
+use fm_valuescout::data::ingest::ingest_csv;
+use fm_valuescout::analysis::percentile::{
     compute_percentiles, compute_percentiles_by_position, filter_by_position, DEFAULT_INVERT_COLUMNS,
 };
-use fm_valuescout::schema::player_schema;
+use fm_valuescout::data::schema::player_schema;
 use std::sync::Arc;
 
 const CSV_PATH: &str = concat!(

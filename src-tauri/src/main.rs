@@ -3,14 +3,14 @@
 
 use tauri::Manager;
 
-use fm_valuescout::custom_archetypes;
-use fm_valuescout::custom_metrics;
-use fm_valuescout::preset_archetypes;
-use fm_valuescout::preset_metrics;
+use fm_valuescout::archetype::persistence as custom_archetypes;
+use fm_valuescout::metric::model as custom_metrics;
+use fm_valuescout::archetype::persistence as preset_archetypes;
+use fm_valuescout::metric::persistence as preset_metrics;
 use fm_valuescout::state::AppState;
 
 fn main() {
-    fm_valuescout::league_strength::init();
+    fm_valuescout::analysis::league::init();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())

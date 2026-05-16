@@ -7,10 +7,10 @@ use arrow::compute;
 use arrow::record_batch::RecordBatch;
 
 use crate::state::{AppState, PrecomputedData};
-use crate::ingest::ingest_csv;
-use crate::percentile::{compute_percentiles, compute_percentiles_by_position, DEFAULT_INVERT_COLUMNS};
-use crate::scoring::compute_all_archetype_scores;
-use crate::custom_metrics::compute_derived_metrics;
+use crate::data::ingest::ingest_csv;
+use crate::analysis::percentile::{compute_percentiles, compute_percentiles_by_position, DEFAULT_INVERT_COLUMNS};
+use crate::analysis::scoring::compute_all_archetype_scores;
+use crate::metric::model::compute_derived_metrics;
 
 #[derive(Serialize)]
 pub struct ImportResponse {

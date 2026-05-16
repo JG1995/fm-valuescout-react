@@ -1,7 +1,7 @@
 use tauri::State;
 
-use crate::custom_metrics::{self, CustomMetric, MetricProvenance};
-use crate::preset_metrics;
+use crate::metric::model::{self, CustomMetric, MetricProvenance};
+use crate::metric::persistence;
 use crate::state::AppState;
 
 #[tauri::command]
@@ -44,7 +44,7 @@ pub fn save_custom_metric(
         .map_err(|e| format!("lock: {e}"))?;
     guard.retain(|m| !(m.name == metric.name && m.provenance == MetricProvenance::User));
     guard.push(metric.clone());
-    custom_metrics::save(&app, &guard)?;
+    model::save(&app, &guard)?;
     Ok(())
 }
 
@@ -112,7 +112,7 @@ pub fn delete_custom_metric(
                 .filter(|m| m.provenance == MetricProvenance::User)
                 .cloned()
                 .collect();
-            custom_metrics::save(&app, &user_metrics)?;
+            model::save(&app, &user_metrics)?;
         }
         MetricProvenance::Preset => {
             let preset_metrics_list: Vec<CustomMetric> = guard
@@ -121,9 +121,9 @@ pub fn delete_custom_metric(
                 .cloned()
                 .collect();
             if preset_metrics_list.is_empty() {
-                preset_metrics::delete_file(&app)?;
+                persistence::delete_file(&app)?;
             } else {
-                preset_metrics::save(&app, &preset_metrics_list)?;
+                persistence::save(&app, &preset_metrics_list)?;
             }
         }
     }
@@ -136,7 +136,7 @@ pub fn restore_preset_metrics(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<Vec<CustomMetric>, String> {
-    let seeded = preset_metrics::seed(&app);
+    let seeded = persistence::seed(&app);
 
     {
         let mut guard = state

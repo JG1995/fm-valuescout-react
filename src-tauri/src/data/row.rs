@@ -2,7 +2,7 @@ use csv::StringRecord;
 use std::error::Error;
 use std::fmt;
 
-use crate::derived_metrics::{per_90_i32, per_90_f64, from_per_90, ratio};
+use crate::data::derived::{per_90_i32, per_90_f64, from_per_90, ratio};
 
 #[derive(Debug)]
 pub struct ParseError {
@@ -194,7 +194,7 @@ impl ParsedRow {
         headers: &StringRecord,
         source: i8,
     ) -> Result<Self, ParseError> {
-        use crate::parsers;
+        use crate::data::parsers;
 
         let val = |name: &str| -> &str {
             headers

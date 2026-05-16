@@ -1,13 +1,13 @@
 use arrow::array::Int64Array;
 use arrow::record_batch::RecordBatch;
-use fm_valuescout::archetype_loader::{Archetype, ArchetypeProvenance, MetricWeight, load_default_archetypes};
-use fm_valuescout::ingest::ingest_csv;
-use fm_valuescout::percentile::{compute_percentiles, DEFAULT_INVERT_COLUMNS};
-use fm_valuescout::scoring::{
+use fm_valuescout::archetype::model::{Archetype, ArchetypeProvenance, MetricWeight, load_default_archetypes};
+use fm_valuescout::data::ingest::ingest_csv;
+use fm_valuescout::analysis::percentile::{compute_percentiles, DEFAULT_INVERT_COLUMNS};
+use fm_valuescout::analysis::scoring::{
     compute_all_archetype_scores, compute_cost_pct_array, compute_quality_score,
     compute_value_score,
 };
-use fm_valuescout::schema::player_schema;
+use fm_valuescout::data::schema::player_schema;
 
 const CSV_PATH: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

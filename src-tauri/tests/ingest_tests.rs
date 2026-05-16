@@ -1,7 +1,7 @@
 use arrow::array::{Array, Float64Array, Int32Array, Int64Array, StringArray};
 use csv::{ReaderBuilder, WriterBuilder};
-use fm_valuescout::ingest::{ingest_csv, IngestError};
-use fm_valuescout::schema::player_schema;
+use fm_valuescout::data::ingest::{ingest_csv, IngestError};
+use fm_valuescout::data::schema::player_schema;
 
 const CSV_PATH: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

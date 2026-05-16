@@ -2,11 +2,11 @@ use std::borrow::Cow;
 use tauri::State;
 use tauri::ipc::Response;
 
-use crate::archetype_loader::{ArchetypeProvenance, MetricWeight};
-use crate::arrow_ipc::serialize_ipc;
-use crate::custom_metrics::compute_derived_metrics;
-use crate::percentile::{compute_percentiles, filter_by_positions, filter_by_all_positions, DEFAULT_INVERT_COLUMNS};
-use crate::result_builder::{build_result_batch, build_dual_result_batch};
+use crate::archetype::model::{ArchetypeProvenance, MetricWeight};
+use crate::data::arrow::serialize_ipc;
+use crate::metric::model::compute_derived_metrics;
+use crate::analysis::percentile::{compute_percentiles, filter_by_positions, filter_by_all_positions, DEFAULT_INVERT_COLUMNS};
+use crate::analysis::builder::{build_result_batch, build_dual_result_batch};
 use crate::state::AppState;
 
 #[tauri::command]

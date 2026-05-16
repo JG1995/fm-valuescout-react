@@ -1,6 +1,6 @@
 use tauri::{AppHandle, State};
 
-use crate::recruitment::{self, CacheKey, CachedGaps, RecruitmentGap};
+use crate::squad::recruitment::{self, CacheKey, CachedGaps, RecruitmentGap};
 use crate::state::AppState;
 
 #[tauri::command]
@@ -27,14 +27,14 @@ pub fn get_recruitment_gaps(
         .map_err(|e| format!("State lock error: {e}"))?
         .clone();
 
-    let tactics_list = crate::tactics::load_tactics(&app);
+    let tactics_list = crate::squad::tactic::load_tactics(&app);
     let tactic = tactics_list
         .iter()
         .find(|t| t.id == tactic_id)
         .ok_or_else(|| "Tactic not found".to_string())?
         .clone();
 
-    let lineup = crate::lineup_data::load(&app, &tactic_id);
+    let lineup = crate::squad::lineup::load(&app, &tactic_id);
     let lineup_updated = lineup.as_ref().map(|l| l.updated_at.clone());
     let import_gen = state.current_import_generation();
 

@@ -3,9 +3,9 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
 
-use crate::archetype_loader::{load_default_archetypes, Archetype};
-use crate::custom_metrics::CustomMetric;
-use crate::recruitment::CachedGaps;
+use crate::archetype::model::{load_default_archetypes, Archetype};
+use crate::metric::model::CustomMetric;
+use crate::squad::recruitment::CachedGaps;
 
 pub type ArchetypeKey = (String, String);
 

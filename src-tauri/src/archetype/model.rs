@@ -54,16 +54,16 @@ pub fn load_default_archetypes() -> Vec<Archetype> {
     let mut all = Vec::new();
 
     let sources: &[&str] = &[
-        include_str!("../archetypes/goalkeepers.json"),
-        include_str!("../archetypes/central-defenders.json"),
-        include_str!("../archetypes/full-backs.json"),
-        include_str!("../archetypes/wing-backs.json"),
-        include_str!("../archetypes/defensive-mid.json"),
-        include_str!("../archetypes/central-midfielders.json"),
-        include_str!("../archetypes/attacking-midfielders.json"),
-        include_str!("../archetypes/wide-midfielders.json"),
-        include_str!("../archetypes/wingers.json"),
-        include_str!("../archetypes/strikers.json"),
+        include_str!("../../archetypes/goalkeepers.json"),
+        include_str!("../../archetypes/central-defenders.json"),
+        include_str!("../../archetypes/full-backs.json"),
+        include_str!("../../archetypes/wing-backs.json"),
+        include_str!("../../archetypes/defensive-mid.json"),
+        include_str!("../../archetypes/central-midfielders.json"),
+        include_str!("../../archetypes/attacking-midfielders.json"),
+        include_str!("../../archetypes/wide-midfielders.json"),
+        include_str!("../../archetypes/wingers.json"),
+        include_str!("../../archetypes/strikers.json"),
     ];
 
     for json in sources {

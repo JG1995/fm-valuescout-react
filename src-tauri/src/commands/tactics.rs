@@ -1,12 +1,12 @@
 use tauri::{AppHandle, State};
 
-use crate::archetype_loader::Archetype;
+use crate::archetype::model::Archetype;
 use crate::state::AppState;
-use crate::tactics::{self, Tactic};
+use crate::squad::tactic::{self, Tactic};
 
 #[tauri::command]
 pub fn get_tactics(app: AppHandle) -> Result<Vec<Tactic>, String> {
-    Ok(tactics::load_tactics(&app))
+    Ok(tactic::load_tactics(&app))
 }
 
 #[tauri::command]
@@ -24,9 +24,9 @@ pub fn save_tactic(
 
     for node in &mut tactic.nodes {
         node.in_possession.resolved_position =
-            tactics::resolve_pitch_position(node.in_possession.x, node.in_possession.y);
+            tactic::resolve_pitch_position(node.in_possession.x, node.in_possession.y);
         node.out_of_possession.resolved_position =
-            tactics::resolve_pitch_position(node.out_of_possession.x, node.out_of_possession.y);
+            tactic::resolve_pitch_position(node.out_of_possession.x, node.out_of_possession.y);
     }
 
     let archetypes = state
@@ -62,29 +62,29 @@ pub fn save_tactic(
     }
     tactic.updated_at = now;
 
-    let mut all = tactics::load_tactics(&app);
+    let mut all = tactic::load_tactics(&app);
     all.retain(|t| t.id != tactic.id);
     all.push(tactic.clone());
-    tactics::save_tactics(&app, &all)?;
+    tactic::save_tactics(&app, &all)?;
 
     Ok(tactic)
 }
 
 #[tauri::command]
 pub fn delete_tactic(app: AppHandle, id: String) -> Result<(), String> {
-    let mut all = tactics::load_tactics(&app);
+    let mut all = tactic::load_tactics(&app);
     let before = all.len();
     all.retain(|t| t.id != id);
     if all.len() == before {
         return Err(format!("Tactic '{}' not found", id));
     }
-    tactics::save_tactics(&app, &all)?;
+    tactic::save_tactics(&app, &all)?;
     Ok(())
 }
 
 #[tauri::command]
 pub fn resolve_pitch_position_cmd(x: f64, y: f64) -> String {
-    tactics::resolve_pitch_position(x, y)
+    tactic::resolve_pitch_position(x, y)
 }
 
 #[tauri::command]

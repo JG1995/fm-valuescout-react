@@ -3,10 +3,10 @@ use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
 use std::sync::Arc;
 
-use crate::archetype_loader::MetricWeight;
-use crate::league_strength;
-use crate::scoring::{compute_cost_pct_array, compute_quality_score, compute_value_score};
-use crate::util::arrow_helpers as ah;
+use crate::archetype::model::MetricWeight;
+use crate::analysis::league;
+use crate::analysis::scoring::{compute_cost_pct_array, compute_quality_score, compute_value_score};
+use crate::data::arrow as ah;
 
 // ── Precomputed column indices ─────────────────────────────────────────
 
@@ -126,7 +126,7 @@ pub fn build_result_batch(
 
         let quality = compute_quality_score(archetype_metrics, percentiles, p_row);
         let division_str = ah::read_str_at(filtered, ids.division, row);
-        let league_mult = league_strength::multiplier(division_str);
+        let league_mult = league::multiplier(division_str);
         let quality = quality * league_mult;
         let value = compute_value_score(quality, cost_pcts.value(row));
         quality_builder.append_value(quality);
@@ -292,7 +292,7 @@ pub fn build_dual_result_batch(
 
     for row in 0..num_rows {
         let division_str = ah::read_str_at(filtered, ids.division, row);
-        let league_mult = league_strength::multiplier(division_str);
+        let league_mult = league::multiplier(division_str);
 
         match ip_qualities.as_ref().map(|v| v[row] * league_mult) {
             Some(q) => {

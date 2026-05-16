@@ -6,9 +6,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::util::arrow_helpers::percentile_rank;
+use crate::data::arrow::percentile_rank;
 
-pub use crate::metric_persistence::{load_custom_metrics as load, save_custom_metrics as save};
+pub use crate::metric::persistence::{load_custom_metrics as load, save_custom_metrics as save};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]

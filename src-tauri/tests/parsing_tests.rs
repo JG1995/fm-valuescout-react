@@ -1,5 +1,5 @@
 use csv::{ReaderBuilder, StringRecord};
-use fm_valuescout::parsed_row::ParsedRow;
+use fm_valuescout::data::row::ParsedRow;
 
 const CSV_PATH: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

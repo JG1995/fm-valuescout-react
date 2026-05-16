@@ -102,7 +102,7 @@ pub fn resolve_pitch_position(x: f64, y: f64) -> String {
 }
 
 pub fn is_archetype_valid_for_position(
-    archetype: &crate::archetype_loader::Archetype,
+    archetype: &crate::archetype::model::Archetype,
     position: &str,
 ) -> bool {
     archetype.positions.iter().any(|p| p == position)

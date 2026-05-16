@@ -3,8 +3,8 @@ use arrow::record_batch::RecordBatch;
 use csv::ReaderBuilder;
 use std::sync::Arc;
 
-use crate::parsed_row::ParsedRow;
-use crate::schema::player_schema;
+use crate::data::row::ParsedRow;
+use crate::data::schema::player_schema;
 
 pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
     let mut reader = ReaderBuilder::new()

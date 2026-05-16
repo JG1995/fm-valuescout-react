@@ -1,7 +1,20 @@
 use arrow::array::{Array, Float64Array, Int32Array, Int64Array, Int8Array, ListArray, StringArray};
 use arrow::datatypes::DataType;
+use arrow::ipc::writer::StreamWriter;
 use arrow::record_batch::RecordBatch;
 use std::collections::{HashMap, HashSet};
+
+// ── IPC serialization ────────────────────────────────────────────────────────
+
+pub fn serialize_ipc(batch: &RecordBatch) -> Result<Vec<u8>, arrow::error::ArrowError> {
+    let mut buffer = Vec::new();
+    let mut writer = StreamWriter::try_new(&mut buffer, batch.schema().as_ref())?;
+    writer.write(batch)?;
+    writer.finish()?;
+    Ok(buffer)
+}
+
+// ── Typed column readers ─────────────────────────────────────────────────────
 
 pub fn read_str_at<'a>(batch: &'a RecordBatch, col_idx: usize, row: usize) -> &'a str {
     let col = batch.column(col_idx);
@@ -154,6 +167,8 @@ pub fn read_string_list_col(batch: &RecordBatch, col_idx: usize, row: usize) -> 
     (start..end).map(|i| values.value(i).to_string()).collect()
 }
 
+// ── UID map builders ─────────────────────────────────────────────────────────
+
 pub fn downcast_uid_array<'a>(batch: &'a RecordBatch, idx: usize) -> Result<&'a Int64Array, String> {
     batch
         .column(idx)
@@ -218,6 +233,8 @@ pub fn resolve_pct_row<'a>(
         .map(|&row| (pct_all, row))
 }
 
+// ── Numeric extraction ───────────────────────────────────────────────────────
+
 pub fn extract_f64_values(array: &dyn Array) -> Vec<f64> {
     match array.data_type() {
         DataType::Int32 => array
@@ -266,6 +283,8 @@ pub fn get_f64(array: &dyn Array, index: usize) -> f64 {
         _ => f64::NAN,
     }
 }
+
+// ── Percentile rank ──────────────────────────────────────────────────────────
 
 pub(crate) fn percentile_rank(sorted_pool: &[f64], value: f64) -> f64 {
     let len = sorted_pool.len();

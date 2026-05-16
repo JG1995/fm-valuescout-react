@@ -1,8 +1,7 @@
 use tauri::State;
 
-use crate::archetype_loader::{Archetype, ArchetypeProvenance, MetricWeight};
-use crate::custom_archetypes;
-use crate::preset_archetypes;
+use crate::archetype::model::{Archetype, ArchetypeProvenance, MetricWeight};
+use crate::archetype::persistence;
 use crate::state::AppState;
 
 #[tauri::command]
@@ -28,7 +27,7 @@ pub fn get_available_metrics(state: State<AppState>) -> Vec<String> {
 }
 
 pub(crate) fn builtin_metric_names() -> Vec<String> {
-    let schema = crate::schema::player_schema();
+    let schema = crate::data::schema::player_schema();
     let skip: &[&str] = &[
         "uid", "name", "nation", "second_nation", "club", "division",
         "positions", "positions_list", "age", "height",
@@ -140,7 +139,7 @@ pub fn save_custom_archetype(
             .chain(std::iter::once(&archetype))
             .cloned()
             .collect();
-        custom_archetypes::save_custom_archetypes(&app, &customs)?;
+        persistence::save_custom_archetypes(&app, &customs)?;
     }
 
     state
@@ -198,9 +197,9 @@ pub fn delete_archetype(
                 .cloned()
                 .collect();
             if customs.is_empty() {
-                custom_archetypes::delete_custom_archetypes_file(&app)?;
+                persistence::delete_custom_archetypes_file(&app)?;
             } else {
-                custom_archetypes::save_custom_archetypes(&app, &customs)?;
+                persistence::save_custom_archetypes(&app, &customs)?;
             }
         }
         ArchetypeProvenance::Preset => {
@@ -212,9 +211,9 @@ pub fn delete_archetype(
                 .cloned()
                 .collect();
             if presets.is_empty() {
-                preset_archetypes::delete_file(&app)?;
+                persistence::delete_file(&app)?;
             } else {
-                preset_archetypes::save(&app, &presets)?;
+                persistence::save(&app, &presets)?;
             }
         }
         ArchetypeProvenance::Builtin => unreachable!(),
@@ -228,7 +227,7 @@ pub fn restore_preset_archetypes(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<Vec<Archetype>, String> {
-    let seeded = preset_archetypes::seed(&app);
+    let seeded = persistence::seed(&app);
 
     {
         let mut arch_guard = state

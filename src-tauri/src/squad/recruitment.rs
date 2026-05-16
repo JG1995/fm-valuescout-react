@@ -3,14 +3,14 @@ use arrow::record_batch::RecordBatch;
 use serde::Serialize;
 use std::collections::HashMap;
 
-use crate::archetype_loader::{Archetype, MetricWeight};
-use crate::custom_metrics::CustomMetric;
-use crate::lineup_data::{PlayerPick, SavedLineup};
-use crate::percentile::{compute_percentiles, DEFAULT_INVERT_COLUMNS};
-use crate::scoring::{compute_quality_score, compute_value_score};
+use crate::archetype::model::{Archetype, MetricWeight};
+use crate::metric::model::CustomMetric;
+use crate::squad::lineup::{PlayerPick, SavedLineup};
+use crate::analysis::percentile::{compute_percentiles, DEFAULT_INVERT_COLUMNS};
+use crate::analysis::scoring::{compute_quality_score, compute_value_score};
 use crate::state::PrecomputedData;
-use crate::tactics::Tactic;
-use crate::util::arrow_helpers as ah;
+use crate::squad::tactic::Tactic;
+use crate::data::arrow as ah;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct RecGapPlayer {
@@ -154,20 +154,20 @@ fn resolve_position_percentiles(
     if positions.len() == 1 {
         let pos = &positions[0];
         if let Some(pct) = data.percentiles_by_position.get(pos) {
-            if let Ok(enriched) = crate::custom_metrics::compute_derived_metrics(pct, custom_metrics) {
+            if let Ok(enriched) = crate::metric::model::compute_derived_metrics(pct, custom_metrics) {
                 return enriched;
             }
         }
     }
     let computed = compute_percentiles(filtered, filtered, DEFAULT_INVERT_COLUMNS);
-    match crate::custom_metrics::compute_derived_metrics(&computed, custom_metrics) {
+    match crate::metric::model::compute_derived_metrics(&computed, custom_metrics) {
         Ok(enriched) => enriched,
         Err(_) => computed,
     }
 }
 
 fn compute_cost_pct_array(batch: &RecordBatch) -> Vec<f64> {
-    let pcts = crate::scoring::compute_cost_pct_array(batch);
+    let pcts = crate::analysis::scoring::compute_cost_pct_array(batch);
     (0..batch.num_rows())
         .map(|i| {
             if pcts.is_null(i) { 0.0 } else { pcts.value(i) }
@@ -200,7 +200,7 @@ pub fn compute_recruitment_gaps(
             ps
         };
 
-        let filtered = crate::percentile::filter_by_all_positions(raw, &positions);
+        let filtered = crate::analysis::percentile::filter_by_all_positions(raw, &positions);
 
         let percentiles = resolve_position_percentiles(data, custom_metrics, &filtered, &positions);
         let pct_uid_map = build_uid_map(&percentiles);
@@ -227,7 +227,7 @@ pub fn compute_recruitment_gaps(
             };
 
             let div_str = read_str_at(&filtered, "division", f_row);
-            let league_mult = crate::league_strength::multiplier(div_str);
+            let league_mult = crate::analysis::league::multiplier(div_str);
             let ip_adj = ip_qual * league_mult;
             let op_adj = op_qual * league_mult;
 
