@@ -35,9 +35,6 @@ export function ProfileHeader({
   tacticalFit,
 }: ProfileHeaderProps) {
   const mainFlag = nationToFlagClass(profile.nation);
-  const secondFlag = profile.second_nation
-    ? nationToFlagClass(profile.second_nation)
-    : null;
 
   return (
     <section className="flex flex-wrap items-center gap-6 rounded-lg border border-[#242928] bg-[#111413] p-5 lg:flex-nowrap">
@@ -48,12 +45,6 @@ export function ProfileHeader({
               <span className={`${mainFlag} text-lg`} title={profile.nation} />
             ) : (
               <span className="text-[#849585] text-sm">{profile.nation}</span>
-            )}
-            {secondFlag && (
-              <span
-                className={`${secondFlag} text-lg`}
-                title={profile.second_nation ?? undefined}
-              />
             )}
           </div>
           <div>

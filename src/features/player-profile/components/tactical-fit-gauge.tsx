@@ -117,10 +117,7 @@ export function TacticalFitGauge({
         </span>
       )}
       {archetypeDisplay && (
-        <span
-          className="mt-0.5 max-w-[110px] truncate text-center text-[#849585] text-[10px]"
-          title={archetypeDisplay}
-        >
+        <span className="mt-0.5 max-w-[110px] whitespace-normal text-center text-[#849585] text-[10px] leading-tight">
           {archetypeDisplay}
         </span>
       )}
