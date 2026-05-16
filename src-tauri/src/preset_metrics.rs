@@ -51,10 +51,6 @@ pub fn save(app: &tauri::AppHandle, metrics: &[CustomMetric]) -> Result<(), Stri
 
 pub fn seed(app: &tauri::AppHandle) -> Vec<CustomMetric> {
     let existing = load(app);
-    let existing_names: Vec<String> = existing
-        .iter()
-        .map(|m| m.name.clone())
-        .collect();
 
     let mut bundled: Vec<CustomMetric> = match serde_json::from_str(BUNDLED) {
         Ok(v) => v,
@@ -68,12 +64,16 @@ pub fn seed(app: &tauri::AppHandle) -> Vec<CustomMetric> {
         m.provenance = MetricProvenance::Preset;
     }
 
-    let mut merged = existing;
-    for m in bundled {
-        if !existing_names.contains(&m.name) {
-            merged.push(m);
-        }
-    }
+    let bundled_names: Vec<String> = bundled
+        .iter()
+        .map(|m| m.name.clone())
+        .collect();
+
+    let mut merged: Vec<CustomMetric> = existing
+        .into_iter()
+        .filter(|m| !bundled_names.contains(&m.name))
+        .collect();
+    merged.append(&mut bundled);
 
     if let Err(e) = save(app, &merged) {
         eprintln!("failed to save preset metrics after seed: {e}");

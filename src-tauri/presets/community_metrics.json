@@ -1,14 +1,86 @@
 [
   {
-    "name": "Running Index",
+    "name": "eXitement Factor - Goalkeeping Index",
+    "description": "Penalties saved plus shots tipped",
+    "formula": "@penalties_saved_per_90 + @shots_tipped_per_90",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "eXitement Factor - Frustration Index",
+    "description": "Possession lost plus offsides",
+    "formula": "@possession_lost_per_90 + @offsides_per_90",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "eXitement Factor - Defensive Index",
+    "description": "Key tackles plus shots blocked",
+    "formula": "@key_tackles_per_90 + @shots_blocked_defending_per_90",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "eXitement Factor - Progression Index",
+    "description": "Progressive passes plus dribbles made",
+    "formula": "@progressive_passes_per_90 + @dribbles_made_per_90",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "eXitement Factor - Chance Index",
+    "description": "Open-play key passes plus shots",
+    "formula": "@open_play_key_passes_per_90 + @shots_per_90",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Effort Score - Running Index",
     "description": "Distance covered plus high-intensity sprints per 90",
     "formula": "@distance_covered_per_90 + @high_intensity_sprints_per_90",
     "source": "Mustermann FM"
   },
   {
-    "name": "Engagement Index",
+    "name": "Effort Score - Engagement Index",
     "description": "Pressures attempted plus tackles attempted plus headers attempted per 90",
     "formula": "@pressures_attempted_per_90 + @tackles_attempted_per_90 + @headers_attempted_per_90",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Control Score - Creation Index",
+    "description": "Score factoring in expected assists, key passes and ball retention",
+    "formula": "@xa_per_90 * (@xa_per_90 / @open_play_key_passes_per_90) * (1 - (@possession_lost_per_90 / @passes_attempted_per_90))",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Control Score - Pressure Index",
+    "description": "Score factoring in pressuring ability and ball retention.",
+    "formula": "@pressures_completed_per_90 * (@pressures_completed_per_90 / @pressures_attempted_per_90) * (100 - (@possession_lost_per_90 / @passes_attempted_per_90))",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Control Score - Possession Index",
+    "description": "Pressures attempted plus tackles attempted plus headers attempted per 90",
+    "formula": "@possession_won_per_90 * (100 - (@possession_lost_per_90 / @passes_attempted_per_90))",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Control Score - Scoring Index",
+    "description": "Score factoring in goals, expected goals, shots and ball retention",
+    "formula": "@goals_per_90 * (@xg_per_90 / @shots_per_90) * (100 - (@possession_lost_per_90 / @passes_attempted_per_90))",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Dark Arts - Dirty",
+    "description": "Score factoring in goals, expected goals, shots and ball retention",
+    "formula": "((@fouls_made - @offsides) / @minutes) * 90 * (1 - ((@yellow_cards_per_90 + @red_cards_per_90) / (((@fouls_made - @offsides) / @minutes) * 90)))",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Dark Arts - Reactive",
+    "description": "Score factoring in goals, expected goals, shots and ball retention",
+    "formula": "((@blocks + @clearances + @interceptions + @key_tackles) / @minutes) * 90 * ((@blocks + @clearances + @interceptions + @key_tackles) / (@blocks + @clearances + @interceptions + @tackles_attempted + @pressures_attempted))",
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Dark Arts - Cheats",
+    "description": "Score factoring in goals, expected goals, shots and ball retention",
+    "formula": "(@fouls_against / (@passes_completed + @shots + @possession_lost + @fouls_against))",
     "source": "Mustermann FM"
   }
 ]

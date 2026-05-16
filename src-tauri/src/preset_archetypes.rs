@@ -51,10 +51,6 @@ pub fn save(app: &tauri::AppHandle, archetypes: &[Archetype]) -> Result<(), Stri
 
 pub fn seed(app: &tauri::AppHandle) -> Vec<Archetype> {
     let existing = load(app);
-    let existing_keys: Vec<(String, String)> = existing
-        .iter()
-        .map(|a| (a.name.clone(), a.phase.clone()))
-        .collect();
 
     let mut bundled: Vec<Archetype> = match serde_json::from_str(BUNDLED) {
         Ok(v) => v,
@@ -68,13 +64,16 @@ pub fn seed(app: &tauri::AppHandle) -> Vec<Archetype> {
         a.provenance = ArchetypeProvenance::Preset;
     }
 
-    let mut merged = existing;
-    for a in bundled {
-        let key = (a.name.clone(), a.phase.clone());
-        if !existing_keys.contains(&key) {
-            merged.push(a);
-        }
-    }
+    let bundled_keys: Vec<(String, String)> = bundled
+        .iter()
+        .map(|a| (a.name.clone(), a.phase.clone()))
+        .collect();
+
+    let mut merged: Vec<Archetype> = existing
+        .into_iter()
+        .filter(|a| !bundled_keys.contains(&(a.name.clone(), a.phase.clone())))
+        .collect();
+    merged.append(&mut bundled);
 
     if let Err(e) = save(app, &merged) {
         eprintln!("failed to save preset archetypes after seed: {e}");

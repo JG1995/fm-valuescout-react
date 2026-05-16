@@ -347,8 +347,10 @@ fn build_archetype_lookup(archetypes: &[Archetype]) -> HashMap<(String, String),
     let mut map = HashMap::new();
     for a in archetypes {
         if a.phase == "Both" {
-            map.insert((a.name.clone(), "In-Possession".to_string()), a.metrics.clone());
-            map.insert((a.name.clone(), "Out-of-Possession".to_string()), a.metrics.clone());
+            let metrics = a.metrics.clone();
+            map.insert((a.name.clone(), "In-Possession".to_string()), metrics.clone());
+            map.insert((a.name.clone(), "Out-of-Possession".to_string()), metrics.clone());
+            map.insert((a.name.clone(), "Both".to_string()), metrics);
         } else {
             map.insert((a.name.clone(), a.phase.clone()), a.metrics.clone());
         }

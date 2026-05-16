@@ -1,6 +1,106 @@
 [
   {
-    "name": "Effort Score",
+    "name": "eXitement Factor - Goalkeepers",
+    "phase": "Both",
+    "positions": ["GK"],
+    "metrics": [
+      {
+        "metric_name": "eXitement Factor - Goalkeeping Index",
+        "weight": 1
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "eXitement Factor - Defenders",
+    "phase": "Both",
+    "positions": ["D_R", "D_L", "D_C"],
+    "metrics": [
+      {
+        "metric_name": "eXitement Factor - Frustration Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "eXitement Factor - Defensive Index",
+        "weight": 0.4
+      },
+      {
+        "metric_name": "eXitement Factor - Progression Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "eXitement Factor - Chance Index",
+        "weight": 0.2
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "eXitement Factor - Wing-Backs & Midfielders",
+    "phase": "Both",
+    "positions": ["WB_R", "WB_L", "DM", "M_C"],
+    "metrics": [
+      {
+        "metric_name": "eXitement Factor - Frustration Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "eXitement Factor - Defensive Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "eXitement Factor - Progression Index",
+        "weight": 0.4
+      },
+      {
+        "metric_name": "eXitement Factor - Chance Index",
+        "weight": 0.2
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "eXitement Factor - Wingers & Attacking Midfielders",
+    "phase": "Both",
+    "positions": ["M_R", "M_L", "AM_R", "AM_L", "AM_C"],
+    "metrics": [
+      {
+        "metric_name": "eXitement Factor - Frustration Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "eXitement Factor - Progression Index",
+        "weight": 0.4
+      },
+      {
+        "metric_name": "eXitement Factor - Chance Index",
+        "weight": 0.4
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "eXitement Factor - Strikers",
+    "phase": "Both",
+    "positions": ["ST"],
+    "metrics": [
+      {
+        "metric_name": "eXitement Factor - Frustration Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "eXitement Factor - Progression Index",
+        "weight": 0.4
+      },
+      {
+        "metric_name": "eXitement Factor - Chance Index",
+        "weight": 0.4
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Effort Score - All Positions",
     "phase": "Both",
     "positions": [
       "D_L",
@@ -18,8 +118,198 @@
       "ST"
     ],
     "metrics": [
-      { "metric_name": "Running Index", "weight": 0.5 },
-      { "metric_name": "Engagement Index", "weight": 0.5 }
+      {
+        "metric_name": "Effort Score - Running Index",
+        "weight": 0.5
+      },
+      {
+        "metric_name": "Effort Score - Engagement Index",
+        "weight": 0.5
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Control Score - Defend",
+    "phase": "Both",
+    "positions": [
+      "D_L",
+      "D_C",
+      "D_R",
+      "WB_L",
+      "DM",
+      "WB_R",
+      "M_L",
+      "M_C",
+      "M_R",
+      "AM_L",
+      "AM_C",
+      "AM_R",
+      "ST"
+    ],
+    "metrics": [
+      {
+        "metric_name": "Control Score - Pressure Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "Control Score - Possession Index",
+        "weight": 0.8
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Control Score - Support",
+    "phase": "Both",
+    "positions": [
+      "D_L",
+      "D_C",
+      "D_R",
+      "WB_L",
+      "DM",
+      "WB_R",
+      "M_L",
+      "M_C",
+      "M_R",
+      "AM_L",
+      "AM_C",
+      "AM_R",
+      "ST"
+    ],
+    "metrics": [
+      {
+        "metric_name": "Control Score - Creation Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "Control Score - Pressure Index",
+        "weight": 0.4
+      },
+      {
+        "metric_name": "Control Score - Possession Index",
+        "weight": 0.4
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Control Score - Create",
+    "phase": "Both",
+    "positions": [
+      "D_L",
+      "D_C",
+      "D_R",
+      "WB_L",
+      "DM",
+      "WB_R",
+      "M_L",
+      "M_C",
+      "M_R",
+      "AM_L",
+      "AM_C",
+      "AM_R",
+      "ST"
+    ],
+    "metrics": [
+      {
+        "metric_name": "Control Score - Pressure Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "Control Score - Scoring Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "Control Score - Creation Index",
+        "weight": 0.6
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Control Score - Score",
+    "phase": "Both",
+    "positions": [
+      "D_L",
+      "D_C",
+      "D_R",
+      "WB_L",
+      "DM",
+      "WB_R",
+      "M_L",
+      "M_C",
+      "M_R",
+      "AM_L",
+      "AM_C",
+      "AM_R",
+      "ST"
+    ],
+    "metrics": [
+      {
+        "metric_name": "Control Score - Pressure Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "Control Score - Creation Index",
+        "weight": 0.2
+      },
+      {
+        "metric_name": "Control Score - Scoring Index",
+        "weight": 0.6
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Dark Arts - Wing-Backs",
+    "phase": "Both",
+    "positions": ["D_L", "D_R", "WB_L", "WB_R"],
+    "metrics": [
+      {
+        "metric_name": "Dark Arts - Dirty",
+        "weight": 0.33
+      },
+      {
+        "metric_name": "Dark Arts - Reactive",
+        "weight": 0.33
+      },
+      {
+        "metric_name": "Dark Arts - Cheats",
+        "weight": 0.33
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Dark Arts - Defensive",
+    "phase": "Both",
+    "positions": ["D_C", "DM", "M_C"],
+    "metrics": [
+      {
+        "metric_name": "Dark Arts - Dirty",
+        "weight": 0.5
+      },
+      {
+        "metric_name": "Dark Arts - Reactive",
+        "weight": 0.5
+      }
+    ],
+    "source": "Mustermann FM"
+  },
+  {
+    "name": "Dark Arts - Offensive",
+    "phase": "Both",
+    "positions": ["M_L", "M_C", "M_R", "AM_L", "AM_C", "AM_R", "ST"],
+    "metrics": [
+      {
+        "metric_name": "Dark Arts - Dirty",
+        "weight": 0.5
+      },
+      {
+        "metric_name": "Dark Arts - Cheats",
+        "weight": 0.5
+      }
     ],
     "source": "Mustermann FM"
   }
