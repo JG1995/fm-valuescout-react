@@ -1,15 +1,9 @@
 import type { SortingState } from "@tanstack/react-table";
 import { create } from "zustand";
-import type { ArchetypeOption } from "@/features/scouting-view/types";
-import type { ScoutingView } from "@/features/scouting-view/types/views";
-import {
-  loadLastState,
-  saveLastState,
-} from "@/features/scouting-view/utils/last-state-persistence";
-import {
-  loadViews,
-  saveViews,
-} from "@/features/scouting-view/utils/views-persistence";
+import type { ArchetypeOption } from "@/types/scouting";
+import type { ScoutingView } from "@/types/scouting-view";
+import { loadLastState, saveLastState } from "@/util/last-state-persistence";
+import { loadViews, saveViews } from "@/util/views-persistence";
 
 type Updater<T> = T | ((prev: T) => T);
 

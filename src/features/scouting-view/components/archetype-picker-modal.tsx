@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ArchetypeOption } from "@/features/scouting-view/types";
 import type { Archetype } from "@/lib/types";
+import type { ArchetypeOption } from "@/types/scouting";
 import { PositionPitch } from "./position-pitch";
 
 interface ArchetypePickerModalProps {

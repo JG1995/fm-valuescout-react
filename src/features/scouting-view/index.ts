@@ -1,5 +1,10 @@
-export type { ArchetypeSelectorProps } from "./components";
+export type {
+  ArchetypeSelectorProps,
+  ColumnPickerProps,
+  ViewManagerProps,
+} from "./components";
 export {
+  ArchetypeIndicator,
   ArchetypePickerModal,
   ArchetypeSelector,
   ColumnPicker,
@@ -7,9 +12,14 @@ export {
   PositionPitch,
   ScoreBadge,
   ScoutingView,
+  TransfersPage,
+  ViewLoadPopover,
+  ViewManageDialog,
   ViewManager,
+  ViewSavePopover,
 } from "./components";
-export { useArchetypes, useBlendedScores, useDualRoleScores } from "./hooks";
-export type { ArchetypeOption, ScoutingStatus } from "./types";
-export type { ScoutingView as ScoutingViewType } from "./types/views";
-export { blendScores } from "./utils/blending";
+export type {
+  ScoutingMode,
+  UseScoutingViewPageOptions,
+} from "./hooks/use-scouting-view-page";
+export { useScoutingViewPage } from "./hooks/use-scouting-view-page";

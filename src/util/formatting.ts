@@ -1,3 +1,5 @@
+import type { PlayerRow } from "@/lib/types";
+
 export function getMetricTier(value: number): "high" | "mid" | "low" | "elite" {
   if (value >= 90) {
     return "elite";
@@ -32,8 +34,6 @@ export function formatMetricValue(value: number, metricName: string): string {
   }
   return value.toFixed(2);
 }
-
-import type { PlayerRow } from "@/lib/types";
 
 export function formatValue(val: PlayerRow["transfer_value"]): string {
   if (val == null || val === 0) {

@@ -7,14 +7,10 @@ import {
   PlayerTable,
   ViewManager,
 } from "@/features/scouting-view/components";
-import {
-  useArchetypes,
-  useBlendedScores,
-  useDualRoleScores,
-} from "@/features/scouting-view/hooks";
-import type { ScoutingView as ScoutingViewType } from "@/features/scouting-view/types/views";
+import { useArchetypes, useBlendedScores, useDualRoleScores } from "@/hooks";
 import { getAvailableMetrics } from "@/lib/tauri";
 import { useScoutingStore } from "@/stores/scouting-store";
+import type { ScoutingView as ScoutingViewType } from "@/types/scouting-view";
 
 export default function ScoutingView() {
   const {

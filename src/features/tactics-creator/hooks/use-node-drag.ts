@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { resolveZone } from "../zone-map";
+import { resolveZone } from "../utils/zone-map";
 
 interface UseNodeDragOptions {
   nodeId: string;

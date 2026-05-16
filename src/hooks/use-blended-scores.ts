@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { blendScores } from "@/features/scouting-view/utils/blending";
 import type { PlayerRow } from "@/lib/types";
+import { blendScores } from "@/util/blending";
 
 export function useBlendedScores(
   playerData: PlayerRow[],

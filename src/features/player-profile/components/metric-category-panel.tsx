@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { METRIC_LABEL_CLASS } from "@/features/player-profile/constants/metric-categories";
+import { METRIC_LABEL_CLASS } from "@/lib/metric-categories";
 import type { PlayerProfile } from "@/lib/types";
 import { CombinedMetricRow } from "./combined-metric-row";
 import { MetricRow } from "./metric-row";

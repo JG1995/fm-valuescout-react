@@ -1,4 +1,4 @@
-import type { ScoutingView } from "@/features/scouting-view/types/views";
+import type { ScoutingView } from "@/types/scouting-view";
 
 const STORAGE_KEY = "fm-valuescout-scouting-views";
 

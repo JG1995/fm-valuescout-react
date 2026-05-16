@@ -1,8 +1,8 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import type { ImportStatus, ImportType } from "@/features/import-csv/types";
 import { importCsv, onImportProgress } from "@/lib/tauri";
+import type { ImportStatus, ImportType } from "@/types/import";
 
 export function useImport({ onClose }: { onClose: () => void }) {
   const [filePath, setFilePath] = useState<string | null>(null);

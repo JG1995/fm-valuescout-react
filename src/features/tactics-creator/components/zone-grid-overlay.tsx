@@ -1,4 +1,4 @@
-import { ZONES } from "../zone-map";
+import { ZONES } from "../utils/zone-map";
 
 interface ZoneGridOverlayProps {
   activeZoneId: string | null;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { METRIC_CATEGORIES } from "@/features/player-profile/constants/metric-categories";
+import { METRIC_CATEGORIES } from "@/lib/metric-categories";
 import type { PlayerProfile } from "@/lib/types";
 import { MetricCategoryPanel } from "./metric-category-panel";
 

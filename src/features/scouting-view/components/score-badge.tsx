@@ -1,4 +1,4 @@
-import { getMetricTier } from "@/features/scouting-view/utils/formatting";
+import { getMetricTier } from "@/util/formatting";
 
 export function ScoreBadge({ value }: { value: number }) {
   const tier = getMetricTier(value);

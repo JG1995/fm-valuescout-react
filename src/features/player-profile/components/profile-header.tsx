@@ -1,12 +1,9 @@
 import { PlayerPitchPositions } from "@/features/player-profile/components/player-pitch-positions";
 import { RadarChartPanel } from "@/features/player-profile/components/radar-chart";
 import { TacticalFitGauge } from "@/features/player-profile/components/tactical-fit-gauge";
-import {
-  formatApps,
-  formatValue,
-} from "@/features/scouting-view/utils/formatting";
 import { nationToFlagClass } from "@/lib/nations";
 import type { PlayerProfile, TacticalFitData } from "@/lib/types";
+import { formatApps, formatValue } from "@/util/formatting";
 
 function footednessLabel(left: string, right: string): string {
   if (left === "Yes" && right === "Yes") {

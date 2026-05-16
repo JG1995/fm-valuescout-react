@@ -29,15 +29,15 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { ScoreBadge } from "@/features/scouting-view/components/score-badge";
+import { nationToFlagClass } from "@/lib/nations";
+import type { PlayerRow } from "@/lib/types";
+import { useScoutingStore } from "@/stores/scouting-store";
 import {
   formatApps,
   formatMetricValue,
   formatValue,
   getMetricTier,
-} from "@/features/scouting-view/utils/formatting";
-import { nationToFlagClass } from "@/lib/nations";
-import type { PlayerRow } from "@/lib/types";
-import { useScoutingStore } from "@/stores/scouting-store";
+} from "@/util/formatting";
 
 const columnHelper = createColumnHelper<PlayerRow>();
 

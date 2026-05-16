@@ -5,7 +5,7 @@ import {
   ErrorDescription,
   ErrorHeader,
   ErrorView,
-} from "@/features/errors/error-base";
+} from "@/features/errors";
 
 export default function NotFoundErrorPage() {
   const navigate = useNavigate();

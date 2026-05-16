@@ -1,7 +1,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useState } from "react";
-import type { ImportType } from "@/features/import-csv/types";
 import { importCsv, onImportProgress } from "@/lib/tauri";
+import type { ImportType } from "@/types/import";
 
 export type DirectImportStatus =
   | "idle"

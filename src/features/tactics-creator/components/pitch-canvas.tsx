@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { FormationNode } from "@/lib/types";
 import type { TacticalPhase } from "../hooks/use-tactics-editor";
-import { resolveZone } from "../zone-map";
+import { resolveZone } from "../utils/zone-map";
 import { PlayerNode } from "./player-node";
 import { ZoneGridOverlay } from "./zone-grid-overlay";
 

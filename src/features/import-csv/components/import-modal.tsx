@@ -1,7 +1,7 @@
 import { AlertCircle, Loader2, Upload, X } from "lucide-react";
 import { useEffect } from "react";
-import { useImport } from "@/features/import-csv/hooks/use-import";
-import type { ImportType } from "@/features/import-csv/types";
+import { useImport } from "@/hooks/use-import";
+import type { ImportType } from "@/types/import";
 
 const PATH_SEPARATOR = /[/\\]/;
 

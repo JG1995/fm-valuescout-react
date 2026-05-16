@@ -1,5 +1,5 @@
 import { AlertCircle, Loader2, Upload, X } from "lucide-react";
-import { useDirectImport } from "@/features/import-csv/hooks/use-direct-import";
+import { useDirectImport } from "@/hooks/use-direct-import";
 
 interface ScoutingRequiredModalProps {
   onClose: () => void;

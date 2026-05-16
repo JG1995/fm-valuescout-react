@@ -1,11 +1,5 @@
-import {
-  METRIC_LABEL_CLASS,
-  metricDisplayName,
-} from "@/features/player-profile/constants/metric-categories";
-import {
-  formatMetricValue,
-  getMetricTier,
-} from "@/features/scouting-view/utils/formatting";
+import { METRIC_LABEL_CLASS, metricDisplayName } from "@/lib/metric-categories";
+import { formatMetricValue, getMetricTier } from "@/util/formatting";
 
 interface MetricRowProps {
   metricKey: string;

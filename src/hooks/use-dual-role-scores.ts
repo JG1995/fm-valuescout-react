@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import type { ArchetypeOption } from "@/features/scouting-view/types";
 import { deserializePlayerData } from "@/lib/arrow";
 import { getDualRoleScores } from "@/lib/tauri";
 import type { PlayerRow } from "@/lib/types";
+import type { ArchetypeOption } from "@/types/scouting";
 
 export function useDualRoleScores({
   selectedIP,

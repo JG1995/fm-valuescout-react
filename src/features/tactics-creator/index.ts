@@ -1,1 +1,11 @@
+export { ArchetypePanel } from "./components/archetype-panel";
+export { PitchCanvas } from "./components/pitch-canvas";
+export { PlayerNode } from "./components/player-node";
 export { TacticsCreatorPage } from "./components/tactics-creator-page";
+export { TacticsList } from "./components/tactics-list";
+export { ZoneGridOverlay } from "./components/zone-grid-overlay";
+export { useNodeDrag } from "./hooks/use-node-drag";
+export type { PositionLabel, TacticalPhase } from "./hooks/use-tactics-editor";
+export { ALL_POSITIONS, useTacticsEditor } from "./hooks/use-tactics-editor";
+export type { Zone } from "./utils/zone-map";
+export { resolveZone, ZONES } from "./utils/zone-map";

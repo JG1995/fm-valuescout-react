@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
-import type { ScoutingView } from "@/features/scouting-view/types/views";
 import { useScoutingStore } from "@/stores/scouting-store";
+import type { ScoutingView } from "@/types/scouting-view";
 
 interface ViewLoadPopoverProps {
   onLoadView: (view: ScoutingView) => void;

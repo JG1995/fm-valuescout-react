@@ -6,7 +6,7 @@ import {
   saveTactic as saveTacticIpc,
 } from "@/lib/tauri";
 import type { Archetype, FormationNode, PhaseData, Tactic } from "@/lib/types";
-import { resolveZone } from "../zone-map";
+import { resolveZone } from "../utils/zone-map";
 
 export type TacticalPhase = "In-Possession" | "Out-of-Possession";
 

@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import type { ArchetypeOption } from "@/features/scouting-view/types";
+import type { ArchetypeOption } from "@/types/scouting";
 
 interface GroupedOptions {
   builtin: ArchetypeOption[];

@@ -1,4 +1,4 @@
-export const METRIC_CATEGORIES = {
+export const METRIC_CATEGORIES: Record<string, string[]> = {
   "Attacking & Finishing": [
     "goals",
     "goals_per_90",
@@ -104,7 +104,7 @@ export const METRIC_CATEGORIES = {
     "key_headers",
     "key_headers_per_90",
   ],
-  Goalkeeping: [
+  "Goalkeeper & Shot Stopping": [
     "clean_sheets",
     "clean_sheets_per_90",
     "clean_sheets_ratio",
@@ -128,7 +128,7 @@ export const METRIC_CATEGORIES = {
     "penalties_saved_per_90",
     "penalties_saved_ratio",
   ],
-  "Discipline & Errors": [
+  "Discipline & Error Margins": [
     "fouls_made",
     "fouls_made_per_90",
     "fouls_against",
@@ -164,4 +164,28 @@ export function getCategoryForMetric(metric: string): string | undefined {
     }
   }
   return undefined;
+}
+
+const OVERRIDES: Record<string, string> = {
+  xg: "xG",
+  "xg per 90": "xG per 90",
+  "xg per shot": "xG per shot",
+  xa: "xA",
+  "xa per 90": "xA per 90",
+  "np xg": "Non-Penalty xG",
+  "np xg per 90": "Non-Penalty xG per 90",
+  "xg op": "xG Overperformance",
+  "xg op per 90": "xG Overperformance per 90",
+  xgp: "xG Prevented",
+  "xgp per 90": "xG Prevented per 90",
+  "expected save percentage": "Expected Save %",
+};
+
+export const METRIC_LABEL_CLASS = "w-[36ch] shrink-0";
+
+export function metricDisplayName(key: string): string {
+  const normalized = key.replace(/-/g, " ").replace(/_/g, " ");
+  return (
+    OVERRIDES[normalized] ?? normalized.replace(/\b\w/g, (c) => c.toUpperCase())
+  );
 }

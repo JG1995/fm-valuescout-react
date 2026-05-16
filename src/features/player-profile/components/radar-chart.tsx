@@ -6,7 +6,7 @@ import {
   RadarChart,
   ResponsiveContainer,
 } from "recharts";
-import { METRIC_CATEGORIES } from "@/features/player-profile/constants/metric-categories";
+import { METRIC_CATEGORIES } from "@/lib/metric-categories";
 import type { PlayerProfile } from "@/lib/types";
 
 interface RadarChartProps {

@@ -5,7 +5,7 @@ import {
   ErrorDescription,
   ErrorHeader,
   ErrorView,
-} from "@/features/errors/error-base";
+} from "./error-base";
 
 export default function AppErrorPage() {
   return (

@@ -1,7 +1,7 @@
 import { Check, Plus, Save, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import type { ScoutingView } from "@/features/scouting-view/types/views";
 import { useScoutingStore } from "@/stores/scouting-store";
+import type { ScoutingView } from "@/types/scouting-view";
 
 export interface ViewManagerProps {
   onLoadView: (view: ScoutingView) => void;
