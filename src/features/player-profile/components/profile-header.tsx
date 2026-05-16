@@ -89,37 +89,34 @@ export function ProfileHeader({
           <span className="rounded border border-[#242928] bg-[#282b29] px-2 py-0.5 font-bold text-[#B9CBB9] text-xs">
             {profile.positions}
           </span>
-          {profile.current_ability != null && (
+          {(profile.current_ability != null ||
+            profile.potential_ability != null) && (
             <div className="flex items-center gap-1.5 text-xs">
-              <span className="text-[#849585]">CA:</span>
-              <span className="font-medium text-[#E1E3E1]">
-                {profile.current_ability}
-                <span className="text-[#849585]">
-                  /{profile.potential_ability ?? "\u2014"}
-                </span>
-              </span>
+              {profile.current_ability != null && (
+                <>
+                  <span className="text-[#849585]">CA:</span>
+                  <span className="font-medium text-[#E1E3E1]">
+                    {profile.current_ability}
+                  </span>
+                </>
+              )}
+              {profile.current_ability != null &&
+                profile.potential_ability != null && (
+                  <span className="text-[#4A5A4A]">&middot;</span>
+                )}
+              {profile.potential_ability != null && (
+                <>
+                  <span className="text-[#849585]">PA:</span>
+                  <span className="font-medium text-[#E1E3E1]">
+                    {profile.potential_ability}
+                  </span>
+                </>
+              )}
             </div>
           )}
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-[#242928]/30 border-t pt-3 text-[11px]">
-          <div className="flex flex-col">
-            <span className="font-bold text-[#849585] uppercase tracking-[0.05em]">
-              Ability
-            </span>
-            <span className="text-[#E1E3E1]">
-              {profile.current_ability == null ? (
-                "\u2014"
-              ) : (
-                <>
-                  <span className="font-bold text-[#00FF88]">
-                    {profile.current_ability}
-                  </span>
-                  /{profile.potential_ability ?? "\u2014"} CA
-                </>
-              )}
-            </span>
-          </div>
           <div className="flex flex-col">
             <span className="font-bold text-[#849585] uppercase tracking-[0.05em]">
               Market Value
