@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useArchetypes } from "@/hooks/use-archetypes";
+import { useAvailableMetrics } from "@/hooks/use-available-metrics";
 import { useBlendedScores } from "@/hooks/use-blended-scores";
+import { useDataStatus } from "@/hooks/use-data-status";
 import { useDualRoleScores } from "@/hooks/use-dual-role-scores";
-import { getAvailableMetrics, getDataStatus } from "@/lib/tauri";
-import type { DataStatus } from "@/lib/types";
 import { useScoutingStore } from "@/stores/scouting-store";
 import type { ScoutingView as ScoutingViewType } from "@/types/scouting-view";
 
@@ -45,7 +45,7 @@ export function useScoutingViewPage({ mode }: UseScoutingViewPageOptions) {
   const views = useScoutingStore((s) => s.views);
   const saveView = useScoutingStore((s) => s.saveView);
 
-  const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
+  const { availableMetrics } = useAvailableMetrics();
   const [columnPickerOpen, setColumnPickerOpen] = useState(false);
   const [viewSaveOpen, setViewSaveOpen] = useState(false);
   const [viewLoadOpen, setViewLoadOpen] = useState(false);
@@ -55,31 +55,9 @@ export function useScoutingViewPage({ mode }: UseScoutingViewPageOptions) {
   const [savedFlash, setSavedFlash] = useState(false);
   const savedFlashTimer = useRef<ReturnType<typeof setTimeout>>(null);
 
-  const [dataStatus, setDataStatus] = useState<DataStatus | null>(null);
-  const [dataStatusLoading, setDataStatusLoading] = useState(
-    mode === "transfers"
-  );
-
-  const loadDataStatus = useCallback(async () => {
-    setDataStatusLoading(true);
-    const s = await getDataStatus();
-    setDataStatus(s);
-    setDataStatusLoading(false);
-  }, []);
-
-  useEffect(() => {
-    if (mode === "transfers") {
-      loadDataStatus();
-    }
-  }, [mode, loadDataStatus]);
-
-  useEffect(() => {
-    getAvailableMetrics()
-      .then(setAvailableMetrics)
-      .catch(() => {
-        /* metrics unavailable */
-      });
-  }, []);
+  const { dataStatus, dataStatusLoading, loadDataStatus } = useDataStatus({
+    autoLoad: mode === "transfers",
+  });
 
   useEffect(() => {
     loadSavedViews();

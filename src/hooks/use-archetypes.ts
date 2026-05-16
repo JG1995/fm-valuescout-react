@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { getArchetypes } from "@/lib/tauri";
 import type { Archetype } from "@/lib/types";
+import { useFetchOnce } from "./use-fetch-once";
 
 export function useArchetypes() {
   const [archetypes, setArchetypes] = useState<Archetype[]>([]);
@@ -8,24 +9,18 @@ export function useArchetypes() {
     "loading"
   );
   const [error, setError] = useState("");
-  const fetchedRef = useRef(false);
 
-  useEffect(() => {
-    if (fetchedRef.current) {
-      return;
+  useFetchOnce(
+    getArchetypes,
+    (list) => {
+      setArchetypes(list);
+      setStatus("ready");
+    },
+    (err) => {
+      setError(err);
+      setStatus("error");
     }
-    fetchedRef.current = true;
-
-    getArchetypes()
-      .then((list) => {
-        setArchetypes(list);
-        setStatus("ready");
-      })
-      .catch((err) => {
-        setError(String(err));
-        setStatus("error");
-      });
-  }, []);
+  );
 
   const ipOptions = useMemo(
     () =>

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useAvailableMetrics } from "@/hooks/use-available-metrics";
+import { useFetchOnce } from "@/hooks/use-fetch-once";
+import { mutateAndRecompute } from "@/lib/mutate-and-recompute";
 import {
   deleteArchetype,
   getArchetypes,
-  getAvailableMetrics,
-  recomputeDerived,
   restorePresetArchetypes,
   saveCustomArchetype,
 } from "@/lib/tauri";
@@ -14,7 +15,7 @@ import { makeKey } from "../utils/make-key";
 
 export function useArchetypeEditor() {
   const [archetypes, setArchetypes] = useState<Archetype[]>([]);
-  const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
+  const { availableMetrics, fetchMetrics } = useAvailableMetrics();
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<BuilderFormData>(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -24,21 +25,18 @@ export function useArchetypeEditor() {
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const fetchedRef = useRef(false);
 
-  useEffect(() => {
-    if (fetchedRef.current) {
-      return;
+  useFetchOnce(
+    getArchetypes,
+    (archs) => {
+      setArchetypes(archs);
+      setLoading(false);
+    },
+    (err) => {
+      setError(err);
+      setLoading(false);
     }
-    fetchedRef.current = true;
-    Promise.all([getArchetypes(), getAvailableMetrics()])
-      .then(([archs, metrics]) => {
-        setArchetypes(archs);
-        setAvailableMetrics(metrics);
-      })
-      .catch((err) => setError(String(err)))
-      .finally(() => setLoading(false));
-  }, []);
+  );
 
   function handleSelect(arch: Archetype) {
     setForm({
@@ -87,23 +85,27 @@ export function useArchetypeEditor() {
     setError("");
 
     try {
-      await saveCustomArchetype({
-        name: form.name,
-        phase: form.phase,
-        positions: form.positions,
-        metrics: form.metrics.map((m) => ({
-          metric_name: m.metric_name,
-          weight: m.weight,
-        })),
-        provenance: "user",
+      await mutateAndRecompute({
+        mutate: () =>
+          saveCustomArchetype({
+            name: form.name,
+            phase: form.phase,
+            positions: form.positions,
+            metrics: form.metrics.map((m) => ({
+              metric_name: m.metric_name,
+              weight: m.weight,
+            })),
+            provenance: "user",
+          }),
+        refetchDomain: getArchetypes,
+        onDomainData: setArchetypes,
+        onError: setError,
       });
-      await recomputeDerived();
-      const archs = await getArchetypes();
-      setArchetypes(archs);
+      await fetchMetrics();
       setEditingId(`${form.name}::${form.phase}`);
       setEditingProvenance("user");
-    } catch (err) {
-      setError(String(err));
+    } catch {
+      // error already handled by mutateAndRecompute
     } finally {
       setSaving(false);
     }
@@ -129,23 +131,30 @@ export function useArchetypeEditor() {
     }
     const [name, phase] = editingId.split("::");
     try {
-      await deleteArchetype(name, phase);
-      await recomputeDerived();
-      const archs = await getArchetypes();
-      setArchetypes(archs);
+      await mutateAndRecompute({
+        mutate: () => deleteArchetype(name, phase),
+        refetchDomain: getArchetypes,
+        onDomainData: setArchetypes,
+        onError: setError,
+      });
+      await fetchMetrics();
       handleNew();
-    } catch (err) {
-      setError(String(err));
+    } catch {
+      // error already handled
     }
   }
 
   async function handleRestorePresets() {
     try {
-      const archs = await restorePresetArchetypes();
-      await recomputeDerived();
-      setArchetypes(archs);
-    } catch (err) {
-      setError(String(err));
+      await mutateAndRecompute({
+        mutate: restorePresetArchetypes,
+        refetchDomain: getArchetypes,
+        onDomainData: setArchetypes,
+        onError: setError,
+      });
+      await fetchMetrics();
+    } catch {
+      // error already handled
     }
   }
 

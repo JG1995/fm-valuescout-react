@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useAvailableMetrics } from "@/hooks/use-available-metrics";
+import { useFetchOnce } from "@/hooks/use-fetch-once";
+import { mutateAndRecompute } from "@/lib/mutate-and-recompute";
 import {
   deleteCustomMetric,
-  getAvailableMetrics,
   getCustomMetrics,
-  recomputeDerived,
   restorePresetMetrics,
   saveCustomMetric,
 } from "@/lib/tauri";
@@ -11,7 +12,7 @@ import type { CustomMetric, MetricProvenance } from "@/lib/types";
 
 export function useCustomMetricsEditor() {
   const [metrics, setMetrics] = useState<CustomMetric[]>([]);
-  const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
+  const { availableMetrics, fetchMetrics } = useAvailableMetrics();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeName, setActiveName] = useState<string | null>(null);
@@ -23,22 +24,17 @@ export function useCustomMetricsEditor() {
   const [formulaError, setFormulaError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const fetchedRef = useRef(false);
-
-  useEffect(() => {
-    if (fetchedRef.current) {
-      return;
+  useFetchOnce(
+    getCustomMetrics,
+    (m) => {
+      setMetrics(m);
+      setLoading(false);
+    },
+    (err) => {
+      setError(err);
+      setLoading(false);
     }
-    fetchedRef.current = true;
-
-    Promise.all([getCustomMetrics(), getAvailableMetrics()])
-      .then(([m, am]) => {
-        setMetrics(m);
-        setAvailableMetrics(am);
-      })
-      .catch((err) => setError(String(err)))
-      .finally(() => setLoading(false));
-  }, []);
+  );
 
   function handleSelectMetric(metric: CustomMetric) {
     setActiveName(metric.name);
@@ -71,25 +67,28 @@ export function useCustomMetricsEditor() {
     setFormulaError("");
 
     try {
-      await saveCustomMetric({
-        name: name.trim(),
-        formula: formula.trim(),
-        provenance: "user",
+      await mutateAndRecompute({
+        mutate: () =>
+          saveCustomMetric({
+            name: name.trim(),
+            formula: formula.trim(),
+            provenance: "user",
+          }),
+        refetchDomain: getCustomMetrics,
+        onDomainData: setMetrics,
+        onError: (msg) => {
+          if (msg.includes("Unknown metric")) {
+            setFormulaError(msg);
+          } else {
+            setError(msg);
+          }
+        },
       });
-      await recomputeDerived();
-      const list = await getCustomMetrics();
-      const updatedAvailable = await getAvailableMetrics();
-      setMetrics(list);
-      setAvailableMetrics(updatedAvailable);
+      await fetchMetrics();
       setActiveName(name.trim());
       setActiveProvenance("user");
-    } catch (err) {
-      const msg = String(err);
-      if (msg.includes("Unknown metric")) {
-        setFormulaError(msg);
-      } else {
-        setError(msg);
-      }
+    } catch {
+      // error already handled
     } finally {
       setSaving(false);
     }
@@ -97,29 +96,32 @@ export function useCustomMetricsEditor() {
 
   async function handleDelete(targetName: string) {
     try {
-      await deleteCustomMetric(targetName);
-      await recomputeDerived();
-      const list = await getCustomMetrics();
-      const updatedAvailable = await getAvailableMetrics();
-      setMetrics(list);
-      setAvailableMetrics(updatedAvailable);
+      await mutateAndRecompute({
+        mutate: () => deleteCustomMetric(targetName),
+        refetchDomain: getCustomMetrics,
+        onDomainData: setMetrics,
+        onError: setError,
+      });
+      await fetchMetrics();
       if (activeName === targetName) {
         handleNew();
       }
-    } catch (err) {
-      setError(String(err));
+    } catch {
+      // error already handled
     }
   }
 
   async function handleRestorePresets() {
     try {
-      const list = await restorePresetMetrics();
-      await recomputeDerived();
-      const updatedAvailable = await getAvailableMetrics();
-      setMetrics(list);
-      setAvailableMetrics(updatedAvailable);
-    } catch (err) {
-      setError(String(err));
+      await mutateAndRecompute({
+        mutate: restorePresetMetrics,
+        refetchDomain: getCustomMetrics,
+        onDomainData: setMetrics,
+        onError: setError,
+      });
+      await fetchMetrics();
+    } catch {
+      // error already handled
     }
   }
 

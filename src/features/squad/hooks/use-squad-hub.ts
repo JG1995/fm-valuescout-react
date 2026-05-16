@@ -1,19 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useArchetypes } from "@/hooks/use-archetypes";
+import { useDataStatus } from "@/hooks/use-data-status";
+import { useFetchOnce } from "@/hooks/use-fetch-once";
 import {
-  getDataStatus,
   getRecruitmentGaps,
   getSquadConfig,
   getTactics,
   loadStartingXi,
 } from "@/lib/tauri";
-import type {
-  DataStatus,
-  RecruitmentGap,
-  SquadConfig,
-  Tactic,
-} from "@/lib/types";
+import type { RecruitmentGap, SquadConfig, Tactic } from "@/lib/types";
 import { useScoutingStore } from "@/stores/scouting-store";
 import { buildPositionArchMap } from "../utils/position-arch-map";
 
@@ -22,8 +18,7 @@ export function useSquadHub() {
   const [config, setConfig] = useState<SquadConfig | null>(null);
   const [tactics, setTactics] = useState<Tactic[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dataStatus, setDataStatus] = useState<DataStatus | null>(null);
-  const [dataStatusLoading, setDataStatusLoading] = useState(true);
+  const { dataStatus, dataStatusLoading, loadDataStatus } = useDataStatus();
 
   const { ipOptions, opOptions } = useArchetypes();
   const setSelectedIP = useScoutingStore((s) => s.setSelectedIP);
@@ -31,13 +26,6 @@ export function useSquadHub() {
   const setIpPositions = useScoutingStore((s) => s.setIpPositions);
   const setOopPositions = useScoutingStore((s) => s.setOopPositions);
   const restoreLastState = useScoutingStore((s) => s.restoreLastState);
-
-  const loadDataStatus = useCallback(async () => {
-    setDataStatusLoading(true);
-    const s = await getDataStatus();
-    setDataStatus(s);
-    setDataStatusLoading(false);
-  }, []);
 
   const loadConfig = useCallback(async () => {
     const c = await getSquadConfig();
@@ -49,11 +37,16 @@ export function useSquadHub() {
     setTactics(t);
   }, []);
 
-  useEffect(() => {
-    loadDataStatus();
-    loadConfig();
-    loadTactics();
-  }, [loadDataStatus, loadConfig, loadTactics]);
+  useFetchOnce(
+    () => Promise.all([getSquadConfig(), getTactics()]),
+    ([c, t]) => {
+      setConfig(c);
+      setTactics(t);
+    },
+    () => {
+      /* initial load error handled by individual state */
+    }
+  );
 
   const selectedTactic = useMemo(
     () =>

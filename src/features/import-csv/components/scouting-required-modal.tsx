@@ -1,5 +1,6 @@
-import { AlertCircle, Loader2, Upload, X } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { useDirectImport } from "@/hooks/use-direct-import";
+import { ImportProgressUI } from "./import-progress-ui";
 
 interface ScoutingRequiredModalProps {
   onClose: () => void;
@@ -27,10 +28,6 @@ export function ScoutingRequiredModal({
     }
     reset();
     onClose();
-  }
-
-  function handleImportClick() {
-    start();
   }
 
   if (status === "success") {
@@ -78,7 +75,7 @@ export function ScoutingRequiredModal({
           <button
             className="flex w-full cursor-pointer flex-col items-center gap-4 rounded-lg border-2 border-[#3b4d3b] border-dashed bg-[#191c1b] p-12 transition-colors hover:border-[#00FF88]/50"
             disabled={isBusy}
-            onClick={handleImportClick}
+            onClick={start}
             type="button"
           >
             <Upload className="h-8 w-8 text-[#B9CBB9]" />
@@ -92,27 +89,11 @@ export function ScoutingRequiredModal({
             </div>
           </button>
 
-          {status === "importing" && (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin text-[#00FF88]" />
-                <span className="text-[#B9CBB9] text-sm">Importing…</span>
-              </div>
-              <div className="h-1 w-full overflow-hidden rounded-full bg-[#242928]">
-                <div
-                  className="h-full rounded-full bg-[#00FF88] transition-all duration-300"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </div>
-          )}
-
-          {status === "error" && (
-            <div className="flex items-start gap-2 rounded-md border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF4D4D]" />
-              <p className="text-[#E1E3E1] text-sm">{errorMessage}</p>
-            </div>
-          )}
+          <ImportProgressUI
+            errorMessage={errorMessage}
+            progress={progress}
+            status={status}
+          />
 
           <button
             className="w-full rounded-md border border-[#242928] px-6 py-3 font-bold text-[#849585] text-sm uppercase tracking-widest transition-colors hover:text-[#E1E3E1]"
