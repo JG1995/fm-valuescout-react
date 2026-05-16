@@ -1,17 +1,6 @@
 import { ArrowRight, User } from "lucide-react";
 import { useNavigate } from "react-router";
-import type { PlayerPick, PlayerRow } from "@/lib/types";
-
-export interface RecruitmentGap {
-  gap: number;
-  position: string;
-  priority: string;
-  priorityClass: string;
-  squadPlayer: PlayerPick | null;
-  squadQuality: number;
-  topOption: PlayerRow;
-  valueOption: PlayerRow | null;
-}
+import type { PlayerPick, RecGapPlayer, RecruitmentGap } from "@/lib/types";
 
 function SquadPlayerCard({ player }: { player: PlayerPick }) {
   const navigate = useNavigate();
@@ -44,7 +33,7 @@ function SquadPlayerCard({ player }: { player: PlayerPick }) {
   );
 }
 
-function UpgradePlayerCard({ player }: { player: PlayerRow }) {
+function UpgradePlayerCard({ player }: { player: RecGapPlayer }) {
   const navigate = useNavigate();
   return (
     <button
@@ -88,7 +77,7 @@ export function RecruitmentGapCard({
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span
-            className={`rounded px-2 py-0.5 font-bold text-[11px] uppercase tracking-widest ${gap.priorityClass}`}
+            className={`rounded px-2 py-0.5 font-bold text-[11px] uppercase tracking-widest ${gap.priority_class}`}
           >
             {gap.position}
           </span>
@@ -110,8 +99,8 @@ export function RecruitmentGapCard({
 
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          {gap.squadPlayer ? (
-            <SquadPlayerCard player={gap.squadPlayer} />
+          {gap.squad_player ? (
+            <SquadPlayerCard player={gap.squad_player} />
           ) : (
             <div className="rounded border border-[#242928] bg-[#191c1b] p-3">
               <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
@@ -126,12 +115,12 @@ export function RecruitmentGapCard({
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <UpgradePlayerCard player={gap.topOption} />
+          <UpgradePlayerCard player={gap.top_option} />
 
-          {gap.valueOption && (
+          {gap.value_option && (
             <button
               className="flex w-full cursor-pointer items-center gap-3 rounded border border-[#242928] bg-[#1d201f] p-2.5 text-left opacity-80 transition-colors hover:bg-[#242928]"
-              onClick={() => navigate(`/player/${gap.valueOption?.uid}`)}
+              onClick={() => navigate(`/player/${gap.value_option?.uid}`)}
               type="button"
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[#242928] bg-[#0B0E0D]">
@@ -139,25 +128,25 @@ export function RecruitmentGapCard({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="font-medium text-[#B9CBB9] text-[13px]">
-                  {gap.valueOption.name}
+                  {gap.value_option.name}
                 </div>
                 <div className="font-bold text-[#849585] text-[9px] uppercase tracking-widest">
-                  {gap.valueOption.club} &bull; {gap.valueOption.age}y &middot;
-                  Value Option
+                  {gap.value_option.club} &bull; {gap.value_option.age}y
+                  &middot; Value Option
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5 text-right">
                 <span className="font-medium text-[#E1E3E1] text-[11px] tabular-nums">
-                  {gap.valueOption.quality_score.toFixed(1)} Q
+                  {gap.value_option.quality_score.toFixed(1)} Q
                 </span>
                 <span className="font-medium text-[#849585] text-[11px] tabular-nums">
-                  {gap.valueOption.value_score.toFixed(1)} V
+                  {gap.value_option.value_score.toFixed(1)} V
                 </span>
               </div>
             </button>
           )}
 
-          {!gap.valueOption && (
+          {!gap.value_option && (
             <div className="rounded bg-[#1d201f] px-3 py-2 text-center">
               <span className="text-[#849585] text-[11px]">
                 No value upgrade available

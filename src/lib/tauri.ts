@@ -7,6 +7,7 @@ import type {
   ImportResponse,
   OptimizedLineup,
   PlayerProfile,
+  RecruitmentGap,
   SavedLineup,
   SquadConfig,
   Tactic,
@@ -166,4 +167,10 @@ export function loadStartingXi(tacticId: string): Promise<SavedLineup | null> {
 
 export function deleteStartingXi(tacticId: string): Promise<void> {
   return invoke("delete_starting_xi", { tacticId });
+}
+
+export function getRecruitmentGaps(
+  tacticId: string
+): Promise<RecruitmentGap[]> {
+  return invoke<RecruitmentGap[]>("get_recruitment_gaps", { tacticId });
 }

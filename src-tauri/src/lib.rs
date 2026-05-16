@@ -13,6 +13,7 @@ pub mod parsers;
 pub mod percentile;
 pub mod preset_archetypes;
 pub mod preset_metrics;
+pub mod recruitment;
 pub mod result_builder;
 pub mod schema;
 pub mod scoring;

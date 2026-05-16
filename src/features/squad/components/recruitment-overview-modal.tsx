@@ -1,9 +1,7 @@
 import { X } from "lucide-react";
 import { useCallback, useEffect } from "react";
-import {
-  type RecruitmentGap,
-  RecruitmentGapCard,
-} from "./recruitment-gap-card";
+import type { RecruitmentGap } from "@/lib/types";
+import { RecruitmentGapCard } from "./recruitment-gap-card";
 
 interface RecruitmentOverviewModalProps {
   allPositions: string[];

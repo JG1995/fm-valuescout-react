@@ -165,3 +165,25 @@ export interface OptimizedLineup {
   total_score: number;
   unassigned_nodes: string[];
 }
+
+export interface RecGapPlayer {
+  age: number;
+  club: string;
+  name: string;
+  quality_score: number;
+  source: number;
+  transfer_value: number | null;
+  uid: number;
+  value_score: number;
+}
+
+export interface RecruitmentGap {
+  gap: number;
+  position: string;
+  priority: string;
+  priority_class: string;
+  squad_player: PlayerPick | null;
+  squad_quality: number;
+  top_option: RecGapPlayer;
+  value_option: RecGapPlayer | null;
+}

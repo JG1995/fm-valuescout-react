@@ -13,55 +13,24 @@ import { useNavigate } from "react-router";
 import { ScoutingRequiredModal } from "@/features/import-csv/components/scouting-required-modal";
 import { useDirectImport } from "@/features/import-csv/hooks/use-direct-import";
 import { useArchetypes } from "@/features/scouting-view/hooks/use-archetypes";
-import { blendScores } from "@/features/scouting-view/utils/blending";
 import { FormationThumbnail } from "@/features/squad/components/formation-thumbnail";
-import type { RecruitmentGap } from "@/features/squad/components/recruitment-gap-card";
 import { RecruitmentGapCard } from "@/features/squad/components/recruitment-gap-card";
 import { RecruitmentOverviewModal } from "@/features/squad/components/recruitment-overview-modal";
 import { TacticPickerDialog } from "@/features/squad/components/tactic-picker-dialog";
-import { deserializePlayerData } from "@/lib/arrow";
 import {
   getDataStatus,
-  getDualRoleScores,
+  getRecruitmentGaps,
   getSquadConfig,
   getTactics,
   loadStartingXi,
 } from "@/lib/tauri";
 import type {
   DataStatus,
-  PlayerRow,
-  SavedLineup,
+  RecruitmentGap,
   SquadConfig,
   Tactic,
 } from "@/lib/types";
 import { useScoutingStore } from "@/stores/scouting-store";
-
-const GAP_TIERS = [
-  {
-    min: 20,
-    label: "Critical Need",
-    className: "bg-[#93000a]/20 text-[#ffb4ab]",
-  },
-  {
-    min: 10,
-    label: "High Priority",
-    className: "bg-[#454a49]/40 text-[#FFD700]",
-  },
-  {
-    min: 0.1,
-    label: "Recommended",
-    className: "bg-[#454a49]/40 text-[#c3c7c6]",
-  },
-] as const;
-
-function classifyGap(gap: number): { label: string; className: string } {
-  for (const tier of GAP_TIERS) {
-    if (gap >= tier.min) {
-      return tier;
-    }
-  }
-  return GAP_TIERS[2];
-}
 
 interface PositionArch {
   ipArch: string | null;
@@ -94,91 +63,6 @@ function buildPositionArchMap(tactic: Tactic): Map<string, PositionArch> {
     });
   }
   return map;
-}
-
-function findValueOption(
-  blended: PlayerRow[],
-  topOption: PlayerRow,
-  squadQuality: number
-): PlayerRow | null {
-  const topValue = Number(topOption.transfer_value ?? 0);
-  const candidates = blended.filter(
-    (r) =>
-      r.quality_score > squadQuality &&
-      !(topValue !== 0 && r.uid === topOption.uid) &&
-      !(topValue !== 0 && Number(r.transfer_value ?? 0) >= topValue)
-  );
-  return candidates.length > 0
-    ? candidates.sort((a, b) => b.value_score - a.value_score)[0]
-    : null;
-}
-
-async function computeRecruitmentGaps(
-  positionSet: Map<string, PositionArch>,
-  lineup: SavedLineup | null
-): Promise<RecruitmentGap[]> {
-  const gaps: RecruitmentGap[] = [];
-
-  for (const [pos, arch] of positionSet) {
-    try {
-      const positions = [arch.ipPosition];
-      if (arch.oopPosition && arch.oopPosition !== arch.ipPosition) {
-        positions.push(arch.oopPosition);
-      }
-
-      const buffer = await getDualRoleScores({
-        positions,
-        comparisonPool: "position",
-        requireAllPositions: positions.length > 1,
-        ipArchetype: arch.ipArch ?? undefined,
-        ipPhase: arch.ipPhase ?? undefined,
-        opArchetype: arch.opArch ?? undefined,
-        opPhase: arch.opPhase ?? undefined,
-      });
-
-      const rows = deserializePlayerData(buffer);
-      const marketOnly = rows.filter((r) => r.source === 0);
-
-      const hasOpArch = !!(arch.opArch && arch.opPhase);
-      const weight = hasOpArch ? 50 : 100;
-      const blended = blendScores(marketOnly, weight);
-
-      blended.sort((a, b) => b.quality_score - a.quality_score);
-      if (blended.length === 0) {
-        continue;
-      }
-
-      const topOption = blended[0];
-
-      const squadNode = lineup?.nodes.find(
-        (n) => n.position === pos && n.first
-      );
-      const squadPlayer = squadNode?.first ?? null;
-      const squadQuality = squadPlayer?.quality_score ?? 0;
-
-      const gap = topOption.quality_score - squadQuality;
-      if (gap <= 0) {
-        continue;
-      }
-
-      const valueOption = findValueOption(blended, topOption, squadQuality);
-
-      gaps.push({
-        position: pos,
-        priority: classifyGap(gap).label,
-        priorityClass: classifyGap(gap).className,
-        gap,
-        squadPlayer,
-        squadQuality,
-        topOption,
-        valueOption,
-      });
-    } catch {
-      /* skip positions that fail to fetch */
-    }
-  }
-
-  return gaps;
 }
 
 function SquadHubEmptyState({
@@ -289,7 +173,7 @@ function RecruitmentPanel({
   recruitmentLoading,
   recruitmentError,
   selectedTactic,
-  savedLineup,
+  hasSavedLineup,
   onNavigateToScouting,
   onViewAll,
 }: {
@@ -297,7 +181,7 @@ function RecruitmentPanel({
   recruitmentLoading: boolean;
   recruitmentError: string;
   selectedTactic: Tactic | null;
-  savedLineup: SavedLineup | null;
+  hasSavedLineup: boolean;
   onNavigateToScouting?: (position: string) => void;
   onViewAll: () => void;
 }) {
@@ -359,7 +243,7 @@ function RecruitmentPanel({
         {!(recruitmentLoading || recruitmentError) &&
           recruitmentData.length === 0 &&
           selectedTactic &&
-          !savedLineup && (
+          !hasSavedLineup && (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
               <AlertCircle className="h-8 w-8 text-[#849585]" />
               <p className="text-[#B9CBB9] text-sm">
@@ -371,7 +255,7 @@ function RecruitmentPanel({
         {!(recruitmentLoading || recruitmentError) &&
           recruitmentData.length === 0 &&
           selectedTactic &&
-          savedLineup && (
+          hasSavedLineup && (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
               <Crosshair className="h-8 w-8 text-[#00FF88]" />
               <p className="text-[#B9CBB9] text-sm">
@@ -445,7 +329,6 @@ export function SquadHubPage() {
     [selectedTactic]
   );
 
-  const [savedLineup, setSavedLineup] = useState<SavedLineup | null>(null);
   const [recruitmentData, setRecruitmentData] = useState<RecruitmentGap[]>([]);
   const [allRecruitmentGaps, setAllRecruitmentGaps] = useState<
     RecruitmentGap[]
@@ -453,6 +336,7 @@ export function SquadHubPage() {
   const [recruitmentLoading, setRecruitmentLoading] = useState(false);
   const [recruitmentError, setRecruitmentError] = useState("");
   const [overviewModalOpen, setOverviewModalOpen] = useState(false);
+  const [hasSavedLineup, setHasSavedLineup] = useState(false);
 
   const loadRecruitmentData = useCallback(async () => {
     if (!selectedTactic) {
@@ -463,30 +347,26 @@ export function SquadHubPage() {
     setRecruitmentError("");
 
     try {
-      let lineup: SavedLineup | null = null;
+      let lineupExists = false;
       try {
-        lineup = await loadStartingXi(selectedTactic.id);
+        const lineup = await loadStartingXi(selectedTactic.id);
+        lineupExists = lineup !== null;
       } catch {
         /* saved lineup may not exist */
       }
-      if (lineup) {
-        setSavedLineup(lineup);
-      }
+      setHasSavedLineup(lineupExists);
 
-      const positionSet = buildPositionArchMap(selectedTactic);
-
-      if (positionSet.size === 0) {
-        setRecruitmentData([]);
-        setRecruitmentLoading(false);
-        return;
-      }
-
-      const gaps = await computeRecruitmentGaps(positionSet, lineup);
-      gaps.sort((a, b) => b.gap - a.gap);
+      const gaps = await getRecruitmentGaps(selectedTactic.id);
       setAllRecruitmentGaps(gaps);
       setRecruitmentData(gaps.slice(0, 3));
     } catch (e) {
-      setRecruitmentError(String(e));
+      const msg = String(e);
+      if (msg.includes("No squad data")) {
+        setRecruitmentData([]);
+        setAllRecruitmentGaps([]);
+      } else {
+        setRecruitmentError(msg);
+      }
     } finally {
       setRecruitmentLoading(false);
     }
@@ -498,7 +378,7 @@ export function SquadHubPage() {
     } else {
       setRecruitmentData([]);
       setAllRecruitmentGaps([]);
-      setSavedLineup(null);
+      setHasSavedLineup(false);
     }
   }, [selectedTactic, loadRecruitmentData]);
 
@@ -686,12 +566,12 @@ export function SquadHubPage() {
 
         <div className="xl:col-span-2">
           <RecruitmentPanel
+            hasSavedLineup={hasSavedLineup}
             onNavigateToScouting={handleNavigateToScouting}
             onViewAll={() => setOverviewModalOpen(true)}
             recruitmentData={recruitmentData}
             recruitmentError={recruitmentError}
             recruitmentLoading={recruitmentLoading}
-            savedLineup={savedLineup}
             selectedTactic={selectedTactic}
           />
         </div>

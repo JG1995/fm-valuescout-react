@@ -216,6 +216,9 @@ pub async fn import_csv(
         .write()
         .map_err(|e| format!("State lock error: {e}"))? = Some(Arc::new(data.0));
 
+    state.bump_import_generation();
+    state.invalidate_recruitment_cache();
+
     app.emit("import-progress", 100).ok();
 
     Ok(ImportResponse {

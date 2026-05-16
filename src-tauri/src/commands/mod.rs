@@ -5,6 +5,7 @@ pub mod import;
 pub mod lineup;
 pub mod lineup_data;
 pub mod profile;
+pub mod recruitment;
 pub mod scores;
 pub mod squad_config;
 pub mod tactics;
