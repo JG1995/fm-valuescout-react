@@ -107,10 +107,10 @@ export function ProfileHeader({
         <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-[#242928]/30 border-t pt-3 text-[11px]">
           <div className="flex flex-col">
             <span className="font-bold text-[#849585] uppercase tracking-[0.05em]">
-              Market Value
+              {profile.asking_price == null ? "Market Value" : "Asking Price"}
             </span>
             <span className="font-medium text-[#E1E3E1]">
-              {formatValue(profile.transfer_value)}
+              {formatValue(profile.asking_price ?? profile.transfer_value)}
             </span>
           </div>
           <div className="flex flex-col">

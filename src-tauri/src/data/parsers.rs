@@ -30,6 +30,14 @@ pub fn parse_transfer_value(raw: &str) -> Option<i64> {
     parse_money_amount(upper_bound)
 }
 
+pub fn parse_asking_price(raw: &str) -> Option<i64> {
+    if raw.trim().eq_ignore_ascii_case("not for sale") {
+        return Some(9_007_199_254_740_991);
+    }
+    let stripped = raw.trim().strip_prefix('€')?;
+    parse_money_amount(stripped.trim())
+}
+
 pub fn parse_wage(raw: &str) -> Option<(i64, Option<String>)> {
     let stripped = raw.trim().strip_prefix('€')?;
     let (amount_part, period) = match stripped.split_once(' ') {
@@ -228,6 +236,36 @@ mod tests {
         assert_eq!(parse_transfer_value("€"), None);
         assert_eq!(parse_transfer_value("€abc"), None);
         assert_eq!(parse_transfer_value("62M - 94M"), None);
+    }
+
+    // --- parse_asking_price ---
+
+    #[test]
+    fn test_parse_asking_price_single() {
+        assert_eq!(parse_asking_price("€195K"), Some(195_000));
+        assert_eq!(parse_asking_price("€57K"), Some(57_000));
+        assert_eq!(parse_asking_price("€2.4M"), Some(2_400_000));
+    }
+
+    #[test]
+    fn test_parse_asking_price_not_for_sale() {
+        assert_eq!(
+            parse_asking_price("Not for Sale"),
+            Some(9_007_199_254_740_991)
+        );
+    }
+
+    #[test]
+    fn test_parse_asking_price_zero() {
+        assert_eq!(parse_asking_price("€0"), Some(0));
+    }
+
+    #[test]
+    fn test_parse_asking_price_invalid() {
+        assert_eq!(parse_asking_price(""), None);
+        assert_eq!(parse_asking_price("€"), None);
+        assert_eq!(parse_asking_price("€abc"), None);
+        assert_eq!(parse_asking_price("195K"), None);
     }
 
     // --- parse_wage ---

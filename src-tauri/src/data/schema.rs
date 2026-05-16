@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 pub fn player_schema() -> Schema {
     Schema::new(vec![
-        // 197 columns total (was 157 before source column was added)
+        // 198 columns total (was 197 before asking_price was added)
         // base info
         Field::new("uid", DataType::Int64, false),
         Field::new("name", DataType::Utf8, false),
@@ -24,6 +24,7 @@ pub fn player_schema() -> Schema {
         Field::new("current_ability", DataType::Int32, true),
         Field::new("potential_ability", DataType::Int32, true),
         Field::new("transfer_value", DataType::Int64, true),
+        Field::new("asking_price", DataType::Int64, true),
         Field::new("wage", DataType::Int64, true),
         Field::new("contract_expiry", DataType::Utf8, true),
         Field::new("appearances_start", DataType::Int32, true),

@@ -34,6 +34,7 @@ pub struct ParsedRow {
     pub current_ability: Option<i32>,
     pub potential_ability: Option<i32>,
     pub transfer_value: Option<i64>,
+    pub asking_price: Option<i64>,
     pub wage: Option<i64>,
     pub contract_expiry: Option<String>,
     pub appearances_start: Option<i32>,
@@ -222,7 +223,9 @@ impl ParsedRow {
         let right_foot = val("Right Foot").to_string();
         let current_ability = parsers::parse_int(val("CA"));
         let potential_ability = parsers::parse_int(val("PA"));
-        let transfer_value = parsers::parse_transfer_value(val("Transfer Value"));
+        let raw_transfer_value = parsers::parse_transfer_value(val("Transfer Value"));
+        let asking_price = parsers::parse_asking_price(val("Asking Price"));
+        let transfer_value = asking_price.or(raw_transfer_value);
         let wage = parsers::parse_wage(val("Wage")).map(|(amt, _)| amt);
         let expiry = val("Expires").to_string();
         let contract_expiry = if expiry.is_empty() { None } else { Some(expiry) };
@@ -365,9 +368,13 @@ impl ParsedRow {
         };
         let goals_conceded_per_90 = per_90_i32(goals_conceded, minutes);
         let saves = from_per_90(saves_per_90, minutes);
-        let save_ratio = match (saves, goals_conceded) {
-            (Some(sv), Some(gc)) if sv + gc > 0 => Some(sv as f64 / (sv + gc) as f64),
-            _ => None,
+        let csv_save_pct = parsers::parse_float(val("Sv %"));
+        let save_ratio = match csv_save_pct {
+            Some(pct) if pct > 0.0 => Some(pct / 100.0),
+            _ => match (saves, goals_conceded) {
+                (Some(sv), Some(gc)) if sv + gc > 0 => Some(sv as f64 / (sv + gc) as f64),
+                _ => None,
+            },
         };
         let xgp_per_90 = per_90_f64(xgp, minutes);
         let saves_held_per_90 = per_90_i32(saves_held, minutes);
@@ -405,6 +412,7 @@ impl ParsedRow {
             current_ability,
             potential_ability,
             transfer_value,
+            asking_price,
             wage,
             contract_expiry,
             appearances_start,

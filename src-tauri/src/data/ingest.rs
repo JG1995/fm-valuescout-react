@@ -44,6 +44,7 @@ pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
     let mut current_ability_builder = Int32Builder::new();
     let mut potential_ability_builder = Int32Builder::new();
     let mut transfer_value_builder = Int64Builder::new();
+    let mut asking_price_builder = Int64Builder::new();
     let mut wage_builder = Int64Builder::new();
     let mut contract_expiry_builder = StringBuilder::new();
     let mut appearances_start_builder = Int32Builder::new();
@@ -212,6 +213,7 @@ pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
         current_ability_builder.append_option(row.current_ability);
         potential_ability_builder.append_option(row.potential_ability);
         transfer_value_builder.append_option(row.transfer_value);
+        asking_price_builder.append_option(row.asking_price);
         wage_builder.append_option(row.wage);
         contract_expiry_builder.append_option(row.contract_expiry.as_deref());
         appearances_start_builder.append_option(row.appearances_start);
@@ -376,6 +378,7 @@ pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
             Arc::new(current_ability_builder.finish()),
             Arc::new(potential_ability_builder.finish()),
             Arc::new(transfer_value_builder.finish()),
+            Arc::new(asking_price_builder.finish()),
             Arc::new(wage_builder.finish()),
             Arc::new(contract_expiry_builder.finish()),
             Arc::new(appearances_start_builder.finish()),

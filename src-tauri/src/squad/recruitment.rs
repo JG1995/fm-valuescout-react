@@ -21,6 +21,7 @@ pub struct RecGapPlayer {
     pub quality_score: f64,
     pub value_score: f64,
     pub transfer_value: Option<i64>,
+    pub asking_price: Option<i64>,
     pub source: i8,
 }
 
@@ -101,6 +102,7 @@ struct RowScore {
     name: String,
     club: String,
     transfer_value: Option<i64>,
+    asking_price: Option<i64>,
     source: i8,
 }
 
@@ -247,6 +249,7 @@ pub fn compute_recruitment_gaps(
                 name: read_str_at(&filtered, "name", f_row).to_string(),
                 club: read_str_at(&filtered, "club", f_row).to_string(),
                 transfer_value: read_opt_i64_at(&filtered, "transfer_value", f_row),
+                asking_price: read_opt_i64_at(&filtered, "asking_price", f_row),
                 source: read_i8_at(&filtered, "source", f_row),
             });
         }
@@ -304,6 +307,7 @@ pub fn compute_recruitment_gaps(
                 quality_score: top.blended_quality,
                 value_score: top.value_score,
                 transfer_value: top.transfer_value,
+                asking_price: top.asking_price,
                 source: top.source,
             },
             value_option: value_option.map(|v| RecGapPlayer {
@@ -314,6 +318,7 @@ pub fn compute_recruitment_gaps(
                 quality_score: v.blended_quality,
                 value_score: v.value_score,
                 transfer_value: v.transfer_value,
+                asking_price: v.asking_price,
                 source: v.source,
             }),
         });

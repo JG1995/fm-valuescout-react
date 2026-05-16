@@ -41,6 +41,7 @@ export interface PlayerProfile {
   appearances_start: number;
   appearances_sub: number;
   archetype_scores: ArchetypeScore[];
+  asking_price: number | null;
   average_rating: number;
   club: string;
   contract_expiry: string | null;
@@ -77,6 +78,7 @@ export interface PlayerRow {
   age: number;
   appearances_start: number;
   appearances_sub: number;
+  asking_price: number | bigint | null;
   club: string;
   division: string;
   league_multiplier: number;
@@ -168,6 +170,7 @@ export interface OptimizedLineup {
 
 export interface RecGapPlayer {
   age: number;
+  asking_price: number | null;
   club: string;
   name: string;
   quality_score: number;

@@ -8,6 +8,11 @@ const CSV_PATH: &str = concat!(
     "/../docs/notes/test-files/Test_CSV_2026_04_29.csv"
 );
 
+const V3_CSV_PATH: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../docs/notes/test-files/Sønderjyske/2026_06_01_v3.csv"
+);
+
 fn col_idx(batch: &arrow::record_batch::RecordBatch, name: &str) -> usize {
     batch.schema().index_of(name).unwrap()
 }
@@ -187,4 +192,51 @@ fn test_ingest_column_types_match_schema() {
             field.name()
         );
     }
+}
+
+#[test]
+fn test_ingest_v3_asking_price_and_save_ratio() {
+    let batch = ingest_csv(V3_CSV_PATH, 1).unwrap();
+    assert!(batch.num_rows() > 0, "v3 CSV should have rows");
+
+    let uid_idx = col_idx(&batch, "uid");
+    let asking_idx = col_idx(&batch, "asking_price");
+    let transfer_idx = col_idx(&batch, "transfer_value");
+    let save_ratio_idx = col_idx(&batch, "save_ratio");
+
+    let uid_arr = batch.column(uid_idx).as_any().downcast_ref::<Int64Array>().unwrap();
+    let asking_arr = batch.column(asking_idx).as_any().downcast_ref::<Int64Array>().unwrap();
+    let transfer_arr = batch.column(transfer_idx).as_any().downcast_ref::<Int64Array>().unwrap();
+    let save_ratio_arr = batch.column(save_ratio_idx).as_any().downcast_ref::<Float64Array>().unwrap();
+
+    // Philipp Schulze (uid 2000072153) has Asking Price €195K, Transfer Value €190K-€600K
+    // transfer_value should be overridden to 195000 (asking price)
+    let schulze_row = (0..batch.num_rows())
+        .find(|&i| uid_arr.value(i) == 2000072153)
+        .unwrap();
+    assert!(!asking_arr.is_null(schulze_row), "Asking Price should be present");
+    assert_eq!(asking_arr.value(schulze_row), 195_000);
+    assert_eq!(transfer_arr.value(schulze_row), 195_000, "transfer_value should equal asking_price when present");
+
+    // Philipp Schulze is a GK with Sv % = 72, so save_ratio should be 0.72
+    assert!(!save_ratio_arr.is_null(schulze_row), "save_ratio should be present for GK");
+    assert!((save_ratio_arr.value(schulze_row) - 0.72).abs() < 0.001,
+        "save_ratio from CSV Sv % should be ~0.72, got {}",
+        save_ratio_arr.value(schulze_row));
+
+    // Jakob Golz (uid 91175821) is a GK with Sv % = 75
+    let golz_row = (0..batch.num_rows())
+        .find(|&i| uid_arr.value(i) == 91175821)
+        .unwrap();
+    assert!((save_ratio_arr.value(golz_row) - 0.75).abs() < 0.001,
+        "save_ratio from CSV Sv % should be ~0.75, got {}",
+        save_ratio_arr.value(golz_row));
+
+    // Non-GK rows should have null asking_price and null save_ratio from CSV
+    // (since non-GKs have Sv % = 0 in the CSV, we fall back to computed)
+    let meier_row = (0..batch.num_rows())
+        .find(|&i| uid_arr.value(i) == 91177001)
+        .unwrap();
+    assert!(!asking_arr.is_null(meier_row), "Non-GK should still have Asking Price if present in CSV");
+    assert_eq!(asking_arr.value(meier_row), 115_000);
 }

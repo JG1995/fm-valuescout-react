@@ -20,6 +20,7 @@ struct IdentityIndices {
     nation: usize,
     second_nation: usize,
     transfer_value: usize,
+    asking_price: usize,
     appearances_start: usize,
     appearances_sub: usize,
     source: usize,
@@ -54,6 +55,9 @@ fn resolve_identity_indices(schema: &Schema) -> Result<IdentityIndices, String> 
         transfer_value: schema
             .index_of("transfer_value")
             .map_err(|_| "filtered batch missing 'transfer_value'".to_string())?,
+        asking_price: schema
+            .index_of("asking_price")
+            .map_err(|_| "filtered batch missing 'asking_price'".to_string())?,
         appearances_start: schema
             .index_of("appearances_start")
             .map_err(|_| "filtered batch missing 'appearances_start'".to_string())?,
@@ -164,6 +168,7 @@ pub fn build_result_batch(
         Field::new("positions", DataType::Utf8, false),
         Field::new("age", DataType::Int32, false),
         Field::new("transfer_value", DataType::Int64, true),
+        Field::new("asking_price", DataType::Int64, true),
         Field::new("appearances_start", DataType::Int32, false),
         Field::new("appearances_sub", DataType::Int32, false),
         Field::new("source", DataType::Int8, false),
@@ -182,6 +187,7 @@ pub fn build_result_batch(
         filtered.column(ids.positions).clone(),
         filtered.column(ids.age).clone(),
         filtered.column(ids.transfer_value).clone(),
+        filtered.column(ids.asking_price).clone(),
         filtered.column(ids.appearances_start).clone(),
         filtered.column(ids.appearances_sub).clone(),
         filtered.column(ids.source).clone(),
@@ -360,6 +366,7 @@ pub fn build_dual_result_batch(
         Field::new("positions", DataType::Utf8, false),
         Field::new("age", DataType::Int32, false),
         Field::new("transfer_value", DataType::Int64, true),
+        Field::new("asking_price", DataType::Int64, true),
         Field::new("appearances_start", DataType::Int32, false),
         Field::new("appearances_sub", DataType::Int32, false),
         Field::new("source", DataType::Int8, false),
@@ -380,6 +387,7 @@ pub fn build_dual_result_batch(
         filtered.column(ids.positions).clone(),
         filtered.column(ids.age).clone(),
         filtered.column(ids.transfer_value).clone(),
+        filtered.column(ids.asking_price).clone(),
         filtered.column(ids.appearances_start).clone(),
         filtered.column(ids.appearances_sub).clone(),
         filtered.column(ids.source).clone(),
