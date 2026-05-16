@@ -1,14 +1,15 @@
 use std::collections::{HashMap, HashSet};
 use serde::Serialize;
-use arrow::array::{Array, Int64Array, Int8Array, StringArray};
+use arrow::array::{Int64Array, Int8Array, StringArray};
 use arrow::record_batch::RecordBatch;
 
-use crate::archetype_loader::{Archetype, MetricWeight};
+use crate::archetype_loader::Archetype;
 use crate::state::PrecomputedData;
 use crate::tactics::Tactic;
 use crate::league_strength;
 use crate::percentile::filter_by_all_positions;
 use crate::scoring::compute_quality_score;
+use crate::util::arrow_helpers;
 
 #[derive(Debug, Serialize)]
 pub struct LineupAssignment {
@@ -42,38 +43,8 @@ struct NodeMeta {
 }
 
 type UidRowMap = HashMap<i64, usize>;
-
-fn uid_row_map(batch: &RecordBatch) -> UidRowMap {
-    let uid_idx = batch.schema().index_of("uid").unwrap();
-    let uid_arr = batch.column(uid_idx).as_any().downcast_ref::<Int64Array>().unwrap();
-    let mut map = UidRowMap::new();
-    for i in 0..batch.num_rows() {
-        map.insert(uid_arr.value(i), i);
-    }
-    map
-}
-
 type PctBatchMap = HashMap<String, RecordBatch>;
 type UidRowCache = HashMap<String, UidRowMap>;
-
-fn resolve_uid_row<'a>(
-    pos: &str,
-    uid: i64,
-    uid_cache: &'a UidRowCache,
-    all_uid_map: &'a UidRowMap,
-    pct_by_pos: &'a PctBatchMap,
-    pct_all: &'a RecordBatch,
-) -> Option<(&'a RecordBatch, usize)> {
-    if let Some(map) = uid_cache.get(pos) {
-        if let Some(&row) = map.get(&uid) {
-            return pct_by_pos.get(pos).map(|batch| (batch, row));
-        }
-    }
-    if let Some(&row) = all_uid_map.get(&uid) {
-        return Some((pct_all, row));
-    }
-    None
-}
 
 pub fn optimize(
     data: &PrecomputedData,
@@ -84,7 +55,7 @@ pub fn optimize(
     let pinfo = build_player_info(&data.raw);
     let squad_uids = get_squad_uids(&data.raw);
 
-    let arch_lookup = build_archetype_lookup(archetypes);
+    let arch_lookup = crate::archetype_loader::build_archetype_lookup(archetypes);
 
     let mut pct_by_pos: PctBatchMap = HashMap::new();
     for (pos, batch) in &data.percentiles_by_position {
@@ -94,9 +65,9 @@ pub fn optimize(
 
     let mut uid_cache: UidRowCache = HashMap::new();
     for (pos, batch) in &pct_by_pos {
-        uid_cache.insert(pos.clone(), uid_row_map(batch));
+        uid_cache.insert(pos.clone(), arrow_helpers::build_uid_map(batch));
     }
-    let all_uid_map = uid_row_map(pct_all);
+    let all_uid_map = arrow_helpers::build_uid_map(pct_all);
 
     let mut unassigned_nodes: Vec<String> = Vec::new();
 
@@ -146,7 +117,7 @@ pub fn optimize(
     for meta in &opt_nodes {
         let positions = vec![meta.ip_pos.clone(), meta.op_pos.clone()];
         let filtered = filter_by_all_positions(&data.raw, &positions);
-        let eligible: HashSet<i64> = batch_uid_set(&filtered);
+        let eligible: HashSet<i64> = arrow_helpers::build_uid_set(&filtered);
 
         let mut row = vec![f64::INFINITY; squad_uids.len()];
         let mut detail = vec![None; squad_uids.len()];
@@ -161,7 +132,7 @@ pub fn optimize(
             let ip_qual = match &meta.ip_arch {
                 Some(key) => {
                     let metrics = arch_lookup.get(key);
-                    let batch_and_row = resolve_uid_row(
+                    let batch_and_row = arrow_helpers::resolve_pct_row(
                         &meta.ip_pos,
                         uid,
                         &uid_cache,
@@ -182,7 +153,7 @@ pub fn optimize(
             let op_qual = match &meta.op_arch {
                 Some(key) => {
                     let metrics = arch_lookup.get(key);
-                    let batch_and_row = resolve_uid_row(
+                    let batch_and_row = arrow_helpers::resolve_pct_row(
                         &meta.op_pos,
                         uid,
                         &uid_cache,
@@ -343,21 +314,6 @@ fn hungarian_solve(cost: &[Vec<f64>]) -> Vec<usize> {
     assignment
 }
 
-fn build_archetype_lookup(archetypes: &[Archetype]) -> HashMap<(String, String), Vec<MetricWeight>> {
-    let mut map = HashMap::new();
-    for a in archetypes {
-        if a.phase == "Both" {
-            let metrics = a.metrics.clone();
-            map.insert((a.name.clone(), "In-Possession".to_string()), metrics.clone());
-            map.insert((a.name.clone(), "Out-of-Possession".to_string()), metrics.clone());
-            map.insert((a.name.clone(), "Both".to_string()), metrics);
-        } else {
-            map.insert((a.name.clone(), a.phase.clone()), a.metrics.clone());
-        }
-    }
-    map
-}
-
 fn build_league_mult_map(raw: &RecordBatch) -> HashMap<i64, f64> {
     let uid_idx = raw.schema().index_of("uid").unwrap();
     let div_idx = raw.schema().index_of("division").unwrap();
@@ -433,19 +389,4 @@ fn get_squad_uids(raw: &RecordBatch) -> Vec<i64> {
         }
     }
     uids
-}
-
-fn batch_uid_set(batch: &RecordBatch) -> HashSet<i64> {
-    let uid_idx = batch.schema().index_of("uid").unwrap();
-    let uid_arr = batch
-        .column(uid_idx)
-        .as_any()
-        .downcast_ref::<Int64Array>()
-        .unwrap();
-
-    let mut set = HashSet::new();
-    for i in 0..batch.num_rows() {
-        set.insert(uid_arr.value(i));
-    }
-    set
 }

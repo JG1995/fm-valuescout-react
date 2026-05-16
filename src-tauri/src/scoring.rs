@@ -133,7 +133,7 @@ pub fn compute_cost_pct_array(batch: &RecordBatch) -> Float64Array {
         } else {
             arr.value(i) as f64
         };
-        let pct = crate::percentile::percentile_rank(&pool, val);
+        let pct = crate::util::arrow_helpers::percentile_rank(&pool, val);
         builder.append_value(pct);
     }
     builder.finish()

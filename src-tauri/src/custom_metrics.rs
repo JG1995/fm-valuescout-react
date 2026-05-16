@@ -4,13 +4,11 @@ use arrow::record_batch::RecordBatch;
 use evalexpr::{ContextWithMutableVariables, HashMapContext, Value};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::path::PathBuf;
 use std::sync::Arc;
-use tauri::Manager;
 
-use crate::percentile::percentile_rank;
+use crate::util::arrow_helpers::percentile_rank;
 
-const CUSTOM_METRICS_FILENAME: &str = "custom_metrics.json";
+pub use crate::metric_persistence::{load_custom_metrics as load, save_custom_metrics as save};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
@@ -100,44 +98,6 @@ fn replace_at_refs(
         }
     }
     Some(out)
-}
-
-fn custom_metrics_path(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
-    app_handle
-        .path()
-        .app_data_dir()
-        .map(|p| p.join(CUSTOM_METRICS_FILENAME))
-        .map_err(|e| format!("app data dir: {e}"))
-}
-
-pub fn load(app_handle: &tauri::AppHandle) -> Vec<CustomMetric> {
-    let path = match custom_metrics_path(app_handle) {
-        Ok(p) => p,
-        Err(_) => return Vec::new(),
-    };
-    if !path.exists() {
-        return Vec::new();
-    }
-    let json = match std::fs::read_to_string(&path) {
-        Ok(s) => s,
-        Err(_) => return Vec::new(),
-    };
-    serde_json::from_str(&json).unwrap_or_default()
-}
-
-pub fn save(app_handle: &tauri::AppHandle, metrics: &[CustomMetric]) -> Result<(), String> {
-    let path = custom_metrics_path(app_handle)?;
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| format!("mkdir: {e}"))?;
-    }
-    if metrics.is_empty() {
-        if path.exists() {
-            std::fs::remove_file(&path).map_err(|e| e.to_string())?;
-        }
-        return Ok(());
-    }
-    let json = serde_json::to_string_pretty(metrics).map_err(|e| e.to_string())?;
-    std::fs::write(&path, json.as_bytes()).map_err(|e| e.to_string())
 }
 
 pub fn compute_derived_metrics(

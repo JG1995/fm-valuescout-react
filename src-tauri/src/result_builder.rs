@@ -1,12 +1,12 @@
-use arrow::array::{Array, Float64Array, Int32Array, Int64Array};
+use arrow::array::Array;
 use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::archetype_loader::MetricWeight;
 use crate::league_strength;
 use crate::scoring::{compute_cost_pct_array, compute_quality_score, compute_value_score};
+use crate::util::arrow_helpers as ah;
 
 // ── Precomputed column indices ─────────────────────────────────────────
 
@@ -77,8 +77,8 @@ pub fn build_result_batch(
     let ids = resolve_identity_indices(&filtered.schema())?;
     let num_rows = filtered.num_rows();
 
-    let filtered_uids = downcast_uid_array(filtered, ids.uid)?;
-    let pct_map = build_uid_index_map(percentiles)?;
+    let filtered_uids = ah::downcast_uid_array(filtered, ids.uid)?;
+    let pct_map = ah::build_uid_map(percentiles);
 
     let display = match display_columns {
         Some(cols) => cols.to_vec(),
@@ -125,7 +125,7 @@ pub fn build_result_batch(
         })?;
 
         let quality = compute_quality_score(archetype_metrics, percentiles, p_row);
-        let division_str = read_str_at(filtered, ids.division, row);
+        let division_str = ah::read_str_at(filtered, ids.division, row);
         let league_mult = league_strength::multiplier(division_str);
         let quality = quality * league_mult;
         let value = compute_value_score(quality, cost_pcts.value(row));
@@ -134,7 +134,7 @@ pub fn build_result_batch(
         mult_builder.append_value(league_mult);
 
         for (i, &col_idx) in pct_metric_indices.iter().enumerate() {
-            pct_metric_builders[i].append_value(read_f64_at(percentiles, col_idx, p_row));
+            pct_metric_builders[i].append_value(ah::read_f64_at(percentiles, col_idx, p_row));
         }
         for (i, &raw_idx) in raw_metric_indices.iter().enumerate() {
             match raw_idx {
@@ -143,12 +143,12 @@ pub fn build_result_batch(
                     if raw_col.is_null(row) {
                         raw_metric_builders[i].append_null();
                     } else {
-                        raw_metric_builders[i].append_value(read_f64_at(filtered, idx, row));
+                        raw_metric_builders[i].append_value(ah::read_f64_at(filtered, idx, row));
                     }
                 }
                 None => {
                     let col_idx = pct_metric_indices[i];
-                    raw_metric_builders[i].append_value(read_f64_at(percentiles, col_idx, p_row));
+                    raw_metric_builders[i].append_value(ah::read_f64_at(percentiles, col_idx, p_row));
                 }
             }
         }
@@ -218,8 +218,8 @@ pub fn build_dual_result_batch(
     let ids = resolve_identity_indices(&filtered.schema())?;
     let num_rows = filtered.num_rows();
 
-    let filtered_uids = downcast_uid_array(filtered, ids.uid)?;
-    let pct_map = build_uid_index_map(percentiles)?;
+    let filtered_uids = ah::downcast_uid_array(filtered, ids.uid)?;
+    let pct_map = ah::build_uid_map(percentiles);
     let cost_pcts = compute_cost_pct_array(filtered);
 
     // Determine display columns: user-provided or deduplicated union of archetype metric names
@@ -291,7 +291,7 @@ pub fn build_dual_result_batch(
     let mut mult_builder = arrow::array::Float64Builder::with_capacity(num_rows);
 
     for row in 0..num_rows {
-        let division_str = read_str_at(filtered, ids.division, row);
+        let division_str = ah::read_str_at(filtered, ids.division, row);
         let league_mult = league_strength::multiplier(division_str);
 
         match ip_qualities.as_ref().map(|v| v[row] * league_mult) {
@@ -330,7 +330,7 @@ pub fn build_dual_result_batch(
         let &p_row = pct_map.get(&uid).expect("uid in pct_map");
 
         for (i, &pct_idx) in pct_metric_indices.iter().enumerate() {
-            pct_builders[i].append_value(read_f64_at(percentiles, pct_idx, p_row));
+            pct_builders[i].append_value(ah::read_f64_at(percentiles, pct_idx, p_row));
         }
         for (i, &raw_idx) in raw_metric_indices.iter().enumerate() {
             match raw_idx {
@@ -339,11 +339,11 @@ pub fn build_dual_result_batch(
                     if col.is_null(row) {
                         raw_builders[i].append_null();
                     } else {
-                        raw_builders[i].append_value(read_f64_at(filtered, idx, row));
+                        raw_builders[i].append_value(ah::read_f64_at(filtered, idx, row));
                     }
                 }
                 None => {
-                    raw_builders[i].append_value(read_f64_at(percentiles, pct_metric_indices[i], p_row));
+                    raw_builders[i].append_value(ah::read_f64_at(percentiles, pct_metric_indices[i], p_row));
                 }
             }
         }
@@ -400,61 +400,4 @@ pub fn build_dual_result_batch(
     let schema = Arc::new(Schema::new(fields));
     RecordBatch::try_new(schema, columns)
         .map_err(|e| format!("Failed to construct dual result RecordBatch: {e}"))
-}
-
-// ── Helpers ────────────────────────────────────────────────────────────
-
-fn downcast_uid_array<'a>(batch: &'a RecordBatch, idx: usize) -> Result<&'a Int64Array, String> {
-    batch
-        .column(idx)
-        .as_any()
-        .downcast_ref::<Int64Array>()
-        .ok_or_else(|| "uid column is not Int64".to_string())
-}
-
-fn build_uid_index_map(batch: &RecordBatch) -> Result<HashMap<i64, usize>, String> {
-    let uid_arr = batch
-        .column(0)
-        .as_any()
-        .downcast_ref::<Int64Array>()
-        .ok_or("uid column (col 0) is not Int64")?;
-    Ok((0..batch.num_rows())
-        .map(|i| (uid_arr.value(i), i))
-        .collect())
-}
-
-fn read_f64_at(batch: &RecordBatch, col_idx: usize, row: usize) -> f64 {
-    let col = batch.column(col_idx);
-    if col.is_null(row) {
-        return 0.0;
-    }
-    match col.data_type() {
-        DataType::Float64 => col
-            .as_any()
-            .downcast_ref::<Float64Array>()
-            .expect("Float64Array expected")
-            .value(row),
-        DataType::Int32 => col
-            .as_any()
-            .downcast_ref::<Int32Array>()
-            .expect("Int32Array expected")
-            .value(row) as f64,
-        DataType::Int64 => col
-            .as_any()
-            .downcast_ref::<Int64Array>()
-            .expect("Int64Array expected")
-            .value(row) as f64,
-        _ => 0.0,
-    }
-}
-
-fn read_str_at<'a>(batch: &'a RecordBatch, col_idx: usize, row: usize) -> &'a str {
-    let col = batch.column(col_idx);
-    if col.is_null(row) {
-        return "";
-    }
-    col.as_any()
-        .downcast_ref::<arrow::array::StringArray>()
-        .map(|arr| arr.value(row))
-        .unwrap_or("")
 }

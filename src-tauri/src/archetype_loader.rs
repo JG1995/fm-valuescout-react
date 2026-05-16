@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
@@ -32,6 +33,21 @@ pub struct Archetype {
 pub struct MetricWeight {
     pub metric_name: String,
     pub weight: f64,
+}
+
+pub fn build_archetype_lookup(archetypes: &[Archetype]) -> HashMap<(String, String), Vec<MetricWeight>> {
+    let mut map = HashMap::new();
+    for a in archetypes {
+        if a.phase == "Both" {
+            let metrics = a.metrics.clone();
+            map.insert((a.name.clone(), "In-Possession".to_string()), metrics.clone());
+            map.insert((a.name.clone(), "Out-of-Possession".to_string()), metrics.clone());
+            map.insert((a.name.clone(), "Both".to_string()), metrics);
+        } else {
+            map.insert((a.name.clone(), a.phase.clone()), a.metrics.clone());
+        }
+    }
+    map
 }
 
 pub fn load_default_archetypes() -> Vec<Archetype> {

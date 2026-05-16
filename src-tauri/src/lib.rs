@@ -1,4 +1,5 @@
 pub mod archetype_loader;
+pub mod archetype_persistence;
 pub mod arrow_ipc;
 pub mod commands;
 pub mod custom_archetypes;
@@ -8,6 +9,7 @@ pub mod ingest;
 pub mod league_strength;
 pub mod lineup_data;
 pub mod lineup_optimizer;
+pub mod metric_persistence;
 pub mod parsed_row;
 pub mod parsers;
 pub mod percentile;
@@ -20,3 +22,4 @@ pub mod scoring;
 pub mod squad_config;
 pub mod state;
 pub mod tactics;
+pub mod util;

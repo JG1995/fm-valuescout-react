@@ -1,4 +1,4 @@
-use arrow::array::{Array, Int64Array, Int8Array, StringArray};
+use arrow::array::Array;
 use arrow::record_batch::RecordBatch;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -10,6 +10,7 @@ use crate::percentile::{compute_percentiles, DEFAULT_INVERT_COLUMNS};
 use crate::scoring::{compute_quality_score, compute_value_score};
 use crate::state::PrecomputedData;
 use crate::tactics::Tactic;
+use crate::util::arrow_helpers as ah;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct RecGapPlayer {
@@ -119,77 +120,29 @@ fn classify_gap(gap: f64) -> (&'static str, &'static str) {
 }
 
 fn read_i64_at(batch: &RecordBatch, col_name: &str, row: usize) -> i64 {
-    let idx = batch.schema().index_of(col_name).unwrap();
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return 0;
-    }
-    col.as_any()
-        .downcast_ref::<Int64Array>()
-        .map(|a| a.value(row))
-        .unwrap_or(0)
+    ah::read_i64_by_name(batch, col_name, row).unwrap_or(0)
 }
 
 fn read_str_at<'a>(batch: &'a RecordBatch, col_name: &str, row: usize) -> &'a str {
     let idx = batch.schema().index_of(col_name).unwrap();
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return "";
-    }
-    col.as_any()
-        .downcast_ref::<StringArray>()
-        .map(|a| a.value(row))
-        .unwrap_or("")
+    ah::read_str_at(batch, idx, row)
 }
 
 fn read_i32_at(batch: &RecordBatch, col_name: &str, row: usize) -> i32 {
-    let idx = batch.schema().index_of(col_name).unwrap();
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return 0;
-    }
-    col.as_any()
-        .downcast_ref::<arrow::array::Int32Array>()
-        .map(|a| a.value(row))
-        .unwrap_or(0)
+    ah::read_i32_by_name(batch, col_name, row).unwrap_or(0)
 }
 
 fn read_i8_at(batch: &RecordBatch, col_name: &str, row: usize) -> i8 {
-    let idx = batch.schema().index_of(col_name).unwrap();
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return 0;
-    }
-    col.as_any()
-        .downcast_ref::<Int8Array>()
-        .map(|a| a.value(row))
-        .unwrap_or(0)
+    ah::read_i8_by_name(batch, col_name, row).unwrap_or(0)
 }
 
 fn read_opt_i64_at(batch: &RecordBatch, col_name: &str, row: usize) -> Option<i64> {
     let idx = batch.schema().index_of(col_name).unwrap();
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return None;
-    }
-    col.as_any()
-        .downcast_ref::<Int64Array>()
-        .map(|a| Some(a.value(row)))
-        .unwrap_or(None)
+    ah::read_opt_i64_at(batch, idx, row)
 }
 
 fn build_uid_map(batch: &RecordBatch) -> HashMap<i64, usize> {
-    let uid_idx = batch.schema().index_of("uid").unwrap();
-    let uid_arr = batch
-        .column(uid_idx)
-        .as_any()
-        .downcast_ref::<Int64Array>()
-        .unwrap();
-    let mut map = HashMap::with_capacity(batch.num_rows());
-    for i in 0..batch.num_rows() {
-        map.insert(uid_arr.value(i), i);
-    }
-    map
+    ah::build_uid_map(batch)
 }
 
 fn resolve_position_percentiles(
@@ -214,37 +167,12 @@ fn resolve_position_percentiles(
 }
 
 fn compute_cost_pct_array(batch: &RecordBatch) -> Vec<f64> {
-    let num_rows = batch.num_rows();
-    let col_idx = batch
-        .schema()
-        .index_of("transfer_value")
-        .expect("transfer_value column required");
-    let col = batch.column(col_idx);
-
-    let mut pool: Vec<f64> = Vec::with_capacity(num_rows);
-    for i in 0..num_rows {
-        if col.is_null(i) {
-            pool.push(0.0);
-        } else if let Some(arr) = col.as_any().downcast_ref::<Int64Array>() {
-            pool.push(arr.value(i) as f64);
-        } else {
-            pool.push(0.0);
-        }
-    }
-    pool.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-
-    let mut result = Vec::with_capacity(num_rows);
-    for i in 0..num_rows {
-        let val = if col.is_null(i) {
-            0.0
-        } else if let Some(arr) = col.as_any().downcast_ref::<Int64Array>() {
-            arr.value(i) as f64
-        } else {
-            0.0
-        };
-        result.push(crate::percentile::percentile_rank(&pool, val));
-    }
-    result
+    let pcts = crate::scoring::compute_cost_pct_array(batch);
+    (0..batch.num_rows())
+        .map(|i| {
+            if pcts.is_null(i) { 0.0 } else { pcts.value(i) }
+        })
+        .collect()
 }
 
 pub fn compute_recruitment_gaps(

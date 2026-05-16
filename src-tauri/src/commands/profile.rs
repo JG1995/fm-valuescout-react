@@ -1,12 +1,13 @@
 use std::collections::HashMap;
 use serde::Serialize;
 use tauri::State;
-use arrow::array::{Array, Float64Array, Int32Array, Int64Array, Int8Array, ListArray, StringArray};
+use arrow::array::{Array, Float64Array, Int32Array, Int64Array};
 use arrow::datatypes::DataType;
 use arrow::record_batch::RecordBatch;
 
 use crate::state::AppState;
 use crate::league_strength;
+use crate::util::arrow_helpers as ah;
 
 #[derive(Serialize)]
 pub struct PlayerProfile {
@@ -127,32 +128,35 @@ pub fn get_player_profile(
     }
     drop(arch_guard);
 
-    let division = read_str_col(&data.raw, "division", row).unwrap_or("");
+    let division = ah::read_str_by_name(&data.raw, "division", row).unwrap_or("");
     let league_multiplier = league_strength::multiplier(division);
 
     let profile = PlayerProfile {
         uid,
-        name: read_str_col(&data.raw, "name", row).unwrap_or("").to_string(),
-        nation: read_str_col(&data.raw, "nation", row).unwrap_or("").to_string(),
-        second_nation: read_str_col(&data.raw, "second_nation", row).map(|s| s.to_string()).filter(|s| !s.is_empty()),
-        club: read_str_col(&data.raw, "club", row).unwrap_or("").to_string(),
+        name: ah::read_str_by_name(&data.raw, "name", row).unwrap_or("").to_string(),
+        nation: ah::read_str_by_name(&data.raw, "nation", row).unwrap_or("").to_string(),
+        second_nation: ah::read_str_by_name(&data.raw, "second_nation", row).map(|s| s.to_string()).filter(|s| !s.is_empty()),
+        club: ah::read_str_by_name(&data.raw, "club", row).unwrap_or("").to_string(),
         division: division.to_string(),
-        positions: read_str_col(&data.raw, "positions", row).unwrap_or("").to_string(),
-        positions_list: read_string_list_col(&data.raw, "positions_list", row),
-        age: read_i32_col(&data.raw, "age", row).unwrap_or(0),
-        height: read_i32_col(&data.raw, "height", row).unwrap_or(0),
-        left_foot: read_str_col(&data.raw, "left_foot", row).unwrap_or("").to_string(),
-        right_foot: read_str_col(&data.raw, "right_foot", row).unwrap_or("").to_string(),
-        current_ability: read_i32_col(&data.raw, "current_ability", row),
-        potential_ability: read_i32_col(&data.raw, "potential_ability", row),
-        transfer_value: read_i64_col(&data.raw, "transfer_value", row),
-        wage: read_i64_col(&data.raw, "wage", row),
-        contract_expiry: read_str_col(&data.raw, "contract_expiry", row).map(|s| s.to_string()),
-        appearances_start: read_i32_col(&data.raw, "appearances_start", row).unwrap_or(0),
-        appearances_sub: read_i32_col(&data.raw, "appearances_sub", row).unwrap_or(0),
-        minutes: read_i32_col(&data.raw, "minutes", row).unwrap_or(0),
-        source: read_i8_col(&data.raw, "source", row).unwrap_or(0),
-        average_rating: read_f64_col(&data.raw, "average_rating", row).unwrap_or(0.0),
+        positions: ah::read_str_by_name(&data.raw, "positions", row).unwrap_or("").to_string(),
+        positions_list: {
+            let list_idx = data.raw.schema().index_of("positions_list").unwrap();
+            ah::read_string_list_col(&data.raw, list_idx, row)
+        },
+        age: ah::read_i32_by_name(&data.raw, "age", row).unwrap_or(0),
+        height: ah::read_i32_by_name(&data.raw, "height", row).unwrap_or(0),
+        left_foot: ah::read_str_by_name(&data.raw, "left_foot", row).unwrap_or("").to_string(),
+        right_foot: ah::read_str_by_name(&data.raw, "right_foot", row).unwrap_or("").to_string(),
+        current_ability: ah::read_i32_by_name(&data.raw, "current_ability", row),
+        potential_ability: ah::read_i32_by_name(&data.raw, "potential_ability", row),
+        transfer_value: ah::read_i64_by_name(&data.raw, "transfer_value", row),
+        wage: ah::read_i64_by_name(&data.raw, "wage", row),
+        contract_expiry: ah::read_str_by_name(&data.raw, "contract_expiry", row).map(|s| s.to_string()),
+        appearances_start: ah::read_i32_by_name(&data.raw, "appearances_start", row).unwrap_or(0),
+        appearances_sub: ah::read_i32_by_name(&data.raw, "appearances_sub", row).unwrap_or(0),
+        minutes: ah::read_i32_by_name(&data.raw, "minutes", row).unwrap_or(0),
+        source: ah::read_i8_by_name(&data.raw, "source", row).unwrap_or(0),
+        average_rating: ah::read_f64_by_name(&data.raw, "average_rating", row).unwrap_or(0.0),
         league_multiplier,
         raw_metrics,
         percentiles_all,
@@ -198,77 +202,4 @@ fn extract_metrics(
         }
     }
     map
-}
-
-fn read_str_col<'a>(batch: &'a RecordBatch, col_name: &str, row: usize) -> Option<&'a str> {
-    let idx = batch.schema().index_of(col_name).ok()?;
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return None;
-    }
-    col.as_any()
-        .downcast_ref::<StringArray>()
-        .map(|a| a.value(row))
-}
-
-fn read_i32_col(batch: &RecordBatch, col_name: &str, row: usize) -> Option<i32> {
-    let idx = batch.schema().index_of(col_name).ok()?;
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return None;
-    }
-    col.as_any()
-        .downcast_ref::<Int32Array>()
-        .map(|a| a.value(row))
-}
-
-fn read_i8_col(batch: &RecordBatch, col_name: &str, row: usize) -> Option<i8> {
-    let idx = batch.schema().index_of(col_name).ok()?;
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return None;
-    }
-    col.as_any()
-        .downcast_ref::<Int8Array>()
-        .map(|a| a.value(row))
-}
-
-fn read_i64_col(batch: &RecordBatch, col_name: &str, row: usize) -> Option<i64> {
-    let idx = batch.schema().index_of(col_name).ok()?;
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return None;
-    }
-    col.as_any()
-        .downcast_ref::<Int64Array>()
-        .map(|a| a.value(row))
-}
-
-fn read_f64_col(batch: &RecordBatch, col_name: &str, row: usize) -> Option<f64> {
-    let idx = batch.schema().index_of(col_name).ok()?;
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return None;
-    }
-    col.as_any()
-        .downcast_ref::<Float64Array>()
-        .map(|a| a.value(row))
-}
-
-fn read_string_list_col(batch: &RecordBatch, col_name: &str, row: usize) -> Vec<String> {
-    let idx = batch.schema().index_of(col_name).ok();
-    let Some(idx) = idx else { return vec![] };
-    let col = batch.column(idx);
-    let list = match col.as_any().downcast_ref::<ListArray>() {
-        Some(l) => l,
-        None => return vec![],
-    };
-    let values = match list.values().as_any().downcast_ref::<StringArray>() {
-        Some(v) => v,
-        None => return vec![],
-    };
-    let offsets = list.offsets();
-    let start = offsets[row] as usize;
-    let end = offsets[row + 1] as usize;
-    (start..end).map(|i| values.value(i).to_string()).collect()
 }

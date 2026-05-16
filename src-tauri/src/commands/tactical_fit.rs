@@ -8,6 +8,7 @@ use crate::scoring::compute_quality_score;
 use crate::state::AppState;
 use crate::tactics;
 use crate::squad_config;
+use crate::util::arrow_helpers as ah;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct TacticalFitResult {
@@ -62,7 +63,7 @@ pub fn get_player_tactical_fit(
 
     let (player_row, positions_list) = find_player_positions(&data.raw, uid)?;
     let league_mult = {
-        let div = read_str_col(&data.raw, "division", player_row).unwrap_or("");
+        let div = ah::read_str_by_name(&data.raw, "division", player_row).unwrap_or("");
         crate::league_strength::multiplier(div)
     };
 
@@ -70,11 +71,11 @@ pub fn get_player_tactical_fit(
         .archetypes
         .read()
         .map_err(|e| format!("State lock error: {e}"))?;
-    let arch_lookup = build_archetype_lookup(&arch_guard);
+    let arch_lookup = crate::archetype_loader::build_archetype_lookup(&arch_guard);
     let pos_arch_index = build_position_archetype_index(&arch_guard);
 
-    let pct_by_pos_uid_maps = build_pct_uid_maps(&data.percentiles_by_position);
-    let all_uid_map = build_uid_map(&data.percentiles_all);
+    let pct_by_pos_uid_maps = ah::build_pct_uid_maps(&data.percentiles_by_position);
+    let all_uid_map = ah::build_uid_map(&data.percentiles_all);
 
     let mut best_fit: Option<TacticalFitResult> = None;
 
@@ -170,7 +171,7 @@ fn resolve_phase_score(
             });
 
         if let Some(metrics) = metrics {
-            let batch_and_row = resolve_pct_row(
+            let batch_and_row = ah::resolve_pct_row(
                 position,
                 uid,
                 pct_by_pos_uid_maps,
@@ -272,47 +273,6 @@ fn build_position_archetype_index(
     map
 }
 
-fn build_archetype_lookup(
-    archetypes: &[Archetype],
-) -> HashMap<(String, String), Vec<MetricWeight>> {
-    let mut map = HashMap::new();
-    for a in archetypes {
-        if a.phase == "Both" {
-            let metrics = a.metrics.clone();
-            map.insert(
-                (a.name.clone(), "In-Possession".to_string()),
-                metrics.clone(),
-            );
-            map.insert(
-                (a.name.clone(), "Out-of-Possession".to_string()),
-                metrics.clone(),
-            );
-            map.insert((a.name.clone(), "Both".to_string()), metrics);
-        } else {
-            map.insert((a.name.clone(), a.phase.clone()), a.metrics.clone());
-        }
-    }
-    map
-}
-
-fn resolve_pct_row<'a>(
-    position: &str,
-    uid: i64,
-    pct_by_pos_uid_maps: &'a HashMap<String, HashMap<i64, usize>>,
-    all_uid_map: &'a HashMap<i64, usize>,
-    pct_by_pos: &'a HashMap<String, arrow::record_batch::RecordBatch>,
-    pct_all: &'a arrow::record_batch::RecordBatch,
-) -> Option<(&'a arrow::record_batch::RecordBatch, usize)> {
-    if let Some(pos_map) = pct_by_pos_uid_maps.get(position) {
-        if let Some(&row) = pos_map.get(&uid) {
-            return pct_by_pos.get(position).map(|batch| (batch, row));
-        }
-    }
-    all_uid_map
-        .get(&uid)
-        .map(|&row| (pct_all, row))
-}
-
 fn find_player_positions(
     batch: &arrow::record_batch::RecordBatch,
     uid: i64,
@@ -352,43 +312,4 @@ fn find_player_positions(
     let positions: Vec<String> = (start..end).map(|i| values.value(i).to_string()).collect();
 
     Ok((row, positions))
-}
-
-fn build_uid_map(batch: &arrow::record_batch::RecordBatch) -> HashMap<i64, usize> {
-    let uid_idx = batch.schema().index_of("uid").unwrap();
-    let uid_arr = batch
-        .column(uid_idx)
-        .as_any()
-        .downcast_ref::<Int64Array>()
-        .unwrap();
-    let mut map = HashMap::new();
-    for i in 0..batch.num_rows() {
-        map.insert(uid_arr.value(i), i);
-    }
-    map
-}
-
-fn build_pct_uid_maps(
-    pct_by_pos: &HashMap<String, arrow::record_batch::RecordBatch>,
-) -> HashMap<String, HashMap<i64, usize>> {
-    let mut result = HashMap::new();
-    for (pos, batch) in pct_by_pos {
-        result.insert(pos.clone(), build_uid_map(batch));
-    }
-    result
-}
-
-fn read_str_col<'a>(
-    batch: &'a arrow::record_batch::RecordBatch,
-    col_name: &str,
-    row: usize,
-) -> Option<&'a str> {
-    let idx = batch.schema().index_of(col_name).ok()?;
-    let col = batch.column(idx);
-    if col.is_null(row) {
-        return None;
-    }
-    col.as_any()
-        .downcast_ref::<StringArray>()
-        .map(|a| a.value(row))
 }
