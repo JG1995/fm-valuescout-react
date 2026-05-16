@@ -1,7 +1,5 @@
 import {
   ArrowLeftRight,
-  LayoutGrid,
-  Search,
   Sigma,
   SlidersHorizontal,
   Upload,
@@ -45,8 +43,6 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { icon: LayoutGrid, label: "Dashboard", href: "/" },
-  { icon: Search, label: "Search", href: "/search" },
   { icon: Users, label: "Squad", href: "/squad" },
   { icon: TacticsIcon, label: "Tactics", href: "/tactics" },
   { icon: ArrowLeftRight, label: "Transfers", href: "/transfers" },
@@ -108,12 +104,7 @@ export default function Sidebar({
 }) {
   const location = useLocation();
 
-  const isActive = (href: string) => {
-    if (href === "/") {
-      return location.pathname === "/";
-    }
-    return location.pathname.startsWith(href);
-  };
+  const isActive = (href: string) => location.pathname.startsWith(href);
 
   return (
     <aside className="fixed top-0 left-0 z-40 flex h-screen w-[72px] flex-col border-[#242928] border-r bg-[#0B0E0D] pt-6 pb-4">

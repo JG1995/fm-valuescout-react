@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import AppLayout from "@/components/app-layout";
 
 const createAppRouter = () =>
@@ -7,8 +7,7 @@ const createAppRouter = () =>
       path: "/",
       element: <AppLayout />,
       children: [
-        { index: true, lazy: () => import("@/app/routes/home") },
-        { path: "search", lazy: () => import("@/app/routes/search") },
+        { index: true, element: <Navigate replace to="/transfers" /> },
         { path: "squad", lazy: () => import("@/app/routes/squad") },
         { path: "squad/table", lazy: () => import("@/app/routes/squad-table") },
         {
