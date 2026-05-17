@@ -1,4 +1,5 @@
 ---
+name: "Systemic Debugger"
 description: Systematically debugs bugs, test failures, and unexpected behavior
 mode: primary
 temperature: 0.1

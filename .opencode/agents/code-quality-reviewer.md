@@ -1,4 +1,5 @@
 ---
+name: "Code Quality Reviewer"
 description: Reviews code written by the development team
 mode: primary
 temperature: 0.1

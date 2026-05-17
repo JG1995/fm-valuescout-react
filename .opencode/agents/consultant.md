@@ -1,4 +1,5 @@
 ---
+name: "Consultant"
 description: Consults development team on technical decisions
 mode: primary
 temperature: 0.1
