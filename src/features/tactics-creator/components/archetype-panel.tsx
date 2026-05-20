@@ -204,8 +204,10 @@ export function ArchetypePanel({
                               isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
                             }`}
                           >
-                            <span className="flex items-center">
-                              {arch.name}
+                            <span className="flex items-center justify-between">
+                              <span className="min-w-0 flex-1 truncate">
+                                {arch.name}
+                              </span>
                               <ProvenanceBadge
                                 provenance={arch.provenance}
                                 source={arch.source}
@@ -320,8 +322,10 @@ export function ArchetypePanel({
                               isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
                             }`}
                           >
-                            <span className="flex items-center">
-                              {arch.name}
+                            <span className="flex items-center justify-between">
+                              <span className="min-w-0 flex-1 truncate">
+                                {arch.name}
+                              </span>
                               <ProvenanceBadge
                                 provenance={arch.provenance}
                                 source={arch.source}

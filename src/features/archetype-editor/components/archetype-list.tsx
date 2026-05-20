@@ -126,8 +126,10 @@ export function ArchetypeList({
                     onClick={() => onSelect(a)}
                     type="button"
                   >
-                    <div className="flex items-center">
-                      <span className="truncate font-medium">{a.name}</span>
+                    <div className="flex items-center justify-between">
+                      <span className="min-w-0 flex-1 truncate font-medium">
+                        {a.name}
+                      </span>
                       <ProvenanceBadge
                         provenance={a.provenance}
                         source={a.source}

@@ -132,8 +132,10 @@ export function CustomMetricsEditor() {
                         onClick={() => handleSelectMetric(m)}
                         type="button"
                       >
-                        <span className="flex items-center">
-                          <span className="truncate">{m.name}</span>
+                        <span className="flex items-center justify-between">
+                          <span className="min-w-0 flex-1 truncate">
+                            {m.name}
+                          </span>
                           <ProvenanceBadge
                             provenance={m.provenance}
                             source={m.source}
