@@ -1,4 +1,5 @@
 export { blendScores } from "./blending";
+export { loadCollapsed, saveCollapsed } from "./collapse-persistence";
 export {
   formatApps,
   formatMetricValue,

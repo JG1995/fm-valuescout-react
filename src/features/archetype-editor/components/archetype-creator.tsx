@@ -51,7 +51,7 @@ export function ArchetypeCreator() {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="w-72 shrink-0 border-[#242928] border-r p-4">
+        <aside className="w-[22rem] shrink-0 border-[#242928] border-r p-4">
           <ArchetypeList
             activeKey={editingId}
             archetypes={archetypes}

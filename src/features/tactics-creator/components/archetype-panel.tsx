@@ -1,5 +1,7 @@
-import { useMemo } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { useMemo, useState } from "react";
 import type { Archetype, FormationNode } from "@/lib/types";
+import { loadCollapsed, saveCollapsed } from "@/util";
 import type { TacticalPhase } from "../hooks/use-tactics-editor";
 
 interface ArchetypePanelProps {
@@ -26,7 +28,7 @@ function ProvenanceBadge({
   if (provenance === "preset") {
     const label = source ?? "Preset";
     return (
-      <span className="ml-1 inline-block rounded bg-[#00FF88]/15 px-1 py-0.5 font-semibold text-[#00FF88]/70 text-[9px] uppercase tracking-wider">
+      <span className="ml-1 inline-block shrink-0 whitespace-nowrap rounded bg-[#00FF88]/15 px-1 py-0.5 font-semibold text-[#00FF88]/70 text-[9px] uppercase tracking-wider">
         {label}
       </span>
     );
@@ -68,6 +70,23 @@ export function ArchetypePanel({
     () => filteredArchetypes.filter((a) => a.provenance === "user"),
     [filteredArchetypes]
   );
+
+  const [collapsed, setCollapsed] = useState<Set<string>>(() =>
+    loadCollapsed("archetype-panel")
+  );
+
+  function toggleCollapse(cat: string) {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) {
+        next.delete(cat);
+      } else {
+        next.add(cat);
+      }
+      saveCollapsed("archetype-panel", next);
+      return next;
+    });
+  }
 
   const phaseData = selectedNode
     ? getPhaseData(selectedNode, activePhase)
@@ -144,142 +163,178 @@ export function ArchetypePanel({
 
             {presetArchetypes.length > 0 && (
               <>
-                <div className="pt-2 pb-1 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
-                  Community
-                </div>
-                {presetArchetypes.map((arch) => {
-                  const isSelected =
-                    assignedRef?.name === arch.name &&
-                    assignedRef?.phase === arch.phase;
-                  return (
-                    <label
-                      className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
-                        isSelected
-                          ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
-                          : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
-                      }`}
-                      key={`${arch.name}-${arch.phase}`}
-                    >
-                      <input
-                        checked={isSelected}
-                        className="accent-[#00FF88]"
-                        name={`archetype-${selectedNode.id}-${activePhase}`}
-                        onChange={() => onAssign(selectedNode.id, arch)}
-                        type="radio"
-                      />
-                      <div className="flex flex-col">
-                        <span
-                          className={`font-medium text-[13px] ${
-                            isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
-                          }`}
-                        >
-                          <span className="flex items-center">
-                            {arch.name}
-                            <ProvenanceBadge
-                              provenance={arch.provenance}
-                              source={arch.source}
-                            />
+                <button
+                  className="flex items-center gap-1 pt-2 pb-1"
+                  onClick={() => toggleCollapse("Community")}
+                  type="button"
+                >
+                  {collapsed.has("Community") ? (
+                    <ChevronRight className="size-3.5 text-[#849585]" />
+                  ) : (
+                    <ChevronDown className="size-3.5 text-[#849585]" />
+                  )}
+                  <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                    Community
+                  </span>
+                </button>
+                {!collapsed.has("Community") &&
+                  presetArchetypes.map((arch) => {
+                    const isSelected =
+                      assignedRef?.name === arch.name &&
+                      assignedRef?.phase === arch.phase;
+                    return (
+                      <label
+                        className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
+                          isSelected
+                            ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
+                            : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
+                        }`}
+                        key={`${arch.name}-${arch.phase}`}
+                      >
+                        <input
+                          checked={isSelected}
+                          className="accent-[#00FF88]"
+                          name={`archetype-${selectedNode.id}-${activePhase}`}
+                          onChange={() => onAssign(selectedNode.id, arch)}
+                          type="radio"
+                        />
+                        <div className="flex flex-col">
+                          <span
+                            className={`font-medium text-[13px] ${
+                              isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
+                            }`}
+                          >
+                            <span className="flex items-center">
+                              {arch.name}
+                              <ProvenanceBadge
+                                provenance={arch.provenance}
+                                source={arch.source}
+                              />
+                            </span>
                           </span>
-                        </span>
-                        <span className="text-[#849585]/70 text-[11px]">
-                          {arch.metrics.length} metrics
-                        </span>
-                      </div>
-                    </label>
-                  );
-                })}
+                          <span className="text-[#849585]/70 text-[11px]">
+                            {arch.metrics.length} metrics
+                          </span>
+                        </div>
+                      </label>
+                    );
+                  })}
               </>
             )}
 
             {builtinArchetypes.length > 0 && (
               <>
-                <div className="pt-2 pb-1 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
-                  Default
-                </div>
-                {builtinArchetypes.map((arch) => {
-                  const isSelected =
-                    assignedRef?.name === arch.name &&
-                    assignedRef?.phase === arch.phase;
-                  return (
-                    <label
-                      className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
-                        isSelected
-                          ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
-                          : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
-                      }`}
-                      key={`${arch.name}-${arch.phase}`}
-                    >
-                      <input
-                        checked={isSelected}
-                        className="accent-[#00FF88]"
-                        name={`archetype-${selectedNode.id}-${activePhase}`}
-                        onChange={() => onAssign(selectedNode.id, arch)}
-                        type="radio"
-                      />
-                      <div className="flex flex-col">
-                        <span
-                          className={`font-medium text-[13px] ${
-                            isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
-                          }`}
-                        >
-                          {arch.name}
-                        </span>
-                        <span className="text-[#849585]/70 text-[11px]">
-                          {arch.metrics.length} metrics
-                        </span>
-                      </div>
-                    </label>
-                  );
-                })}
+                <button
+                  className="flex items-center gap-1 pt-2 pb-1"
+                  onClick={() => toggleCollapse("Default")}
+                  type="button"
+                >
+                  {collapsed.has("Default") ? (
+                    <ChevronRight className="size-3.5 text-[#849585]" />
+                  ) : (
+                    <ChevronDown className="size-3.5 text-[#849585]" />
+                  )}
+                  <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                    Default
+                  </span>
+                </button>
+                {!collapsed.has("Default") &&
+                  builtinArchetypes.map((arch) => {
+                    const isSelected =
+                      assignedRef?.name === arch.name &&
+                      assignedRef?.phase === arch.phase;
+                    return (
+                      <label
+                        className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
+                          isSelected
+                            ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
+                            : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
+                        }`}
+                        key={`${arch.name}-${arch.phase}`}
+                      >
+                        <input
+                          checked={isSelected}
+                          className="accent-[#00FF88]"
+                          name={`archetype-${selectedNode.id}-${activePhase}`}
+                          onChange={() => onAssign(selectedNode.id, arch)}
+                          type="radio"
+                        />
+                        <div className="flex flex-col">
+                          <span
+                            className={`font-medium text-[13px] ${
+                              isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
+                            }`}
+                          >
+                            {arch.name}
+                          </span>
+                          <span className="text-[#849585]/70 text-[11px]">
+                            {arch.metrics.length} metrics
+                          </span>
+                        </div>
+                      </label>
+                    );
+                  })}
               </>
             )}
 
             {userArchetypes.length > 0 && (
               <>
-                <div className="pt-2 pb-1 font-bold text-[#849585] text-[10px] uppercase tracking-widest">
-                  Custom
-                </div>
-                {userArchetypes.map((arch) => {
-                  const isSelected =
-                    assignedRef?.name === arch.name &&
-                    assignedRef?.phase === arch.phase;
-                  return (
-                    <label
-                      className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
-                        isSelected
-                          ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
-                          : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
-                      }`}
-                      key={`${arch.name}-${arch.phase}`}
-                    >
-                      <input
-                        checked={isSelected}
-                        className="accent-[#00FF88]"
-                        name={`archetype-${selectedNode.id}-${activePhase}`}
-                        onChange={() => onAssign(selectedNode.id, arch)}
-                        type="radio"
-                      />
-                      <div className="flex flex-col">
-                        <span
-                          className={`font-medium text-[13px] ${
-                            isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
-                          }`}
-                        >
-                          <span className="flex items-center">
-                            {arch.name}
-                            <ProvenanceBadge
-                              provenance={arch.provenance}
-                              source={arch.source}
-                            />
+                <button
+                  className="flex items-center gap-1 pt-2 pb-1"
+                  onClick={() => toggleCollapse("Custom")}
+                  type="button"
+                >
+                  {collapsed.has("Custom") ? (
+                    <ChevronRight className="size-3.5 text-[#849585]" />
+                  ) : (
+                    <ChevronDown className="size-3.5 text-[#849585]" />
+                  )}
+                  <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                    Custom
+                  </span>
+                </button>
+                {!collapsed.has("Custom") &&
+                  userArchetypes.map((arch) => {
+                    const isSelected =
+                      assignedRef?.name === arch.name &&
+                      assignedRef?.phase === arch.phase;
+                    return (
+                      <label
+                        className={`flex cursor-pointer items-center gap-3 rounded p-3 transition-colors ${
+                          isSelected
+                            ? "border border-[#00FF88]/50 bg-[#1A1F1E]"
+                            : "border border-[#242928] bg-transparent hover:bg-[#1A1F1E]"
+                        }`}
+                        key={`${arch.name}-${arch.phase}`}
+                      >
+                        <input
+                          checked={isSelected}
+                          className="accent-[#00FF88]"
+                          name={`archetype-${selectedNode.id}-${activePhase}`}
+                          onChange={() => onAssign(selectedNode.id, arch)}
+                          type="radio"
+                        />
+                        <div className="flex flex-col">
+                          <span
+                            className={`font-medium text-[13px] ${
+                              isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
+                            }`}
+                          >
+                            <span className="flex items-center">
+                              {arch.name}
+                              <ProvenanceBadge
+                                provenance={arch.provenance}
+                                source={arch.source}
+                              />
+                            </span>
                           </span>
-                        </span>
-                        <span className="text-[#849585]/70 text-[11px]">
-                          {arch.metrics.length} metrics
-                        </span>
-                      </div>
-                    </label>
-                  );
-                })}
+                          <span className="text-[#849585]/70 text-[11px]">
+                            {arch.metrics.length} metrics
+                          </span>
+                        </div>
+                      </label>
+                    );
+                  })}
               </>
             )}
           </div>

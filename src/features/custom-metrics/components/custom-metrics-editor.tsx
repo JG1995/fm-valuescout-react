@@ -1,9 +1,17 @@
-import { Copy, RotateCcw, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
+import { useState } from "react";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { loadCollapsed, saveCollapsed } from "@/util";
 import { inputBaseClass } from "../constants";
 import { useCustomMetricsEditor } from "../hooks/use-custom-metrics-editor";
 import { FormulaTextArea } from "./formula-text-area";
@@ -36,6 +44,23 @@ export function CustomMetricsEditor() {
     setFormula,
   } = useCustomMetricsEditor();
 
+  const [collapsed, setCollapsed] = useState<Set<string>>(() =>
+    loadCollapsed("custom-metrics")
+  );
+
+  function toggleCollapse(cat: string) {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) {
+        next.delete(cat);
+      } else {
+        next.add(cat);
+      }
+      saveCollapsed("custom-metrics", next);
+      return next;
+    });
+  }
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -54,7 +79,7 @@ export function CustomMetricsEditor() {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="w-72 shrink-0 border-[#242928] border-r p-4">
+        <aside className="w-[22rem] shrink-0 border-[#242928] border-r p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold text-[#849585] text-[10px] uppercase tracking-widest">
               Saved Metrics
@@ -71,9 +96,20 @@ export function CustomMetricsEditor() {
           {presetMetrics.length > 0 && (
             <div className="mb-3">
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
-                  Community
-                </span>
+                <button
+                  className="flex items-center gap-1"
+                  onClick={() => toggleCollapse("Community")}
+                  type="button"
+                >
+                  {collapsed.has("Community") ? (
+                    <ChevronRight className="size-3.5 text-[#849585]" />
+                  ) : (
+                    <ChevronDown className="size-3.5 text-[#849585]" />
+                  )}
+                  <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                    Community
+                  </span>
+                </button>
                 <button
                   className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[#849585] text-[10px] transition-colors hover:text-[#00FF88]"
                   onClick={handleRestorePresets}
@@ -83,91 +119,106 @@ export function CustomMetricsEditor() {
                   <RotateCcw className="size-3" />
                 </button>
               </div>
-              <div className="space-y-0.5">
-                {presetMetrics.map((m) => (
-                  <div className="group flex items-center" key={m.name}>
-                    <button
-                      className={`min-w-0 flex-1 rounded px-3 py-2 text-left text-sm transition-colors ${
-                        activeName === m.name
-                          ? "bg-[#00FF88]/10 text-[#00FF88]"
-                          : "text-[#E1E3E1] hover:bg-[#00FF88]/5"
-                      }`}
-                      onClick={() => handleSelectMetric(m)}
-                      type="button"
-                    >
-                      <span className="flex items-center truncate">
-                        {m.name}
-                        <ProvenanceBadge
-                          provenance={m.provenance}
-                          source={m.source}
-                        />
-                      </span>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="block truncate font-mono text-[#849585] text-[10px]">
+              {!collapsed.has("Community") && (
+                <div className="space-y-0.5">
+                  {presetMetrics.map((m) => (
+                    <div className="group flex items-center" key={m.name}>
+                      <button
+                        className={`min-w-0 flex-1 rounded px-3 py-2 text-left text-sm transition-colors ${
+                          activeName === m.name
+                            ? "bg-[#00FF88]/10 text-[#00FF88]"
+                            : "text-[#E1E3E1] hover:bg-[#00FF88]/5"
+                        }`}
+                        onClick={() => handleSelectMetric(m)}
+                        type="button"
+                      >
+                        <span className="flex items-center">
+                          <span className="truncate">{m.name}</span>
+                          <ProvenanceBadge
+                            provenance={m.provenance}
+                            source={m.source}
+                          />
+                        </span>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="block truncate font-mono text-[#849585] text-[10px]">
+                              {m.formula}
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent className="font-mono text-[11px]">
                             {m.formula}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent className="font-mono text-[11px]">
-                          {m.formula}
-                        </TooltipContent>
-                      </Tooltip>
-                    </button>
-                    <button
-                      className="shrink-0 rounded p-1.5 text-[#849585] opacity-0 transition-all hover:bg-[#FF4D4D]/10 hover:text-[#FF4D4D] group-hover:opacity-100"
-                      onClick={() => handleDelete(m.name)}
-                      title="Remove from my library"
-                      type="button"
-                    >
-                      <Trash2 className="size-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </button>
+                      <button
+                        className="shrink-0 rounded p-1.5 text-[#849585] opacity-0 transition-all hover:bg-[#FF4D4D]/10 hover:text-[#FF4D4D] group-hover:opacity-100"
+                        onClick={() => handleDelete(m.name)}
+                        title="Remove from my library"
+                        type="button"
+                      >
+                        <Trash2 className="size-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
           {userMetrics.length > 0 && (
             <div>
               <div className="mb-1.5">
-                <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
-                  Your Metrics
-                </span>
+                <button
+                  className="flex items-center gap-1"
+                  onClick={() => toggleCollapse("Your Metrics")}
+                  type="button"
+                >
+                  {collapsed.has("Your Metrics") ? (
+                    <ChevronRight className="size-3.5 text-[#849585]" />
+                  ) : (
+                    <ChevronDown className="size-3.5 text-[#849585]" />
+                  )}
+                  <span className="font-bold text-[#849585] text-[10px] uppercase tracking-widest">
+                    Your Metrics
+                  </span>
+                </button>
               </div>
-              <div className="space-y-0.5">
-                {userMetrics.map((m) => (
-                  <div className="group flex items-center" key={m.name}>
-                    <button
-                      className={`min-w-0 flex-1 rounded px-3 py-2 text-left text-sm transition-colors ${
-                        activeName === m.name
-                          ? "bg-[#00FF88]/10 text-[#00FF88]"
-                          : "text-[#E1E3E1] hover:bg-[#00FF88]/5"
-                      }`}
-                      onClick={() => handleSelectMetric(m)}
-                      type="button"
-                    >
-                      <span className="block truncate">{m.name}</span>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="block truncate font-mono text-[#849585] text-[10px]">
+              {!collapsed.has("Your Metrics") && (
+                <div className="space-y-0.5">
+                  {userMetrics.map((m) => (
+                    <div className="group flex items-center" key={m.name}>
+                      <button
+                        className={`min-w-0 flex-1 rounded px-3 py-2 text-left text-sm transition-colors ${
+                          activeName === m.name
+                            ? "bg-[#00FF88]/10 text-[#00FF88]"
+                            : "text-[#E1E3E1] hover:bg-[#00FF88]/5"
+                        }`}
+                        onClick={() => handleSelectMetric(m)}
+                        type="button"
+                      >
+                        <span className="block truncate">{m.name}</span>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="block truncate font-mono text-[#849585] text-[10px]">
+                              {m.formula}
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent className="font-mono text-[11px]">
                             {m.formula}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent className="font-mono text-[11px]">
-                          {m.formula}
-                        </TooltipContent>
-                      </Tooltip>
-                    </button>
-                    <button
-                      className="shrink-0 rounded p-1.5 text-[#849585] opacity-0 transition-all hover:bg-[#FF4D4D]/10 hover:text-[#FF4D4D] group-hover:opacity-100"
-                      onClick={() => handleDelete(m.name)}
-                      type="button"
-                    >
-                      <Trash2 className="size-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </button>
+                      <button
+                        className="shrink-0 rounded p-1.5 text-[#849585] opacity-0 transition-all hover:bg-[#FF4D4D]/10 hover:text-[#FF4D4D] group-hover:opacity-100"
+                        onClick={() => handleDelete(m.name)}
+                        type="button"
+                      >
+                        <Trash2 className="size-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
