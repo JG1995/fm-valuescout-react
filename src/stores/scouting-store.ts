@@ -18,19 +18,12 @@ interface ScoutingState {
   isViewModified: boolean;
 
   loadSavedViews: () => void;
-  loadView: (
-    view: ScoutingView,
-    ip: ArchetypeOption | null,
-    op: ArchetypeOption | null
-  ) => void;
+  loadView: (view: ScoutingView) => void;
   oopPositions: string[];
   positionMatchMode: "any" | "all";
   renameView: (id: string, newName: string) => void;
   resetView: () => void;
-  restoreLastState: (
-    ipOptions: ArchetypeOption[],
-    opOptions: ArchetypeOption[]
-  ) => void;
+  restoreLastState: () => void;
   saveView: (name: string) => void;
   selectedIP: ArchetypeOption | null;
   selectedOP: ArchetypeOption | null;
@@ -158,10 +151,6 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
       ipPositions: state.ipPositions,
       oopPositions: state.oopPositions,
       positionMatchMode: state.positionMatchMode,
-      selectedIPName: state.selectedIP?.name ?? null,
-      selectedIPPhase: state.selectedIP?.phase ?? null,
-      selectedOPName: state.selectedOP?.name ?? null,
-      selectedOPPhase: state.selectedOP?.phase ?? null,
       weight: state.weight,
       sorting: state.sorting,
     };
@@ -174,10 +163,10 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
     set({ views: updated, activeViewId: id, isViewModified: false });
   },
 
-  loadView: (view, ip, op) => {
+  loadView: (view) => {
     set({
-      selectedIP: ip,
-      selectedOP: op,
+      selectedIP: null,
+      selectedOP: null,
       displayColumns: view.displayColumns,
       comparisonPool: view.comparisonPool,
       ipPositions: view.ipPositions ?? [],
@@ -214,7 +203,7 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
     set({ activeViewId: null, isViewModified: false });
   },
 
-  restoreLastState: (ipOptions, opOptions) => {
+  restoreLastState: () => {
     const state = get();
     if (state._lastStateRestored) {
       return;
@@ -226,23 +215,9 @@ export const useScoutingStore = create<ScoutingState>((set, get) => ({
       return;
     }
 
-    const allOptions = [...ipOptions, ...opOptions];
-    const ip =
-      allOptions.find(
-        (a) =>
-          a.name === lastState.selectedIPName &&
-          a.phase === lastState.selectedIPPhase
-      ) ?? null;
-    const op =
-      allOptions.find(
-        (a) =>
-          a.name === lastState.selectedOPName &&
-          a.phase === lastState.selectedOPPhase
-      ) ?? null;
-
     set({
-      selectedIP: ip,
-      selectedOP: op,
+      selectedIP: null,
+      selectedOP: null,
       displayColumns: lastState.displayColumns,
       comparisonPool: lastState.comparisonPool,
       ipPositions: lastState.ipPositions ?? [],
@@ -270,8 +245,6 @@ useScoutingStore.subscribe((state, prevState) => {
     "ipPositions",
     "oopPositions",
     "positionMatchMode",
-    "selectedIP",
-    "selectedOP",
   ];
 
   if (!tracked.some((key) => state[key] !== prevState[key])) {
@@ -289,10 +262,6 @@ useScoutingStore.subscribe((state, prevState) => {
       ipPositions: s.ipPositions,
       oopPositions: s.oopPositions,
       positionMatchMode: s.positionMatchMode,
-      selectedIPName: s.selectedIP?.name ?? null,
-      selectedIPPhase: s.selectedIP?.phase ?? null,
-      selectedOPName: s.selectedOP?.name ?? null,
-      selectedOPPhase: s.selectedOP?.phase ?? null,
       weight: s.weight,
       sorting: s.sorting,
     });

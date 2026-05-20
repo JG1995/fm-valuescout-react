@@ -131,7 +131,7 @@ export function useSquadHub() {
         navigate("/transfers");
         return;
       }
-      restoreLastState(ipOptions, opOptions);
+      restoreLastState();
       const allOptions = [...ipOptions, ...opOptions];
       const ip =
         arch.ipArch && arch.ipPhase

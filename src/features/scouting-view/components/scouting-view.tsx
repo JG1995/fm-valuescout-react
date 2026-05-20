@@ -13,12 +13,7 @@ import { useScoutingStore } from "@/stores/scouting-store";
 import type { ScoutingView as ScoutingViewType } from "@/types/scouting-view";
 
 export default function ScoutingView() {
-  const {
-    archetypes,
-    ipOptions,
-    opOptions,
-    status: archetypeStatus,
-  } = useArchetypes();
+  const { archetypes, ipOptions, status: archetypeStatus } = useArchetypes();
   const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
   const [archetypePickerOpen, setArchetypePickerOpen] = useState(false);
   const [pickerStep, setPickerStep] = useState<1 | 2>(1);
@@ -77,25 +72,14 @@ export default function ScoutingView() {
   }, [loadSavedViews]);
 
   useEffect(() => {
-    restoreLastState(ipOptions, opOptions);
-  }, [ipOptions, opOptions, restoreLastState]);
+    restoreLastState();
+  }, [restoreLastState]);
 
   const handleLoadView = useCallback(
     (view: ScoutingViewType) => {
-      const allOptions = [...ipOptions, ...opOptions];
-      const ip =
-        allOptions.find(
-          (a) =>
-            a.name === view.selectedIPName && a.phase === view.selectedIPPhase
-        ) ?? null;
-      const op =
-        allOptions.find(
-          (a) =>
-            a.name === view.selectedOPName && a.phase === view.selectedOPPhase
-        ) ?? null;
-      loadView(view, ip, op);
+      loadView(view);
     },
-    [ipOptions, opOptions, loadView]
+    [loadView]
   );
 
   const disabled = archetypeStatus === "loading" || ipOptions.length === 0;
