@@ -1,13 +1,10 @@
 import type { TacticalFitResult } from "@/lib/types";
+import { formatPosition } from "@/util";
 
 interface TacticalFitGaugeProps {
   fit: TacticalFitResult | null;
   loading: boolean;
   reason: string | null;
-}
-
-function formatPos(pos: string): string {
-  return pos.replace("_", " ");
 }
 
 function ringColor(score: number | null): string {
@@ -41,9 +38,9 @@ function positionDisplay(fit: TacticalFitResult | null): string | null {
     return null;
   }
   if (fit.position !== fit.op_position) {
-    return `${formatPos(fit.position)}/${formatPos(fit.op_position)}`;
+    return `${formatPosition(fit.position)}/${formatPosition(fit.op_position)}`;
   }
-  return formatPos(fit.position);
+  return formatPosition(fit.position);
 }
 
 export function TacticalFitGauge({

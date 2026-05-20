@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import type { Archetype } from "@/lib/types";
-import { loadCollapsed, saveCollapsed } from "@/util";
+import { formatPositions, loadCollapsed, saveCollapsed } from "@/util";
 
 export interface ArchetypeListProps {
   activeKey: string | null;
@@ -134,7 +134,8 @@ export function ArchetypeList({
                       />
                     </div>
                     <div className="mt-0.5 truncate text-[#849585] text-[11px]">
-                      {formatPhase(a.phase)} &middot; {a.positions.join(", ")}
+                      {formatPhase(a.phase)} &middot;{" "}
+                      {formatPositions(a.positions)}
                     </div>
                   </button>
                 );
@@ -193,7 +194,7 @@ export function ArchetypeList({
                   />
                 </div>
                 <div className="mt-0.5 truncate text-[#849585] text-[11px]">
-                  {formatPhase(a.phase)} &middot; {a.positions.join(", ")}
+                  {formatPhase(a.phase)} &middot; {formatPositions(a.positions)}
                 </div>
               </button>
             );

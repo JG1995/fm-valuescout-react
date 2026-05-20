@@ -5,9 +5,7 @@ interface ArchetypeIndicatorProps {
   positions: string[];
 }
 
-function formatPos(pos: string): string {
-  return pos.replace("_", " ");
-}
+import { formatPositions } from "@/util";
 
 export function ArchetypeIndicator({
   phaseLabel,
@@ -16,8 +14,7 @@ export function ArchetypeIndicator({
   onClick,
 }: ArchetypeIndicatorProps) {
   const isIP = phaseLabel === "IP";
-  const posLabel =
-    positions.length > 0 ? positions.map(formatPos).join(", ") : "—";
+  const posLabel = positions.length > 0 ? formatPositions(positions) : "—";
 
   const textColor = isIP ? "text-[#00FF88]" : "text-[#8B9FFF]";
   const borderColor = isIP ? "border-[#00FF88]/25" : "border-[#8B9FFF]/25";
