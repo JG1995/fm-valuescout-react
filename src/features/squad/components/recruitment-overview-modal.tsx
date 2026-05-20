@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useCallback, useEffect } from "react";
 import type { RecruitmentGap } from "@/lib/types";
+import { formatPosition } from "@/util";
 import { RecruitmentGapCard } from "./recruitment-gap-card";
 
 interface RecruitmentOverviewModalProps {
@@ -108,7 +109,7 @@ export function RecruitmentOverviewModal({
                       className="rounded border border-[#242928] bg-[#191c1b] px-3 py-1.5 font-bold text-[#849585] text-[11px] uppercase tracking-widest"
                       key={pos}
                     >
-                      {pos}
+                      {formatPosition(pos)}
                     </span>
                   ))}
                 </div>

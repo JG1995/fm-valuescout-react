@@ -1,4 +1,5 @@
 import type { FormationNode, NodePicks } from "@/lib/types";
+import { formatPosition } from "@/util";
 import { surname } from "../utils/lineup-picks";
 
 interface PitchMapProps {
@@ -70,7 +71,7 @@ export function PitchMap({
                 isActive ? "text-[#00FF88]" : "text-[#849585]"
               }`}
             >
-              {node.in_possession.resolved_position}
+              {formatPosition(node.in_possession.resolved_position)}
             </span>
             {picks?.first && (
               <span className="mt-0.5 max-w-[112px] truncate font-medium text-[#00FF88] text-[11px]">

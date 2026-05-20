@@ -6,6 +6,7 @@ import {
   Target,
 } from "lucide-react";
 import { useNavigate } from "react-router";
+import { formatPosition } from "@/util";
 import { useSquadLineup } from "../hooks/use-squad-lineup";
 
 export function SquadLineupPage() {
@@ -112,11 +113,11 @@ export function SquadLineupPage() {
                   >
                     <td className="px-4 py-3">
                       <span className="font-medium text-[#E1E3E1] text-sm">
-                        {a.position_ip}
+                        {formatPosition(a.position_ip)}
                       </span>
                       {a.position_ip !== a.position_op && (
                         <span className="ml-1 text-[#849585] text-xs">
-                          / {a.position_op}
+                          / {formatPosition(a.position_op)}
                         </span>
                       )}
                     </td>

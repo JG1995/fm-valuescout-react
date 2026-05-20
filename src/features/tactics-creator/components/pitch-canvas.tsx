@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import type { FormationNode } from "@/lib/types";
+import { formatPosition } from "@/util";
 import type { TacticalPhase } from "../hooks/use-tactics-editor";
 import { resolveZone } from "../utils/zone-map";
 import { PlayerNode } from "./player-node";
@@ -185,8 +186,10 @@ export function PitchCanvas({
                       }}
                     >
                       {activePhase === "In-Possession"
-                        ? node.out_of_possession.resolved_position
-                        : node.in_possession.resolved_position}
+                        ? formatPosition(
+                            node.out_of_possession.resolved_position
+                          )
+                        : formatPosition(node.in_possession.resolved_position)}
                     </span>
                   </>
                 )}

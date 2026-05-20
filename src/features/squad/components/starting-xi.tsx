@@ -1,5 +1,6 @@
 import { ArrowLeft, Loader2, Save, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router";
+import { formatPosition } from "@/util";
 import { useStartingXi } from "../hooks/use-starting-xi";
 import { OptimizerWarningModal } from "./optimizer-warning-modal";
 import { PitchMap } from "./pitch-map";
@@ -52,7 +53,7 @@ export function StartingXIPage() {
   }
 
   const positionLabel = selectedNode
-    ? selectedNode.in_possession.resolved_position
+    ? formatPosition(selectedNode.in_possession.resolved_position)
     : "";
 
   return (

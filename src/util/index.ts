@@ -1,6 +1,10 @@
 export { blendScores } from "./blending";
 export { loadCollapsed, saveCollapsed } from "./collapse-persistence";
-export { formatPosition, formatPositions } from "./format-positions";
+export {
+  formatPosition,
+  formatPositions,
+  formatPositionsString,
+} from "./format-positions";
 export {
   formatApps,
   formatMetricValue,

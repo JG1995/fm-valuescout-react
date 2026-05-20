@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Archetype, FormationNode } from "@/lib/types";
-import { loadCollapsed, saveCollapsed } from "@/util";
+import { formatPosition, loadCollapsed, saveCollapsed } from "@/util";
 import type { TacticalPhase } from "../hooks/use-tactics-editor";
 
 interface ArchetypePanelProps {
@@ -117,7 +117,7 @@ export function ArchetypePanel({
             }`}
           />
           <h3 className="font-medium text-[#E1E3E1] text-[13px]">
-            {resolvedPosition} Configuration
+            {formatPosition(resolvedPosition)} Configuration
           </h3>
         </div>
         {warning && (

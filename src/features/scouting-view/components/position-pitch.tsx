@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { formatPosition } from "@/util";
 
 const POSITION_NODES: { pos: string; x: number; y: number }[] = [
   { pos: "GK", x: 50, y: 93 },
@@ -21,10 +22,6 @@ interface PositionPitchProps {
   disabled?: boolean;
   onTogglePosition: (pos: string) => void;
   selectedPositions: string[];
-}
-
-function formatPos(pos: string): string {
-  return pos.replace("_", " ");
 }
 
 export function PositionPitch({
@@ -73,7 +70,7 @@ export function PositionPitch({
                     isSelected ? "text-[#00FF88]" : "text-[#849585]"
                   } ${disabled ? "opacity-50" : ""}`}
                 >
-                  {formatPos(pos)}
+                  {formatPosition(pos)}
                 </span>
               </button>
             );

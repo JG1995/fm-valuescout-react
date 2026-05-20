@@ -121,11 +121,18 @@ function assembleOutput(groups: string[], sideless: string[]): string[] {
 }
 
 export function formatPosition(pos: string): string {
-  const [role, side] = parseToken(pos);
-  if (!side || SIDELESS_ROLES.has(role)) {
-    return role;
+  return pos.replace("_", "");
+}
+
+export function formatPositionsString(str: string): string {
+  if (!str) {
+    return str;
   }
-  return `${role} (${side})`;
+  return str
+    .split(", ")
+    .map((t) => t.trim())
+    .map(formatPosition)
+    .join(", ");
 }
 
 export function formatPositions(positions: string[]): string {

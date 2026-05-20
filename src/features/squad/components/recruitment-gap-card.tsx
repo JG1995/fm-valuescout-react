@@ -1,6 +1,7 @@
 import { ArrowRight, User } from "lucide-react";
 import { useNavigate } from "react-router";
 import type { PlayerPick, RecGapPlayer, RecruitmentGap } from "@/lib/types";
+import { formatPosition } from "@/util";
 
 function SquadPlayerCard({ player }: { player: PlayerPick }) {
   const navigate = useNavigate();
@@ -79,7 +80,7 @@ export function RecruitmentGapCard({
           <span
             className={`rounded px-2 py-0.5 font-bold text-[11px] uppercase tracking-widest ${gap.priority_class}`}
           >
-            {gap.position}
+            {formatPosition(gap.position)}
           </span>
           <span className="font-medium text-[#E1E3E1] text-[13px]">
             {gap.priority}

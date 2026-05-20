@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Archetype } from "@/lib/types";
 import type { ArchetypeOption } from "@/types/scouting";
+import { formatPosition } from "@/util";
 import { PositionPitch } from "./position-pitch";
 
 interface ArchetypePickerModalProps {
@@ -407,7 +408,7 @@ export function ArchetypePickerModal({
                 </span>
                 {activePositions.length > 0 && (
                   <span className="text-[#849585] text-[10px]">
-                    — {activePositions.join(", ")}
+                    — {activePositions.map(formatPosition).join(", ")}
                   </span>
                 )}
               </div>

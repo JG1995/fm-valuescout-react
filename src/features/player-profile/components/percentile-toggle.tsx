@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { formatPosition } from "@/util";
 
 interface PercentileToggleProps {
   mode: "all" | "position";
@@ -28,7 +29,7 @@ export function PercentileToggle({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const currentLabel = selectedPosition ?? positions[0] ?? "";
+  const currentLabel = formatPosition(selectedPosition ?? positions[0] ?? "");
 
   return (
     <div className="flex items-center gap-4 text-sm">
@@ -78,7 +79,7 @@ export function PercentileToggle({
                 }}
                 type="button"
               >
-                {pos}
+                {formatPosition(pos)}
               </button>
             ))}
           </div>

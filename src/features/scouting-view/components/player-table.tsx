@@ -32,6 +32,7 @@ import { ScoreBadge } from "@/features/scouting-view/components/score-badge";
 import { nationToFlagClass } from "@/lib/nations";
 import type { PlayerRow } from "@/lib/types";
 import { useScoutingStore } from "@/stores/scouting-store";
+import { formatPositionsString } from "@/util";
 import {
   formatApps,
   formatMetricValue,
@@ -169,10 +170,12 @@ export default function PlayerTable({
             <Tooltip delayDuration={700}>
               <TooltipTrigger asChild>
                 <span className="rounded border border-[#242928] bg-[#282b29] px-2 py-0.5 font-bold text-[#B9CBB9] text-[11px] leading-none">
-                  {pos}
+                  {formatPositionsString(pos)}
                 </span>
               </TooltipTrigger>
-              <TooltipContent side="top">{pos}</TooltipContent>
+              <TooltipContent side="top">
+                {formatPositionsString(pos)}
+              </TooltipContent>
             </Tooltip>
           );
         },

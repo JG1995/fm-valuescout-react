@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import type { ArchetypeRef, FormationNode } from "@/lib/types";
+import { formatPosition } from "@/util";
 import { useNodeDrag } from "../hooks/use-node-drag";
 import type { TacticalPhase } from "../hooks/use-tactics-editor";
 
@@ -93,7 +94,7 @@ export function PlayerNode({
 
   return (
     <button
-      aria-label={`Player node at ${phaseData.resolved_position}`}
+      aria-label={`Player node at ${formatPosition(phaseData.resolved_position)}`}
       className={`absolute flex h-10 w-10 cursor-grab items-center justify-center rounded-full border-2 transition-colors active:cursor-grabbing ${borderClass(isSelected, hasWarning)}`}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
@@ -109,7 +110,7 @@ export function PlayerNode({
       type="button"
     >
       <span className="select-none font-bold text-[#E1E3E1] text-[11px]">
-        {phaseData.resolved_position}
+        {formatPosition(phaseData.resolved_position)}
       </span>
 
       {assignedArchetype && (
@@ -119,7 +120,7 @@ export function PlayerNode({
           }`}
           title={
             hasWarning
-              ? `Warning: ${assignedArchetype.name} not valid for ${phaseData.resolved_position}`
+              ? `Warning: ${assignedArchetype.name} not valid for ${formatPosition(phaseData.resolved_position)}`
               : assignedArchetype.name
           }
         />

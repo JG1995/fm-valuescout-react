@@ -3,6 +3,7 @@ import { RadarChartPanel } from "@/features/player-profile/components/radar-char
 import { TacticalFitGauge } from "@/features/player-profile/components/tactical-fit-gauge";
 import { nationToFlagClass } from "@/lib/nations";
 import type { PlayerProfile, TacticalFitData } from "@/lib/types";
+import { formatPositionsString } from "@/util";
 import { formatApps, formatValue } from "@/util/formatting";
 
 function footednessLabel(left: string, right: string): string {
@@ -75,7 +76,7 @@ export function ProfileHeader({
 
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="rounded border border-[#242928] bg-[#282b29] px-2 py-0.5 font-bold text-[#B9CBB9] text-xs">
-            {profile.positions}
+            {formatPositionsString(profile.positions)}
           </span>
           {(profile.current_ability != null ||
             profile.potential_ability != null) && (
