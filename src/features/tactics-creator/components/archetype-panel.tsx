@@ -97,7 +97,7 @@ export function ArchetypePanel({
 
   if (!selectedNode) {
     return (
-      <aside className="flex w-80 flex-shrink-0 flex-col overflow-hidden rounded-lg border border-[#242928] bg-[#111413]">
+      <aside className="flex w-[22rem] flex-shrink-0 flex-col overflow-hidden rounded-lg border border-[#242928] bg-[#111413]">
         <div className="flex flex-1 items-center justify-center p-6">
           <p className="text-center text-[#849585] text-[13px]">
             Select a player node on the pitch to assign an archetype.
@@ -198,7 +198,7 @@ export function ArchetypePanel({
                           onChange={() => onAssign(selectedNode.id, arch)}
                           type="radio"
                         />
-                        <div className="flex flex-col">
+                        <div className="flex min-w-0 flex-col">
                           <span
                             className={`font-medium text-[13px] ${
                               isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
@@ -261,7 +261,7 @@ export function ArchetypePanel({
                           onChange={() => onAssign(selectedNode.id, arch)}
                           type="radio"
                         />
-                        <div className="flex flex-col">
+                        <div className="flex min-w-0 flex-col">
                           <span
                             className={`font-medium text-[13px] ${
                               isSelected ? "text-[#E1E3E1]" : "text-[#849585]"
@@ -316,7 +316,7 @@ export function ArchetypePanel({
                           onChange={() => onAssign(selectedNode.id, arch)}
                           type="radio"
                         />
-                        <div className="flex flex-col">
+                        <div className="flex min-w-0 flex-col">
                           <span
                             className={`font-medium text-[13px] ${
                               isSelected ? "text-[#E1E3E1]" : "text-[#849585]"

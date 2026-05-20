@@ -75,14 +75,18 @@ export function ArchetypeList({
 
   return (
     <div className="flex h-full flex-col">
-      <button
-        className="mb-4 flex w-full items-center gap-2 rounded-md border border-[#242928] bg-[#1A1F1E] px-3 py-2.5 font-semibold text-[#00FF88] text-sm transition-colors hover:bg-[#242928]"
-        onClick={onNew}
-        type="button"
-      >
-        <Plus className="size-4" />
-        New Archetype
-      </button>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-semibold text-[#849585] text-[10px] uppercase tracking-widest">
+          Archetypes
+        </h2>
+        <button
+          className="rounded-md bg-[#00FF88] px-2 py-2 font-bold text-[10px] text-black uppercase tracking-widest transition-opacity hover:opacity-90"
+          onClick={onNew}
+          type="button"
+        >
+          <Plus className="size-3" />
+        </button>
+      </div>
 
       {presets.length > 0 && (
         <div className="mb-3">

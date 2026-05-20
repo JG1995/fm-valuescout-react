@@ -2,6 +2,7 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
+  Plus,
   RotateCcw,
   Trash2,
 } from "lucide-react";
@@ -85,11 +86,11 @@ export function CustomMetricsEditor() {
               Saved Metrics
             </h2>
             <button
-              className="rounded-md bg-[#00FF88] px-3 py-1 font-bold text-[10px] text-black uppercase tracking-widest transition-opacity hover:opacity-90"
+              className="rounded-md bg-[#00FF88] px-2 py-2 font-bold text-[10px] text-black uppercase tracking-widest transition-opacity hover:opacity-90"
               onClick={handleNew}
               type="button"
             >
-              New
+              <Plus className="size-3" />
             </button>
           </div>
 

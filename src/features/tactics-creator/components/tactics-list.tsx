@@ -21,18 +21,17 @@ export function TacticsList({
   onDelete,
 }: TacticsListProps) {
   return (
-    <aside className="flex w-80 flex-shrink-0 flex-col overflow-hidden rounded-lg border border-[#242928] bg-[#111413]">
-      <div className="flex items-center justify-between border-[#242928] border-b bg-[#1A1F1E] px-4 py-3">
-        <h3 className="font-bold text-[#849585] text-[11px] uppercase tracking-widest">
+    <aside className="flex w-[22rem] flex-shrink-0 flex-col overflow-hidden rounded-lg border border-[#242928] bg-[#111413]">
+      <div className="mb-3 flex items-center justify-between p-4 pb-0">
+        <h2 className="font-semibold text-[#849585] text-[10px] uppercase tracking-widest">
           Saved Tactics
-        </h3>
+        </h2>
         <button
-          aria-label="Create new tactic"
-          className="text-[#00FF88] transition-colors hover:text-white"
+          className="rounded-md bg-[#00FF88] px-2 py-2 font-bold text-[10px] text-black uppercase tracking-widest transition-opacity hover:opacity-90"
           onClick={onCreateNew}
           type="button"
         >
-          <Plus size={16} />
+          <Plus className="size-3" />
         </button>
       </div>
 
