@@ -80,6 +80,7 @@ export type PositionLabel = (typeof ALL_POSITIONS)[number];
 export function useTacticsEditor() {
   const [tactics, setTactics] = useState<Tactic[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [editingTactic, setEditingTactic] = useState<Tactic | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -87,13 +88,16 @@ export function useTacticsEditor() {
   const [activePhase, setActivePhase] =
     useState<TacticalPhase>("In-Possession");
 
+  const clearError = useCallback(() => setError(null), []);
+
   const loadTactics = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const list = await getTactics();
       setTactics(list);
     } catch (e) {
-      console.error("Failed to load tactics:", e);
+      setError(`Failed to load tactics: ${String(e)}`);
     } finally {
       setLoading(false);
     }
@@ -132,7 +136,7 @@ export function useTacticsEditor() {
       setIsDirty(false);
       await loadTactics();
     } catch (e) {
-      console.error("Failed to save tactic:", e);
+      setError(`Failed to save tactic: ${String(e)}`);
     }
   }, [editingTactic, loadTactics]);
 
@@ -147,7 +151,7 @@ export function useTacticsEditor() {
         }
         await loadTactics();
       } catch (e) {
-        console.error("Failed to delete tactic:", e);
+        setError(`Failed to delete tactic: ${String(e)}`);
       }
     },
     [editingTactic, loadTactics]
@@ -284,7 +288,9 @@ export function useTacticsEditor() {
           setNodeArchetypes(archs);
         }
       })
-      .catch(console.error);
+      .catch((e) => {
+        setError(`Failed to load archetypes: ${String(e)}`);
+      });
     return () => {
       cancelled = true;
     };
@@ -309,6 +315,8 @@ export function useTacticsEditor() {
   return {
     tactics,
     loading,
+    error,
+    clearError,
     editingTactic,
     isDirty,
     selectedNodeId,

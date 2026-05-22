@@ -29,9 +29,9 @@ export function useTacticalFit(
           setLoading(false);
         }
       })
-      .catch(() => {
+      .catch((e) => {
         if (!cancelled) {
-          setData({ fit: null, reason: "error" });
+          setData({ fit: null, reason: `Error: ${String(e)}` });
           setLoading(false);
         }
       });

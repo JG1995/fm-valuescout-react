@@ -3,18 +3,23 @@ import { getAvailableMetrics } from "@/lib/tauri";
 
 export function useAvailableMetrics() {
   const [availableMetrics, setAvailableMetrics] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchMetrics = useCallback(async () => {
-    const am = await getAvailableMetrics();
-    setAvailableMetrics(am);
-    return am;
+    try {
+      const am = await getAvailableMetrics();
+      setAvailableMetrics(am);
+      setError(null);
+      return am;
+    } catch (e) {
+      setError(`Failed to load available metrics: ${String(e)}`);
+      return [];
+    }
   }, []);
 
   useEffect(() => {
-    fetchMetrics().catch(() => {
-      /* metrics unavailable */
-    });
+    fetchMetrics();
   }, [fetchMetrics]);
 
-  return { availableMetrics, fetchMetrics };
+  return { availableMetrics, error, fetchMetrics };
 }
