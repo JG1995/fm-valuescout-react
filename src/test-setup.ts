@@ -1,1 +1,1 @@
-import "@testing-library/jest-dom/vitest";
+// Vitest global setup — add project-wide test utilities here as needed.
