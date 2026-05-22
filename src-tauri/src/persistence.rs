@@ -1,4 +1,7 @@
+use arrow::ipc::reader::StreamReader;
+use arrow::record_batch::RecordBatch;
 use serde::{de::DeserializeOwned, Serialize};
+use std::io::Cursor;
 use std::path::PathBuf;
 use tauri::Manager;
 
@@ -41,6 +44,33 @@ pub fn delete_file(path: &PathBuf) -> Result<(), String> {
         std::fs::remove_file(path).map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+pub fn save_record_batch(path: &PathBuf, batch: &RecordBatch) -> Result<(), String> {
+    let bytes = crate::data::arrow::serialize_ipc(batch).map_err(|e| e.to_string())?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("Failed to create dir: {e}"))?;
+    }
+    std::fs::write(path, bytes).map_err(|e| format!("Write error: {e}"))
+}
+
+pub fn load_record_batch(path: &PathBuf) -> Result<Option<RecordBatch>, String> {
+    if !path.exists() {
+        return Ok(None);
+    }
+    let bytes = std::fs::read(path).map_err(|e| format!("Read error: {e}"))?;
+    match StreamReader::try_new(Cursor::new(bytes), None) {
+        Ok(reader) => {
+            let batches: Vec<RecordBatch> = reader
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|e| format!("Arrow deserialization error: {e}"))?;
+            Ok(batches.into_iter().next())
+        }
+        Err(_) => {
+            let _ = std::fs::remove_file(path);
+            Ok(None)
+        }
+    }
 }
 
 #[cfg(test)]
@@ -232,5 +262,53 @@ mod tests {
         save_json(&path, &[] as &[Item]).unwrap();
         let loaded: Vec<Item> = load_json(&path);
         assert!(loaded.is_empty());
+    }
+
+    // ── save_record_batch / load_record_batch ─────────────────────────────
+
+    #[test]
+    fn save_and_load_record_batch_roundtrip() {
+        use arrow::array::{Float64Array, Int64Array};
+        use arrow::datatypes::{DataType, Field, Schema};
+        use std::sync::Arc;
+
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("uid", DataType::Int64, false),
+            Field::new("value", DataType::Float64, true),
+        ]));
+        let batch = RecordBatch::try_new(
+            schema,
+            vec![
+                Arc::new(Int64Array::from(vec![1, 2, 3])),
+                Arc::new(Float64Array::from(vec![Some(10.0), None, Some(30.0)])),
+            ],
+        )
+        .unwrap();
+
+        let tmp = TempDir::new("persistence_arrow_rt");
+        let path = tmp.join("data.arrow");
+        save_record_batch(&path, &batch).unwrap();
+
+        let loaded = load_record_batch(&path).unwrap().unwrap();
+        assert_eq!(loaded.num_rows(), 3);
+        assert_eq!(loaded.num_columns(), 2);
+    }
+
+    #[test]
+    fn load_record_batch_nonexistent_returns_none() {
+        let tmp = TempDir::new("persistence_arrow_noexist");
+        let path = tmp.join("missing.arrow");
+        let result = load_record_batch(&path).unwrap();
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn load_record_batch_corrupt_file_returns_none() {
+        let tmp = TempDir::new("persistence_arrow_corrupt");
+        let path = tmp.join("bad.arrow");
+        fs::write(&path, b"not arrow data").unwrap();
+        let result = load_record_batch(&path).unwrap();
+        assert!(result.is_none());
+        assert!(!path.exists(), "corrupt file should be deleted");
     }
 }

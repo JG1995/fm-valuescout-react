@@ -3,11 +3,15 @@
 
 use tauri::Manager;
 
+use fm_valuescout::analysis::percentile::{compute_percentiles, compute_percentiles_by_position, DEFAULT_INVERT_COLUMNS};
+use fm_valuescout::analysis::scoring::compute_all_archetype_scores;
 use fm_valuescout::archetype::persistence as custom_archetypes;
 use fm_valuescout::metric::model as custom_metrics;
+use fm_valuescout::metric::model::compute_derived_metrics;
 use fm_valuescout::archetype::persistence as preset_archetypes;
 use fm_valuescout::metric::persistence as preset_metrics;
-use fm_valuescout::state::AppState;
+use fm_valuescout::persistence;
+use fm_valuescout::state::{AppState, PrecomputedData};
 
 fn main() {
     fm_valuescout::analysis::league::init();
@@ -42,6 +46,42 @@ fn main() {
                 .write()
                 .map_err(|e| format!("State lock error: {e}"))?
                 .extend(preset_metrics);
+
+            let all_archetypes: Vec<_> = app_state.archetypes.read().map_err(|e| format!("State lock error: {e}"))?.clone();
+            let all_metrics: Vec<_> = app_state.custom_metrics.read().map_err(|e| format!("State lock error: {e}"))?.clone();
+
+            if let Ok(data_path) = persistence::app_data_path(&app.handle(), "player_data.arrow") {
+                if let Ok(Some(raw)) = persistence::load_record_batch(&data_path) {
+                    let percentiles_all = compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS);
+                    let percentiles_all = compute_derived_metrics(&percentiles_all, &all_metrics)
+                        .map_err(|e| format!("Startup derived metrics: {e}"))?;
+
+                    let mut percentiles_by_position = compute_percentiles_by_position(&raw, DEFAULT_INVERT_COLUMNS);
+                    let pos_keys: Vec<String> = percentiles_by_position.keys().cloned().collect();
+                    for pos in pos_keys {
+                        if let Some(batch) = percentiles_by_position.remove(&pos) {
+                            let enriched = compute_derived_metrics(&batch, &all_metrics)
+                                .map_err(|e| format!("Startup derived metrics for {pos}: {e}"))?;
+                            percentiles_by_position.insert(pos, enriched);
+                        }
+                    }
+
+                    let archetype_scores = compute_all_archetype_scores(&raw, &percentiles_all, &all_archetypes);
+
+                    let data = PrecomputedData {
+                        raw,
+                        percentiles_all,
+                        percentiles_by_position,
+                        archetype_scores,
+                    };
+
+                    *app_state
+                        .players
+                        .write()
+                        .map_err(|e| format!("State lock error: {e}"))? = Some(std::sync::Arc::new(data));
+                }
+            }
+
             app.manage(app_state);
             Ok(())
         })

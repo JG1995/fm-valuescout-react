@@ -8,6 +8,7 @@ use arrow::record_batch::RecordBatch;
 
 use crate::state::{AppState, PrecomputedData};
 use crate::data::ingest::ingest_csv;
+use crate::persistence;
 use crate::analysis::percentile::{compute_percentiles, compute_percentiles_by_position, DEFAULT_INVERT_COLUMNS};
 use crate::analysis::scoring::compute_all_archetype_scores;
 use crate::metric::model::compute_derived_metrics;
@@ -216,6 +217,9 @@ pub async fn import_csv(
     .await
     .map_err(|e| format!("Import task failed: {e}"))??;
 
+    let raw_path = persistence::app_data_path(&app, "player_data.arrow")?;
+    persistence::save_record_batch(&raw_path, &data.0.raw)?;
+
     *state
         .players
         .write()
@@ -298,6 +302,9 @@ pub async fn recompute_derived(
     })
     .await
     .map_err(|e| format!("Recompute task failed: {e}"))??;
+
+    let raw_path = persistence::app_data_path(&app, "player_data.arrow")?;
+    persistence::save_record_batch(&raw_path, &data.0.raw)?;
 
     *state
         .players
