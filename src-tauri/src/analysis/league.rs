@@ -22,25 +22,24 @@ struct LeagueState {
 static STATE: OnceLock<LeagueState> = OnceLock::new();
 
 pub fn init() {
-    let data: LeagueData =
-        serde_json::from_str(include_str!("../../league_strength.json"))
-            .expect("Failed to parse league_strength.json");
+    STATE.get_or_init(|| {
+        let data: LeagueData =
+            serde_json::from_str(include_str!("../../league_strength.json"))
+                .expect("Failed to parse league_strength.json");
 
-    let mut strength_map = HashMap::new();
-    for (canonical, def) in &data.leagues {
-        strength_map.insert(canonical.clone(), def.strength);
-        for alias in &def.aliases {
-            strength_map.insert(alias.clone(), def.strength);
+        let mut strength_map = HashMap::new();
+        for (canonical, def) in &data.leagues {
+            strength_map.insert(canonical.clone(), def.strength);
+            for alias in &def.aliases {
+                strength_map.insert(alias.clone(), def.strength);
+            }
         }
-    }
 
-    STATE
-        .set(LeagueState {
+        LeagueState {
             strength_map,
             fallback: data.fallback,
-        })
-        .ok()
-        .expect("league_strength already initialized");
+        }
+    });
 }
 
 pub fn multiplier(division: &str) -> f64 {
