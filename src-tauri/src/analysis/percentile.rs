@@ -107,7 +107,11 @@ pub fn compute_percentiles(
 
     let new_schema = Arc::new(Schema::new(new_fields));
     RecordBatch::try_new(new_schema, columns)
-        .expect("percentile batch schema should match columns")
+        .map_err(|e| format!("percentile batch construction failed: {e}"))
+        .unwrap_or_else(|e| {
+            eprintln!("WARNING: {e}");
+            batch.clone()
+        })
 }
 
 /// Filter a batch to rows whose `positions_list` contains a given position token.
@@ -115,7 +119,10 @@ pub fn compute_percentiles(
 /// can pass e.g. `"AM (C)"` or `"AM_C"` interchangeably.
 pub fn filter_by_position(batch: &RecordBatch, position: &str) -> RecordBatch {
     let mask = build_position_mask(batch, position);
-    filter_record_batch(batch, &mask).expect("filter_by_position should succeed")
+    filter_record_batch(batch, &mask).unwrap_or_else(|e| {
+        eprintln!("WARNING: filter_by_position failed: {e}");
+        batch.clone()
+    })
 }
 
 /// Filter a batch to rows whose `positions_list` contains ANY of the given
@@ -145,7 +152,10 @@ pub fn filter_by_positions(batch: &RecordBatch, positions: &[String]) -> RecordB
         }
         b.finish()
     });
-    filter_record_batch(batch, &final_mask).expect("filter_by_positions should succeed")
+    filter_record_batch(batch, &final_mask).unwrap_or_else(|e| {
+        eprintln!("WARNING: filter_by_positions failed: {e}");
+        batch.clone()
+    })
 }
 
 /// Filter to rows whose positions_list contains ALL of the given position
@@ -176,7 +186,10 @@ pub fn filter_by_all_positions(batch: &RecordBatch, positions: &[String]) -> Rec
         }
         b.finish()
     });
-    filter_record_batch(batch, &final_mask).expect("filter_by_all_positions should succeed")
+    filter_record_batch(batch, &final_mask).unwrap_or_else(|e| {
+        eprintln!("WARNING: filter_by_all_positions failed: {e}");
+        batch.clone()
+    })
 }
 
 /// Compute per-position percentiles for every unique position token found in
@@ -222,7 +235,13 @@ pub fn compute_percentiles_by_position(
 
     for token in &unique_positions {
         let mask = build_position_mask(batch, token);
-        let filtered = filter_record_batch(batch, &mask).expect("filter should succeed");
+        let filtered = match filter_record_batch(batch, &mask) {
+            Ok(f) => f,
+            Err(e) => {
+                eprintln!("WARNING: position filter failed for '{token}': {e}");
+                continue;
+            }
+        };
 
         if filtered.num_rows() < 2 {
             continue;

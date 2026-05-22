@@ -66,7 +66,8 @@ fn main() {
                         }
                     }
 
-                    let archetype_scores = compute_all_archetype_scores(&raw, &percentiles_all, &all_archetypes);
+                    let archetype_scores = compute_all_archetype_scores(&raw, &percentiles_all, &all_archetypes)
+                        .map_err(|e| format!("Startup archetype scoring: {e}"))?;
 
                     let data = PrecomputedData {
                         raw,

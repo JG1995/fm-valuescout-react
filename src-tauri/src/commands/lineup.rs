@@ -33,10 +33,14 @@ pub fn optimize_lineup(
         .find(|t| t.id == tactic_id)
         .ok_or_else(|| "Tactic not found".to_string())?;
 
-    let squad_count = data.raw.column(data.raw.schema().index_of("source").unwrap())
+    let src_idx = data.raw.schema().index_of("source")
+        .map_err(|_| "Schema missing 'source' column".to_string())?;
+    let src_arr = data.raw.column(src_idx)
         .as_any()
         .downcast_ref::<arrow::array::Int8Array>()
-        .unwrap()
+        .ok_or("source column is not Int8")?;
+
+    let squad_count = src_arr
         .iter()
         .filter(|v| *v == Some(1))
         .count();

@@ -30,17 +30,16 @@ pub struct SavedLineup {
     pub updated_at: String,
 }
 
-fn lineup_path(app_handle: &AppHandle, tactic_id: &str) -> PathBuf {
+fn lineup_path(app_handle: &AppHandle, tactic_id: &str) -> Result<PathBuf, String> {
     app_handle
         .path()
         .app_data_dir()
-        .expect("app data dir")
-        .join("lineups")
-        .join(format!("{tactic_id}.json"))
+        .map(|p| p.join("lineups").join(format!("{tactic_id}.json")))
+        .map_err(|e| format!("Failed to resolve app data dir: {e}"))
 }
 
 pub fn load(app_handle: &AppHandle, tactic_id: &str) -> Option<SavedLineup> {
-    let path = lineup_path(app_handle, tactic_id);
+    let path = lineup_path(app_handle, tactic_id).ok()?;
     match fs::read_to_string(&path) {
         Ok(contents) => serde_json::from_str(&contents).ok(),
         Err(_) => None,
@@ -48,7 +47,7 @@ pub fn load(app_handle: &AppHandle, tactic_id: &str) -> Option<SavedLineup> {
 }
 
 pub fn save(app_handle: &AppHandle, lineup: &SavedLineup) -> Result<(), String> {
-    let path = lineup_path(app_handle, &lineup.tactic_id);
+    let path = lineup_path(app_handle, &lineup.tactic_id)?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("Failed to create lineups dir: {e}"))?;
     }
@@ -58,7 +57,7 @@ pub fn save(app_handle: &AppHandle, lineup: &SavedLineup) -> Result<(), String> 
 }
 
 pub fn delete(app_handle: &AppHandle, tactic_id: &str) -> Result<(), String> {
-    let path = lineup_path(app_handle, tactic_id);
+    let path = lineup_path(app_handle, tactic_id)?;
     if path.exists() {
         fs::remove_file(&path).map_err(|e| format!("Failed to delete lineup: {e}"))?;
     }

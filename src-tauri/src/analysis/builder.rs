@@ -272,7 +272,7 @@ pub fn build_dual_result_batch(
         (0..num_rows)
             .map(|row| {
                 let uid = filtered_uids.value(row);
-                let &p_row = pct_map.get(&uid).expect("uid in pct_map");
+                let &p_row = pct_map.get(&uid).unwrap_or(&0);
                 compute_quality_score(m, percentiles, p_row)
             })
             .collect()
@@ -283,7 +283,7 @@ pub fn build_dual_result_batch(
         (0..num_rows)
             .map(|row| {
                 let uid = filtered_uids.value(row);
-                let &p_row = pct_map.get(&uid).expect("uid in pct_map");
+                let &p_row = pct_map.get(&uid).unwrap_or(&0);
                 compute_quality_score(m, percentiles, p_row)
             })
             .collect()
@@ -333,7 +333,7 @@ pub fn build_dual_result_batch(
 
     for row in 0..num_rows {
         let uid = filtered_uids.value(row);
-        let &p_row = pct_map.get(&uid).expect("uid in pct_map");
+        let &p_row = pct_map.get(&uid).unwrap_or(&0);
 
         for (i, &pct_idx) in pct_metric_indices.iter().enumerate() {
             pct_builders[i].append_value(ah::read_f64_at(percentiles, pct_idx, p_row));

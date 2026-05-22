@@ -126,7 +126,10 @@ fn read_i64_at(batch: &RecordBatch, col_name: &str, row: usize) -> i64 {
 }
 
 fn read_str_at<'a>(batch: &'a RecordBatch, col_name: &str, row: usize) -> &'a str {
-    let idx = batch.schema().index_of(col_name).unwrap();
+    let idx = match batch.schema().index_of(col_name) {
+        Ok(i) => i,
+        Err(_) => return "",
+    };
     ah::read_str_at(batch, idx, row)
 }
 
@@ -139,7 +142,10 @@ fn read_i8_at(batch: &RecordBatch, col_name: &str, row: usize) -> i8 {
 }
 
 fn read_opt_i64_at(batch: &RecordBatch, col_name: &str, row: usize) -> Option<i64> {
-    let idx = batch.schema().index_of(col_name).unwrap();
+    let idx = match batch.schema().index_of(col_name) {
+        Ok(i) => i,
+        Err(_) => return None,
+    };
     ah::read_opt_i64_at(batch, idx, row)
 }
 

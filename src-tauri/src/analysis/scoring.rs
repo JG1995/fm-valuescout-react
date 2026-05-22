@@ -11,7 +11,7 @@ pub fn compute_all_archetype_scores(
     raw: &RecordBatch,
     percentiles_all: &RecordBatch,
     archetypes: &[Archetype],
-) -> HashMap<ArchetypeKey, RecordBatch> {
+) -> Result<HashMap<ArchetypeKey, RecordBatch>, String> {
     let schema = Arc::new(Schema::new(vec![
         Field::new("uid", DataType::Int64, false),
         Field::new("name", DataType::Utf8, false),
@@ -21,8 +21,8 @@ pub fn compute_all_archetype_scores(
     ]));
 
     let num_rows = raw.num_rows();
-    let uid_idx = raw.schema().index_of("uid").expect("uid column required");
-    let name_idx = raw.schema().index_of("name").expect("name column required");
+    let uid_idx = raw.schema().index_of("uid").map_err(|_| "uid column missing from raw batch".to_string())?;
+    let name_idx = raw.schema().index_of("name").map_err(|_| "name column missing from raw batch".to_string())?;
     let uid_col = raw.column(uid_idx).clone();
     let name_col = raw.column(name_idx).clone();
     let cost_pcts = compute_cost_pct_array(raw);
@@ -65,7 +65,7 @@ pub fn compute_all_archetype_scores(
                     Arc::new(value_builder.finish()),
                 ],
             )
-            .expect("archetype batch should build");
+            .map_err(|e| format!("Failed to build archetype score batch: {e}"))?;
 
             let key: ArchetypeKey = (
                 archetype.name.clone(),
@@ -75,7 +75,7 @@ pub fn compute_all_archetype_scores(
         }
     }
 
-    result
+    Ok(result)
 }
 
 pub fn compute_quality_score(
@@ -105,15 +105,15 @@ pub fn compute_value_score(quality: f64, cost_pct: f64) -> f64 {
 }
 
 pub fn compute_cost_pct_array(batch: &RecordBatch) -> Float64Array {
-    let col_idx = batch
-        .schema()
-        .index_of("transfer_value")
-        .expect("transfer_value column required");
+    let col_idx = match batch.schema().index_of("transfer_value") {
+        Ok(i) => i,
+        Err(_) => return Float64Array::from(vec![0.0; batch.num_rows()]),
+    };
     let col = batch.column(col_idx);
-    let arr = col
-        .as_any()
-        .downcast_ref::<Int64Array>()
-        .expect("Int64Array expected");
+    let arr = match col.as_any().downcast_ref::<Int64Array>() {
+        Some(a) => a,
+        None => return Float64Array::from(vec![0.0; batch.num_rows()]),
+    };
     let num_rows = batch.num_rows();
 
     let mut pool: Vec<f64> = Vec::with_capacity(num_rows);
@@ -152,13 +152,13 @@ fn get_percentile_value(batch: &RecordBatch, metric: &str, row: usize) -> f64 {
         DataType::Float64 => col
             .as_any()
             .downcast_ref::<Float64Array>()
-            .expect("Float64Array expected")
-            .value(row),
+            .map(|arr| arr.value(row))
+            .unwrap_or(0.0),
         DataType::Int32 => col
             .as_any()
             .downcast_ref::<Int32Array>()
-            .expect("Int32Array expected")
-            .value(row) as f64,
+            .map(|arr| arr.value(row) as f64)
+            .unwrap_or(0.0),
         _ => 0.0,
     }
 }
@@ -303,7 +303,7 @@ mod tests {
         let raw = load_batch();
         let pct = load_percentiles();
         let archetypes = load_default_archetypes();
-        let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+        let map = compute_all_archetype_scores(&raw, &pct, &archetypes).unwrap();
 
         for a in &archetypes {
             let key = archetype_key(a);
@@ -319,7 +319,7 @@ mod tests {
         let raw = load_batch();
         let pct = load_percentiles();
         let archetypes = load_default_archetypes();
-        let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+        let map = compute_all_archetype_scores(&raw, &pct, &archetypes).unwrap();
 
         let gk = find_archetype(&archetypes, "Traditional Goalkeeper", "In-Possession");
         let gk_batch = map
@@ -342,7 +342,7 @@ mod tests {
         let raw = load_batch();
         let pct = load_percentiles();
         let archetypes = load_default_archetypes();
-        let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+        let map = compute_all_archetype_scores(&raw, &pct, &archetypes).unwrap();
 
         let centre_forward = find_archetype(&archetypes, "Centre Forward", "In-Possession");
         let batch = map.get(&archetype_key(centre_forward))
@@ -368,7 +368,7 @@ mod tests {
         let raw = load_batch();
         let pct = load_percentiles();
         let archetypes = load_default_archetypes();
-        let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+        let map = compute_all_archetype_scores(&raw, &pct, &archetypes).unwrap();
 
         let traditional_gk = find_archetype(&archetypes, "Traditional Goalkeeper", "Out-of-Possession");
         let batch = map.get(&archetype_key(traditional_gk))
@@ -394,7 +394,7 @@ mod tests {
         let raw = load_batch();
         let pct = load_percentiles();
         let archetypes = load_default_archetypes();
-        let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+        let map = compute_all_archetype_scores(&raw, &pct, &archetypes).unwrap();
 
         for (key, batch) in &map {
             let quality = batch.column(3).as_any().downcast_ref::<Float64Array>().unwrap();
@@ -439,7 +439,7 @@ mod tests {
             "Merged Winger should be eligible for all four winger positions"
         );
 
-        let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+        let map = compute_all_archetype_scores(&raw, &pct, &archetypes).unwrap();
         let winger_entry = map.get(&("Winger".to_string(), "In-Possession".to_string()));
         assert!(winger_entry.is_some(), "Winger (In-Possession) should exist");
         assert_ne!(winger_entry.unwrap().num_rows(), 0);

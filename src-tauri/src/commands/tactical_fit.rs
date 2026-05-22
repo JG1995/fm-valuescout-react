@@ -220,21 +220,27 @@ fn find_best_archetype_score(
             None => continue,
         };
 
-        let uid_arr = batch
+        let uid_arr: &Int64Array = match batch
             .column(0)
             .as_any()
             .downcast_ref::<Int64Array>()
-            .unwrap();
+        {
+            Some(arr) => arr,
+            None => continue,
+        };
         let row = match (0..batch.num_rows()).find(|&i| uid_arr.value(i) == uid) {
             Some(r) => r,
             None => continue,
         };
 
-        let quality_col = batch
+        let quality_col: &Float64Array = match batch
             .column(3)
             .as_any()
             .downcast_ref::<Float64Array>()
-            .unwrap();
+        {
+            Some(arr) => arr,
+            None => continue,
+        };
         let adj = quality_col.value(row) * league_mult;
 
         if adj > best_score {

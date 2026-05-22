@@ -315,18 +315,30 @@ fn hungarian_solve(cost: &[Vec<f64>]) -> Vec<usize> {
 }
 
 fn build_league_mult_map(raw: &RecordBatch) -> HashMap<i64, f64> {
-    let uid_idx = raw.schema().index_of("uid").unwrap();
-    let div_idx = raw.schema().index_of("division").unwrap();
-    let uid_arr = raw
+    let uid_idx = match raw.schema().index_of("uid") {
+        Ok(i) => i,
+        Err(_) => return HashMap::new(),
+    };
+    let div_idx = match raw.schema().index_of("division") {
+        Ok(i) => i,
+        Err(_) => return HashMap::new(),
+    };
+    let uid_arr = match raw
         .column(uid_idx)
         .as_any()
         .downcast_ref::<Int64Array>()
-        .unwrap();
-    let div_arr = raw
+    {
+        Some(a) => a,
+        None => return HashMap::new(),
+    };
+    let div_arr = match raw
         .column(div_idx)
         .as_any()
         .downcast_ref::<StringArray>()
-        .unwrap();
+    {
+        Some(a) => a,
+        None => return HashMap::new(),
+    };
 
     let mut map = HashMap::new();
     for i in 0..raw.num_rows() {
@@ -338,24 +350,42 @@ fn build_league_mult_map(raw: &RecordBatch) -> HashMap<i64, f64> {
 }
 
 fn build_player_info(raw: &RecordBatch) -> HashMap<i64, (String, String)> {
-    let uid_idx = raw.schema().index_of("uid").unwrap();
-    let name_idx = raw.schema().index_of("name").unwrap();
-    let club_idx = raw.schema().index_of("club").unwrap();
-    let uid_arr = raw
+    let uid_idx = match raw.schema().index_of("uid") {
+        Ok(i) => i,
+        Err(_) => return HashMap::new(),
+    };
+    let name_idx = match raw.schema().index_of("name") {
+        Ok(i) => i,
+        Err(_) => return HashMap::new(),
+    };
+    let club_idx = match raw.schema().index_of("club") {
+        Ok(i) => i,
+        Err(_) => return HashMap::new(),
+    };
+    let uid_arr = match raw
         .column(uid_idx)
         .as_any()
         .downcast_ref::<Int64Array>()
-        .unwrap();
-    let name_arr = raw
+    {
+        Some(a) => a,
+        None => return HashMap::new(),
+    };
+    let name_arr = match raw
         .column(name_idx)
         .as_any()
         .downcast_ref::<StringArray>()
-        .unwrap();
-    let club_arr = raw
+    {
+        Some(a) => a,
+        None => return HashMap::new(),
+    };
+    let club_arr = match raw
         .column(club_idx)
         .as_any()
         .downcast_ref::<StringArray>()
-        .unwrap();
+    {
+        Some(a) => a,
+        None => return HashMap::new(),
+    };
 
     let mut map = HashMap::new();
     for i in 0..raw.num_rows() {
@@ -369,18 +399,30 @@ fn build_player_info(raw: &RecordBatch) -> HashMap<i64, (String, String)> {
 }
 
 fn get_squad_uids(raw: &RecordBatch) -> Vec<i64> {
-    let source_idx = raw.schema().index_of("source").unwrap();
-    let uid_idx = raw.schema().index_of("uid").unwrap();
-    let src_arr = raw
+    let source_idx = match raw.schema().index_of("source") {
+        Ok(i) => i,
+        Err(_) => return Vec::new(),
+    };
+    let uid_idx = match raw.schema().index_of("uid") {
+        Ok(i) => i,
+        Err(_) => return Vec::new(),
+    };
+    let src_arr = match raw
         .column(source_idx)
         .as_any()
         .downcast_ref::<Int8Array>()
-        .unwrap();
-    let uid_arr = raw
+    {
+        Some(a) => a,
+        None => return Vec::new(),
+    };
+    let uid_arr = match raw
         .column(uid_idx)
         .as_any()
         .downcast_ref::<Int64Array>()
-        .unwrap();
+    {
+        Some(a) => a,
+        None => return Vec::new(),
+    };
 
     let mut uids = Vec::new();
     for i in 0..raw.num_rows() {

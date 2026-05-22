@@ -93,7 +93,7 @@ fn test_eager_precomputation_includes_user_archetypes() {
     };
     archetypes.push(user_arch);
 
-    let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+    let map = compute_all_archetype_scores(&raw, &pct, &archetypes).unwrap();
 
     let user_key = (
         "xG Hunter".to_string(),
@@ -133,7 +133,7 @@ fn test_preset_archetype_is_precomputed() {
     };
     archetypes.push(preset_arch);
 
-    let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+    let map = compute_all_archetype_scores(&raw, &pct, &archetypes).unwrap();
 
     let preset_key = (
         "Community Striker".to_string(),
@@ -165,7 +165,7 @@ fn test_both_phase_archetype_expands_into_two_entries() {
     };
     archetypes.push(both_arch);
 
-    let map = compute_all_archetype_scores(&raw, &pct, &archetypes);
+    let map = compute_all_archetype_scores(&raw, &pct, &archetypes).unwrap();
 
     let ip_key = ("Effort Score".to_string(), "In-Possession".to_string());
     let op_key = ("Effort Score".to_string(), "Out-of-Possession".to_string());

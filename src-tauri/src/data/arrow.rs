@@ -178,12 +178,18 @@ pub fn downcast_uid_array<'a>(batch: &'a RecordBatch, idx: usize) -> Result<&'a 
 }
 
 pub fn build_uid_map(batch: &RecordBatch) -> HashMap<i64, usize> {
-    let uid_idx = batch.schema().index_of("uid").unwrap();
-    let uid_arr = batch
+    let uid_idx = match batch.schema().index_of("uid") {
+        Ok(i) => i,
+        Err(_) => return HashMap::new(),
+    };
+    let uid_arr = match batch
         .column(uid_idx)
         .as_any()
         .downcast_ref::<Int64Array>()
-        .unwrap();
+    {
+        Some(arr) => arr,
+        None => return HashMap::new(),
+    };
     let mut map = HashMap::with_capacity(batch.num_rows());
     for i in 0..batch.num_rows() {
         map.insert(uid_arr.value(i), i);
@@ -192,12 +198,18 @@ pub fn build_uid_map(batch: &RecordBatch) -> HashMap<i64, usize> {
 }
 
 pub fn build_uid_set(batch: &RecordBatch) -> HashSet<i64> {
-    let uid_idx = batch.schema().index_of("uid").unwrap();
-    let uid_arr = batch
+    let uid_idx = match batch.schema().index_of("uid") {
+        Ok(i) => i,
+        Err(_) => return HashSet::new(),
+    };
+    let uid_arr = match batch
         .column(uid_idx)
         .as_any()
         .downcast_ref::<Int64Array>()
-        .unwrap();
+    {
+        Some(arr) => arr,
+        None => return HashSet::new(),
+    };
     let mut set = HashSet::new();
     for i in 0..batch.num_rows() {
         set.insert(uid_arr.value(i));

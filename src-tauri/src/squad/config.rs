@@ -17,16 +17,19 @@ impl Default for SquadConfig {
     }
 }
 
-fn config_path(app_handle: &AppHandle) -> PathBuf {
+fn config_path(app_handle: &AppHandle) -> Result<PathBuf, String> {
     app_handle
         .path()
         .app_data_dir()
-        .expect("app data dir")
-        .join("squad_config.json")
+        .map(|p| p.join("squad_config.json"))
+        .map_err(|e| format!("Failed to resolve app data dir: {e}"))
 }
 
 pub fn load(app_handle: &AppHandle) -> SquadConfig {
-    let path = config_path(app_handle);
+    let path = match config_path(app_handle) {
+        Ok(p) => p,
+        Err(_) => return SquadConfig::default(),
+    };
     match fs::read_to_string(&path) {
         Ok(contents) => serde_json::from_str(&contents).unwrap_or_default(),
         Err(_) => SquadConfig::default(),
@@ -34,7 +37,7 @@ pub fn load(app_handle: &AppHandle) -> SquadConfig {
 }
 
 pub fn save(app_handle: &AppHandle, config: &SquadConfig) -> Result<(), String> {
-    let path = config_path(app_handle);
+    let path = config_path(app_handle)?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("Failed to create data dir: {e}"))?;
     }

@@ -75,7 +75,9 @@ pub fn load_default_archetypes() -> Vec<Archetype> {
                     all.push(a);
                 }
             }
-            Err(e) => panic!("failed to parse archetype JSON: {e}"),
+            Err(e) => {
+                eprintln!("WARNING: failed to parse builtin archetype JSON: {e}");
+            }
         }
     }
 

@@ -199,7 +199,8 @@ pub async fn import_csv(
         app_handle.emit("import-progress", 70).ok();
 
         let archetype_scores =
-            compute_all_archetype_scores(&merged, &percentiles_all, &archetypes);
+            compute_all_archetype_scores(&merged, &percentiles_all, &archetypes)
+                .map_err(|e| format!("Archetype scoring: {e}"))?;
         app_handle.emit("import-progress", 85).ok();
 
         let data = PrecomputedData {
@@ -287,7 +288,8 @@ pub async fn recompute_derived(
         app_handle.emit("recompute-progress", 70).ok();
 
         let archetype_scores =
-            compute_all_archetype_scores(&raw, &percentiles_all, &archetypes);
+            compute_all_archetype_scores(&raw, &percentiles_all, &archetypes)
+                .map_err(|e| format!("Archetype scoring: {e}"))?;
         app_handle.emit("recompute-progress", 90).ok();
 
         let data = PrecomputedData {
