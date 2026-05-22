@@ -6,7 +6,6 @@
   "permissions": [
     "core:default",
     "process:default",
-    "shell:default",
     "dialog:default",
     "core:event:default"
   ]
