@@ -7,7 +7,6 @@ export { ColumnPicker } from "./column-picker";
 export { default as PlayerTable } from "./player-table";
 export { PositionPitch } from "./position-pitch";
 export { ScoreBadge } from "./score-badge";
-export { default as ScoutingView } from "./scouting-view";
 export { TransfersPage } from "./transfers";
 export { ViewLoadPopover } from "./view-load-popover";
 export { ViewManageDialog } from "./view-manage-dialog";

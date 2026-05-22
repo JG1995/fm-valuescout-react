@@ -11,7 +11,6 @@ export {
   PlayerTable,
   PositionPitch,
   ScoreBadge,
-  ScoutingView,
   TransfersPage,
   ViewLoadPopover,
   ViewManageDialog,
