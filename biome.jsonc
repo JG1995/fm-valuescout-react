@@ -9,7 +9,8 @@
       "!**/dist/",
       "!**/node_modules/",
       "!**/target/",
-      "!**/.vite/"
+      "!**/.vite/",
+      "!**/docs/sample-code/"
     ]
   },
   "linter": {
