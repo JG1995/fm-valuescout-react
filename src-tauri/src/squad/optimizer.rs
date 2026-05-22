@@ -390,3 +390,398 @@ fn get_squad_uids(raw: &RecordBatch) -> Vec<i64> {
     }
     uids
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use arrow::array::{Int64Array, Int8Array, StringArray};
+    use arrow::datatypes::{DataType, Field, Schema};
+    use std::sync::Arc;
+    use crate::squad::tactic::{ArchetypeRef, FormationNode, PhaseData};
+
+    static LEAGUE_INIT: std::sync::Once = std::sync::Once::new();
+    fn ensure_league_init() {
+        LEAGUE_INIT.call_once(|| {
+            crate::analysis::league::init();
+        });
+    }
+
+    // ── hungarian_solve ─────────────────────────────────────────────────
+
+    #[test]
+    fn hungarian_2x2_optimal() {
+        // [1, 3]
+        // [3, 1]
+        // Optimal: row 0 → col 0 (1), row 1 → col 1 (1)
+        let cost = vec![vec![1.0, 3.0], vec![3.0, 1.0]];
+        let assignment = hungarian_solve(&cost);
+        assert_eq!(assignment.len(), 2);
+        assert_eq!(assignment[0], 0);
+        assert_eq!(assignment[1], 1);
+    }
+
+    #[test]
+    fn hungarian_3x3_optimal() {
+        // [1, 2, 3]
+        // [2, 1, 3]
+        // [3, 2, 1]
+        // Optimal: 0→0, 1→1, 2→2 (total cost 3)
+        let cost = vec![
+            vec![1.0, 2.0, 3.0],
+            vec![2.0, 1.0, 3.0],
+            vec![3.0, 2.0, 1.0],
+        ];
+        let assignment = hungarian_solve(&cost);
+        assert_eq!(assignment.len(), 3);
+        let total: f64 = (0..3).map(|i| cost[i][assignment[i]]).sum();
+        assert!((total - 3.0).abs() < 1e-10, "total cost should be 3.0, got {total}");
+    }
+
+    #[test]
+    fn hungarian_empty() {
+        let cost: Vec<Vec<f64>> = vec![];
+        let assignment = hungarian_solve(&cost);
+        assert!(assignment.is_empty());
+    }
+
+    #[test]
+    fn hungarian_1x1() {
+        let cost = vec![vec![5.0]];
+        let assignment = hungarian_solve(&cost);
+        assert_eq!(assignment, vec![0]);
+    }
+
+    #[test]
+    fn hungarian_rectangular_more_cols_than_rows() {
+        // 2 rows, 3 cols → padded to 3x3
+        // [1, 5, 3]
+        // [4, 2, 6]
+        // Optimal: 0→0 (1), 1→1 (2)
+        let cost = vec![vec![1.0, 5.0, 3.0], vec![4.0, 2.0, 6.0]];
+        let assignment = hungarian_solve(&cost);
+        assert_eq!(assignment.len(), 2);
+        let total: f64 = (0..2).map(|i| cost[i][assignment[i]]).sum();
+        assert!((total - 3.0).abs() < 1e-10, "total cost should be 3.0, got {total}");
+    }
+
+    #[test]
+    fn hungarian_all_same_cost() {
+        let cost = vec![vec![1.0, 1.0], vec![1.0, 1.0]];
+        let assignment = hungarian_solve(&cost);
+        assert_eq!(assignment.len(), 2);
+        let total: f64 = (0..2).map(|i| cost[i][assignment[i]]).sum();
+        assert!((total - 2.0).abs() < 1e-10);
+    }
+
+    #[test]
+    fn hungarian_with_infinity() {
+        // Some assignments are impossible
+        // [1, INF]
+        // [INF, 2]
+        let cost = vec![vec![1.0, f64::INFINITY], vec![f64::INFINITY, 2.0]];
+        let assignment = hungarian_solve(&cost);
+        assert_eq!(assignment[0], 0);
+        assert_eq!(assignment[1], 1);
+    }
+
+    #[test]
+    fn hungarian_4x4_known_optimum() {
+        // Classic assignment problem
+        // [9, 2, 7, 8]
+        // [6, 4, 3, 7]
+        // [5, 8, 1, 8]
+        // [7, 6, 9, 4]
+        // Optimal: 0→1 (2), 1→2 (3), 2→2→wait, need unique cols
+        // Actually: 0→1(2), 1→0(6), 2→2(1), 3→3(4) = 13
+        let cost = vec![
+            vec![9.0, 2.0, 7.0, 8.0],
+            vec![6.0, 4.0, 3.0, 7.0],
+            vec![5.0, 8.0, 1.0, 8.0],
+            vec![7.0, 6.0, 9.0, 4.0],
+        ];
+        let assignment = hungarian_solve(&cost);
+        assert_eq!(assignment.len(), 4);
+        // Verify all columns are unique
+        let mut cols: Vec<usize> = assignment.clone();
+        cols.sort();
+        cols.dedup();
+        assert_eq!(cols.len(), 4, "each row should map to a unique column");
+        // Verify total cost is the known optimum (13)
+        let total: f64 = (0..4).map(|i| cost[i][assignment[i]]).sum();
+        assert!((total - 13.0).abs() < 1e-10, "total cost should be 13.0, got {total}");
+    }
+
+    #[test]
+    fn hungarian_minimizes_total_cost() {
+        // Property: total cost of assignment ≤ total cost of any permutation
+        let cost = vec![
+            vec![10.0, 5.0, 13.0],
+            vec![3.0, 7.0, 11.0],
+            vec![6.0, 9.0, 2.0],
+        ];
+        let assignment = hungarian_solve(&cost);
+        let optimal: f64 = (0..3).map(|i| cost[i][assignment[i]]).sum();
+
+        // Check against identity permutation
+        let identity_total: f64 = (0..3).map(|i| cost[i][i]).sum();
+        assert!(optimal <= identity_total + 1e-10,
+            "optimal {optimal} should be <= identity {identity_total}");
+
+        // Check against reverse permutation
+        let reverse_total: f64 = cost[0][2] + cost[1][1] + cost[2][0];
+        assert!(optimal <= reverse_total + 1e-10,
+            "optimal {optimal} should be <= reverse {reverse_total}");
+    }
+
+    // ── build_player_info ───────────────────────────────────────────────
+
+    #[test]
+    fn build_player_info_extracts_names_and_clubs() {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("uid", DataType::Int64, false),
+            Field::new("name", DataType::Utf8, false),
+            Field::new("club", DataType::Utf8, false),
+        ]));
+        let batch = RecordBatch::try_new(
+            schema,
+            vec![
+                Arc::new(Int64Array::from(vec![1, 2])),
+                Arc::new(StringArray::from(vec!["Haaland", "Trubin"])),
+                Arc::new(StringArray::from(vec!["Man City", "Inter"])),
+            ],
+        )
+        .unwrap();
+
+        let info = build_player_info(&batch);
+        assert_eq!(info.len(), 2);
+        assert_eq!(info[&1], ("Haaland".to_string(), "Man City".to_string()));
+        assert_eq!(info[&2], ("Trubin".to_string(), "Inter".to_string()));
+    }
+
+    #[test]
+    fn build_player_info_empty_batch() {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("uid", DataType::Int64, false),
+            Field::new("name", DataType::Utf8, false),
+            Field::new("club", DataType::Utf8, false),
+        ]));
+        let uid_arr = Int64Array::from(Vec::<i64>::new());
+        let name_arr = StringArray::from(Vec::<&str>::new());
+        let club_arr = StringArray::from(Vec::<&str>::new());
+        let batch = RecordBatch::try_new(
+            schema,
+            vec![Arc::new(uid_arr), Arc::new(name_arr), Arc::new(club_arr)],
+        )
+        .unwrap();
+
+        let info = build_player_info(&batch);
+        assert!(info.is_empty());
+    }
+
+    // ── get_squad_uids ──────────────────────────────────────────────────
+
+    #[test]
+    fn get_squad_uids_filters_by_source() {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("uid", DataType::Int64, false),
+            Field::new("source", DataType::Int8, false),
+        ]));
+        let batch = RecordBatch::try_new(
+            schema,
+            vec![
+                Arc::new(Int64Array::from(vec![1, 2, 3])),
+                Arc::new(Int8Array::from(vec![0, 1, 0])),
+            ],
+        )
+        .unwrap();
+
+        let uids = get_squad_uids(&batch);
+        assert_eq!(uids, vec![2]);
+    }
+
+    #[test]
+    fn get_squad_uids_multiple_squad_players() {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("uid", DataType::Int64, false),
+            Field::new("source", DataType::Int8, false),
+        ]));
+        let batch = RecordBatch::try_new(
+            schema,
+            vec![
+                Arc::new(Int64Array::from(vec![10, 20, 30, 40])),
+                Arc::new(Int8Array::from(vec![1, 0, 1, 0])),
+            ],
+        )
+        .unwrap();
+
+        let uids = get_squad_uids(&batch);
+        assert_eq!(uids, vec![10, 30]);
+    }
+
+    #[test]
+    fn get_squad_uids_no_squad_players() {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("uid", DataType::Int64, false),
+            Field::new("source", DataType::Int8, false),
+        ]));
+        let batch = RecordBatch::try_new(
+            schema,
+            vec![
+                Arc::new(Int64Array::from(vec![1, 2])),
+                Arc::new(Int8Array::from(vec![0, 0])),
+            ],
+        )
+        .unwrap();
+
+        let uids = get_squad_uids(&batch);
+        assert!(uids.is_empty());
+    }
+
+    // ── optimize edge cases ─────────────────────────────────────────────
+
+    #[test]
+    fn optimize_empty_tactic_returns_zero() {
+        ensure_league_init();
+
+        let raw = make_minimal_raw_batch(&[]);
+        let pct_all = raw.clone();
+        let data = PrecomputedData {
+            raw,
+            percentiles_all: pct_all,
+            percentiles_by_position: HashMap::new(),
+            archetype_scores: HashMap::new(),
+        };
+
+        let tactic = Tactic {
+            id: "t1".into(),
+            name: "Empty".into(),
+            nodes: vec![],
+            created_at: "".into(),
+            updated_at: "".into(),
+        };
+
+        let result = optimize(&data, &tactic, &[]);
+        assert_eq!(result.total_score, 0.0);
+        assert!(result.assignments.is_empty());
+        assert!(result.unassigned_nodes.is_empty());
+    }
+
+    #[test]
+    fn optimize_no_squad_players_returns_zero() {
+        ensure_league_init();
+
+        // All players are scouting (source=0), no squad
+        let raw = make_minimal_raw_batch(&[]);
+        let pct_all = raw.clone();
+        let data = PrecomputedData {
+            raw,
+            percentiles_all: pct_all,
+            percentiles_by_position: HashMap::new(),
+            archetype_scores: HashMap::new(),
+        };
+
+        let tactic = Tactic {
+            id: "t1".into(),
+            name: "Test".into(),
+            nodes: vec![FormationNode {
+                id: "n1".into(),
+                in_possession: PhaseData {
+                    x: 50.0,
+                    y: 10.0,
+                    resolved_position: "ST".into(),
+                    assigned_archetype: Some(ArchetypeRef {
+                        name: "Centre Forward".into(),
+                        phase: "In-Possession".into(),
+                    }),
+                },
+                out_of_possession: PhaseData {
+                    x: 50.0,
+                    y: 10.0,
+                    resolved_position: "ST".into(),
+                    assigned_archetype: None,
+                },
+            }],
+            created_at: "".into(),
+            updated_at: "".into(),
+        };
+
+        let result = optimize(&data, &tactic, &[]);
+        assert_eq!(result.total_score, 0.0);
+        assert!(result.assignments.is_empty());
+    }
+
+    #[test]
+    fn optimize_nodes_without_archetypes_are_unassigned() {
+        ensure_league_init();
+
+        let raw = make_minimal_raw_batch(&[]);
+        let pct_all = raw.clone();
+        let data = PrecomputedData {
+            raw,
+            percentiles_all: pct_all,
+            percentiles_by_position: HashMap::new(),
+            archetype_scores: HashMap::new(),
+        };
+
+        let tactic = Tactic {
+            id: "t1".into(),
+            name: "Test".into(),
+            nodes: vec![FormationNode {
+                id: "n1".into(),
+                in_possession: PhaseData {
+                    x: 50.0,
+                    y: 10.0,
+                    resolved_position: "ST".into(),
+                    assigned_archetype: None,
+                },
+                out_of_possession: PhaseData {
+                    x: 50.0,
+                    y: 10.0,
+                    resolved_position: "ST".into(),
+                    assigned_archetype: None,
+                },
+            }],
+            created_at: "".into(),
+            updated_at: "".into(),
+        };
+
+        let result = optimize(&data, &tactic, &[]);
+        assert_eq!(result.unassigned_nodes, vec!["n1"]);
+        assert!(result.assignments.is_empty());
+    }
+
+    // ── Helpers ─────────────────────────────────────────────────────────
+
+    fn make_minimal_raw_batch(squad_uids: &[i64]) -> RecordBatch {
+        let n = squad_uids.len().max(1);
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("uid", DataType::Int64, false),
+            Field::new("name", DataType::Utf8, false),
+            Field::new("club", DataType::Utf8, false),
+            Field::new("division", DataType::Utf8, false),
+            Field::new("source", DataType::Int8, false),
+        ]));
+
+        let uids: Vec<i64> = if squad_uids.is_empty() {
+            vec![0; n]
+        } else {
+            squad_uids.to_vec()
+        };
+        let names = vec![""; n];
+        let clubs = vec![""; n];
+        let divisions = vec![""; n];
+        let sources = vec![0i8; n];
+
+        RecordBatch::try_new(
+            schema,
+            vec![
+                Arc::new(Int64Array::from(uids)),
+                Arc::new(StringArray::from(names)),
+                Arc::new(StringArray::from(clubs)),
+                Arc::new(StringArray::from(divisions)),
+                Arc::new(Int8Array::from(sources)),
+            ],
+        )
+        .unwrap()
+    }
+}

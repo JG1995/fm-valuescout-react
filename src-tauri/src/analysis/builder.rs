@@ -409,3 +409,292 @@ pub fn build_dual_result_batch(
     RecordBatch::try_new(schema, columns)
         .map_err(|e| format!("Failed to construct dual result RecordBatch: {e}"))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use arrow::array::{Float64Array, Int64Array};
+    use crate::archetype::model::MetricWeight;
+    use crate::analysis::percentile::{compute_percentiles, filter_by_positions, DEFAULT_INVERT_COLUMNS};
+
+    const CSV_PATH: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../docs/notes/test-files/Test_CSV_2026_04_29.csv"
+    );
+
+    static LEAGUE_INIT: std::sync::Once = std::sync::Once::new();
+    fn ensure_league_init() {
+        LEAGUE_INIT.call_once(|| {
+            crate::analysis::league::init();
+        });
+    }
+
+    static TEST_DATA: std::sync::OnceLock<(RecordBatch, RecordBatch)> = std::sync::OnceLock::new();
+
+    fn get_test_data() -> &'static (RecordBatch, RecordBatch) {
+        TEST_DATA.get_or_init(|| {
+            ensure_league_init();
+            let raw = crate::data::ingest::ingest_csv(CSV_PATH, 0).expect("test CSV should load");
+            let pct = compute_percentiles(&raw, &raw, DEFAULT_INVERT_COLUMNS);
+            (raw, pct)
+        })
+    }
+
+    // ── build_result_batch ──────────────────────────────────────────────
+
+    #[test]
+    fn build_result_batch_has_expected_columns() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["ST".to_string()]);
+
+        let metrics = vec![
+            MetricWeight { metric_name: "goals_per_90".into(), weight: 0.6 },
+            MetricWeight { metric_name: "xg_per_90".into(), weight: 0.4 },
+        ];
+
+        let result = build_result_batch(&filtered, pct, &metrics, None).unwrap();
+
+        let schema = result.schema();
+        assert!(schema.index_of("uid").is_ok(), "must have uid");
+        assert!(schema.index_of("name").is_ok(), "must have name");
+        assert!(schema.index_of("quality_score").is_ok(), "must have quality_score");
+        assert!(schema.index_of("value_score").is_ok(), "must have value_score");
+        assert!(schema.index_of("league_multiplier").is_ok(), "must have league_multiplier");
+        assert!(schema.index_of("goals_per_90").is_ok(), "must have raw metric column");
+        assert!(schema.index_of("goals_per_90_pct").is_ok(), "must have percentile column");
+    }
+
+    #[test]
+    fn build_result_batch_scores_in_range() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["ST".to_string()]);
+
+        let metrics = vec![
+            MetricWeight { metric_name: "goals_per_90".into(), weight: 1.0 },
+        ];
+
+        let result = build_result_batch(&filtered, pct, &metrics, None).unwrap();
+
+        let quality_idx = result.schema().index_of("quality_score").unwrap();
+        let value_idx = result.schema().index_of("value_score").unwrap();
+        let quality = result.column(quality_idx).as_any().downcast_ref::<Float64Array>().unwrap();
+        let value = result.column(value_idx).as_any().downcast_ref::<Float64Array>().unwrap();
+
+        for i in 0..result.num_rows() {
+            let q = quality.value(i);
+            let v = value.value(i);
+            assert!(q >= 0.0 && q <= 100.0, "quality {q} out of range at row {i}");
+            assert!(v >= 0.0 && v <= 100.0, "value {v} out of range at row {i}");
+            assert!(v <= q + f64::EPSILON, "value {v} exceeds quality {q} at row {i}");
+        }
+    }
+
+    #[test]
+    fn build_result_batch_row_count_matches_filtered() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["GK".to_string()]);
+
+        let metrics = vec![
+            MetricWeight { metric_name: "saves_per_90".into(), weight: 1.0 },
+        ];
+
+        let result = build_result_batch(&filtered, pct, &metrics, None).unwrap();
+        assert_eq!(result.num_rows(), filtered.num_rows());
+    }
+
+    #[test]
+    fn build_result_batch_custom_display_columns() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["ST".to_string()]);
+
+        let metrics = vec![
+            MetricWeight { metric_name: "goals_per_90".into(), weight: 1.0 },
+        ];
+        let display = vec!["shots_per_90".to_string(), "assists_per_90".to_string()];
+
+        let result = build_result_batch(&filtered, pct, &metrics, Some(&display)).unwrap();
+
+        let schema = result.schema();
+        assert!(schema.index_of("shots_per_90").is_ok(), "must have custom display column");
+        assert!(schema.index_of("shots_per_90_pct").is_ok(), "must have custom display percentile");
+        assert!(schema.index_of("assists_per_90").is_ok(), "must have custom display column");
+        assert!(schema.index_of("assists_per_90_pct").is_ok(), "must have custom display percentile");
+    }
+
+    #[test]
+    fn build_result_batch_league_multiplier_applied() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["ST".to_string()]);
+
+        let metrics = vec![
+            MetricWeight { metric_name: "goals_per_90".into(), weight: 1.0 },
+        ];
+
+        let result = build_result_batch(&filtered, pct, &metrics, None).unwrap();
+
+        let mult_idx = result.schema().index_of("league_multiplier").unwrap();
+        let mult = result.column(mult_idx).as_any().downcast_ref::<Float64Array>().unwrap();
+
+        for i in 0..result.num_rows() {
+            let m = mult.value(i);
+            assert!(m > 0.0 && m <= 1.0, "league multiplier {m} out of range at row {i}");
+        }
+    }
+
+    #[test]
+    fn build_result_batch_uid_column_preserved() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["GK".to_string()]);
+
+        let metrics = vec![
+            MetricWeight { metric_name: "saves_per_90".into(), weight: 1.0 },
+        ];
+
+        let result = build_result_batch(&filtered, pct, &metrics, None).unwrap();
+
+        let uid_idx = result.schema().index_of("uid").unwrap();
+        let uid_result = result.column(uid_idx).as_any().downcast_ref::<Int64Array>().unwrap();
+        let uid_filtered = filtered.column(filtered.schema().index_of("uid").unwrap())
+            .as_any().downcast_ref::<Int64Array>().unwrap();
+
+        for i in 0..result.num_rows() {
+            assert_eq!(uid_result.value(i), uid_filtered.value(i),
+                "uid mismatch at row {i}");
+        }
+    }
+
+    // ── build_dual_result_batch ─────────────────────────────────────────
+
+    #[test]
+    fn build_dual_result_batch_has_ip_and_op_columns() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["ST".to_string()]);
+
+        let ip_metrics = vec![
+            MetricWeight { metric_name: "goals_per_90".into(), weight: 1.0 },
+        ];
+        let op_metrics = vec![
+            MetricWeight { metric_name: "tackles_completed_per_90".into(), weight: 1.0 },
+        ];
+
+        let result = build_dual_result_batch(
+            &filtered, pct,
+            Some(&ip_metrics), Some(&op_metrics),
+            None,
+        ).unwrap();
+
+        let schema = result.schema();
+        assert!(schema.index_of("quality_score_ip").is_ok(), "must have quality_score_ip");
+        assert!(schema.index_of("value_score_ip").is_ok(), "must have value_score_ip");
+        assert!(schema.index_of("quality_score_op").is_ok(), "must have quality_score_op");
+        assert!(schema.index_of("value_score_op").is_ok(), "must have value_score_op");
+        assert!(schema.index_of("league_multiplier").is_ok(), "must have league_multiplier");
+    }
+
+    #[test]
+    fn build_dual_result_batch_scores_in_range() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["ST".to_string()]);
+
+        let ip_metrics = vec![
+            MetricWeight { metric_name: "goals_per_90".into(), weight: 1.0 },
+        ];
+        let op_metrics = vec![
+            MetricWeight { metric_name: "pressures_completed_per_90".into(), weight: 1.0 },
+        ];
+
+        let result = build_dual_result_batch(
+            &filtered, pct,
+            Some(&ip_metrics), Some(&op_metrics),
+            None,
+        ).unwrap();
+
+        let q_ip_idx = result.schema().index_of("quality_score_ip").unwrap();
+        let q_op_idx = result.schema().index_of("quality_score_op").unwrap();
+
+        let q_ip = result.column(q_ip_idx).as_any().downcast_ref::<Float64Array>().unwrap();
+        let q_op = result.column(q_op_idx).as_any().downcast_ref::<Float64Array>().unwrap();
+
+        for i in 0..result.num_rows() {
+            if !q_ip.is_null(i) {
+                let q = q_ip.value(i);
+                assert!(q >= 0.0 && q <= 100.0,
+                    "ip quality {q} out of range at row {i}");
+            }
+            if !q_op.is_null(i) {
+                let q = q_op.value(i);
+                assert!(q >= 0.0 && q <= 100.0,
+                    "op quality {q} out of range at row {i}");
+            }
+        }
+    }
+
+    #[test]
+    fn build_dual_result_batch_ip_only_nulls_op() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["ST".to_string()]);
+
+        let ip_metrics = vec![
+            MetricWeight { metric_name: "goals_per_90".into(), weight: 1.0 },
+        ];
+
+        let result = build_dual_result_batch(
+            &filtered, pct,
+            Some(&ip_metrics), None,
+            None,
+        ).unwrap();
+
+        let q_op_idx = result.schema().index_of("quality_score_op").unwrap();
+        let q_op = result.column(q_op_idx).as_any().downcast_ref::<Float64Array>().unwrap();
+
+        for i in 0..result.num_rows() {
+            assert!(q_op.is_null(i), "OP quality should be null when no OP metrics at row {i}");
+        }
+    }
+
+    #[test]
+    fn build_dual_result_batch_row_count_matches_filtered() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["GK".to_string()]);
+
+        let ip_metrics = vec![
+            MetricWeight { metric_name: "saves_per_90".into(), weight: 1.0 },
+        ];
+
+        let result = build_dual_result_batch(
+            &filtered, pct,
+            Some(&ip_metrics), None,
+            None,
+        ).unwrap();
+
+        assert_eq!(result.num_rows(), filtered.num_rows());
+    }
+
+    #[test]
+    fn build_dual_result_batch_display_columns_deduplicated() {
+        let (raw, pct) = get_test_data();
+        let filtered = filter_by_positions(raw, &["ST".to_string()]);
+
+        let ip_metrics = vec![
+            MetricWeight { metric_name: "goals_per_90".into(), weight: 0.6 },
+            MetricWeight { metric_name: "shots_per_90".into(), weight: 0.4 },
+        ];
+        let op_metrics = vec![
+            MetricWeight { metric_name: "goals_per_90".into(), weight: 0.5 },
+            MetricWeight { metric_name: "tackles_completed_per_90".into(), weight: 0.5 },
+        ];
+
+        let result = build_dual_result_batch(
+            &filtered, pct,
+            Some(&ip_metrics), Some(&op_metrics),
+            None,
+        ).unwrap();
+
+        // goals_per_90 appears in both IP and OP but should only appear once in display
+        let schema = result.schema();
+        let goals_count = schema.fields().iter()
+            .filter(|f| f.name() == "goals_per_90")
+            .count();
+        assert_eq!(goals_count, 1, "goals_per_90 should appear once, not duplicated");
+    }
+}

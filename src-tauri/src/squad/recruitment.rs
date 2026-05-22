@@ -327,3 +327,237 @@ pub fn compute_recruitment_gaps(
     gaps.sort_by(|a, b| b.gap.partial_cmp(&a.gap).unwrap_or(std::cmp::Ordering::Equal));
     gaps
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::archetype::model::{Archetype, ArchetypeProvenance, MetricWeight};
+    use crate::squad::tactic::{ArchetypeRef, FormationNode, PhaseData, Tactic};
+
+    // ── classify_gap ────────────────────────────────────────────────────
+
+    #[test]
+    fn classify_gap_critical() {
+        let (label, class) = classify_gap(25.0);
+        assert_eq!(label, "Critical Need");
+        assert!(class.contains("93000a"), "critical class should contain dark red: {class}");
+    }
+
+    #[test]
+    fn classify_gap_critical_boundary() {
+        let (label, _) = classify_gap(20.0);
+        assert_eq!(label, "Critical Need");
+    }
+
+    #[test]
+    fn classify_gap_high_priority() {
+        let (label, class) = classify_gap(15.0);
+        assert_eq!(label, "High Priority");
+        assert!(class.contains("FFD700"), "high priority class should contain gold: {class}");
+    }
+
+    #[test]
+    fn classify_gap_high_boundary() {
+        let (label, _) = classify_gap(10.0);
+        assert_eq!(label, "High Priority");
+    }
+
+    #[test]
+    fn classify_gap_recommended() {
+        let (label, _) = classify_gap(5.0);
+        assert_eq!(label, "Recommended");
+    }
+
+    #[test]
+    fn classify_gap_recommended_boundary() {
+        let (label, _) = classify_gap(0.1);
+        assert_eq!(label, "Recommended");
+    }
+
+    #[test]
+    fn classify_gap_very_small() {
+        let (label, _) = classify_gap(0.05);
+        assert_eq!(label, "Recommended");
+    }
+
+    #[test]
+    fn classify_gap_zero() {
+        let (label, _) = classify_gap(0.0);
+        assert_eq!(label, "Recommended");
+    }
+
+    #[test]
+    fn classify_gap_negative() {
+        let (label, _) = classify_gap(-5.0);
+        assert_eq!(label, "Recommended");
+    }
+
+    // ── build_position_archetypes ────────────────────────────────────────
+
+    #[test]
+    fn build_position_archetypes_empty_tactic() {
+        let tactic = Tactic {
+            id: "t1".into(),
+            name: "Empty".into(),
+            nodes: vec![],
+            created_at: "".into(),
+            updated_at: "".into(),
+        };
+        let archetypes: Vec<Archetype> = vec![];
+        let result = build_position_archetypes(&tactic, &archetypes);
+        assert!(result.is_empty());
+    }
+
+    #[test]
+    fn build_position_archetypes_no_assigned_archetypes() {
+        let tactic = Tactic {
+            id: "t1".into(),
+            name: "Test".into(),
+            nodes: vec![FormationNode {
+                id: "n1".into(),
+                in_possession: PhaseData {
+                    x: 50.0,
+                    y: 10.0,
+                    resolved_position: "ST".into(),
+                    assigned_archetype: None,
+                },
+                out_of_possession: PhaseData {
+                    x: 50.0,
+                    y: 10.0,
+                    resolved_position: "ST".into(),
+                    assigned_archetype: None,
+                },
+            }],
+            created_at: "".into(),
+            updated_at: "".into(),
+        };
+        let result = build_position_archetypes(&tactic, &[]);
+        assert!(result.is_empty(), "nodes with no archetypes should be skipped");
+    }
+
+    #[test]
+    fn build_position_archetypes_deduplicates_positions() {
+        let arch = Archetype {
+            name: "Striker".into(),
+            phase: "In-Possession".into(),
+            positions: vec!["ST".into()],
+            tags: vec![],
+            metrics: vec![MetricWeight { metric_name: "goals_per_90".into(), weight: 1.0 }],
+            provenance: ArchetypeProvenance::Builtin,
+            source: None,
+        };
+
+        let tactic = Tactic {
+            id: "t1".into(),
+            name: "Test".into(),
+            nodes: vec![
+                FormationNode {
+                    id: "n1".into(),
+                    in_possession: PhaseData {
+                        x: 50.0,
+                        y: 10.0,
+                        resolved_position: "ST".into(),
+                        assigned_archetype: Some(ArchetypeRef {
+                            name: "Striker".into(),
+                            phase: "In-Possession".into(),
+                        }),
+                    },
+                    out_of_possession: PhaseData {
+                        x: 50.0,
+                        y: 60.0,
+                        resolved_position: "ST".into(),
+                        assigned_archetype: None,
+                    },
+                },
+                FormationNode {
+                    id: "n2".into(),
+                    in_possession: PhaseData {
+                        x: 50.0,
+                        y: 10.0,
+                        resolved_position: "ST".into(),
+                        assigned_archetype: Some(ArchetypeRef {
+                            name: "Striker".into(),
+                            phase: "In-Possession".into(),
+                        }),
+                    },
+                    out_of_possession: PhaseData {
+                        x: 50.0,
+                        y: 60.0,
+                        resolved_position: "ST".into(),
+                        assigned_archetype: None,
+                    },
+                },
+            ],
+            created_at: "".into(),
+            updated_at: "".into(),
+        };
+
+        let result = build_position_archetypes(&tactic, &[arch]);
+        assert_eq!(result.len(), 1, "duplicate positions should be deduplicated");
+        assert_eq!(result[0].ip_position, "ST");
+    }
+
+    #[test]
+    fn build_position_archetypes_resolves_metrics() {
+        let arch = Archetype {
+            name: "Playmaker".into(),
+            phase: "In-Possession".into(),
+            positions: vec!["M_C".into()],
+            tags: vec![],
+            metrics: vec![
+                MetricWeight { metric_name: "passes_per_90".into(), weight: 0.6 },
+                MetricWeight { metric_name: "key_passes_per_90".into(), weight: 0.4 },
+            ],
+            provenance: ArchetypeProvenance::Builtin,
+            source: None,
+        };
+
+        let tactic = Tactic {
+            id: "t1".into(),
+            name: "Test".into(),
+            nodes: vec![FormationNode {
+                id: "n1".into(),
+                in_possession: PhaseData {
+                    x: 50.0,
+                    y: 45.0,
+                    resolved_position: "M_C".into(),
+                    assigned_archetype: Some(ArchetypeRef {
+                        name: "Playmaker".into(),
+                        phase: "In-Possession".into(),
+                    }),
+                },
+                out_of_possession: PhaseData {
+                    x: 50.0,
+                    y: 55.0,
+                    resolved_position: "DM".into(),
+                    assigned_archetype: None,
+                },
+            }],
+            created_at: "".into(),
+            updated_at: "".into(),
+        };
+
+        let result = build_position_archetypes(&tactic, &[arch.clone()]);
+        assert_eq!(result.len(), 1);
+        assert_eq!(result[0].ip_position, "M_C");
+        assert!(result[0].ip_metrics.is_some());
+        let metrics = result[0].ip_metrics.as_ref().unwrap();
+        assert_eq!(metrics.len(), 2);
+        assert_eq!(metrics[0].metric_name, "passes_per_90");
+        assert!((metrics[0].weight - 0.6).abs() < f64::EPSILON);
+    }
+
+    // ── GAP_TIERS constants ─────────────────────────────────────────────
+
+    #[test]
+    fn gap_tiers_are_ordered_descending() {
+        // Verify the tiers are in descending order
+        assert!(GAP_TIERS[0].0 > GAP_TIERS[1].0, "Critical threshold should be > High");
+        assert!(GAP_TIERS[1].0 > GAP_TIERS[2].0, "High threshold should be > Recommended");
+    }
+
+    #[test]
+    fn gap_tiers_has_three_entries() {
+        assert_eq!(GAP_TIERS.len(), 3);
+    }
+}
