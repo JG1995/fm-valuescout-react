@@ -19,7 +19,7 @@ tauri-plugin-dialog = "2"
 tauri-plugin-shell = "2"
 csv = "1"
 arrow = "58.2.0"
-evalexpr = "11"
+evalexpr = "13"
 reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }
 semver = "1"
 
