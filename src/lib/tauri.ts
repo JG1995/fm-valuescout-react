@@ -12,6 +12,7 @@ import type {
   SquadConfig,
   Tactic,
   TacticalFitData,
+  UpdateInfo,
 } from "./types";
 
 export function importCsv(
@@ -190,4 +191,8 @@ export function getPlayerTacticalFit(uid: number): Promise<TacticalFitData> {
 
 export function recomputeDerived(): Promise<{ player_count: number }> {
   return invoke<{ player_count: number }>("recompute_derived");
+}
+
+export function checkForUpdates(): Promise<UpdateInfo | null> {
+  return invoke<UpdateInfo | null>("check_for_updates");
 }

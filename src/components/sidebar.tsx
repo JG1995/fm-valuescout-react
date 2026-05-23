@@ -99,8 +99,10 @@ function NavItemButton({
 
 export default function Sidebar({
   onImportClick,
+  onVersionClick,
 }: {
   onImportClick?: () => void;
+  onVersionClick?: () => void;
 }) {
   const location = useLocation();
 
@@ -117,9 +119,13 @@ export default function Sidebar({
             src="/logo.png"
             width={40}
           />
-          <span className="font-medium text-[#849585] text-[10px] tracking-wide">
+          <button
+            className="font-medium text-[#849585] text-[10px] tracking-wide transition-colors hover:text-[#00FF88]"
+            onClick={onVersionClick}
+            type="button"
+          >
             v0.1
-          </span>
+          </button>
         </div>
 
         <nav className="flex w-full flex-col items-center">

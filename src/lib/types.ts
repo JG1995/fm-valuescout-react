@@ -203,3 +203,9 @@ export interface TacticalFitData {
   fit: TacticalFitResult | null;
   reason: string | null;
 }
+
+export interface UpdateInfo {
+  changelog: string;
+  download_url: string;
+  version: string;
+}
