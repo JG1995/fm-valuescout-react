@@ -120,6 +120,10 @@
     /* Disable overscroll/bouncing */
     @apply h-full overscroll-none;
   }
+  button,
+  [role="button"] {
+    @apply cursor-pointer;
+  }
   body {
     @apply bg-background text-foreground;
   }
