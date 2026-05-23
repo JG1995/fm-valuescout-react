@@ -20,6 +20,7 @@ fn main() {
 
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_shell::init())
         .setup(|app| {
             let customs = custom_archetypes::load_custom_archetypes(&app.handle());
             let saved_metrics = custom_metrics::load(&app.handle());
