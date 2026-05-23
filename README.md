@@ -14,20 +14,37 @@
 
 ---
 
+## BEFORE YOU BEGIN
+
+> [!NOTE]
+> I am a professional software developer by trade. While ValueScout is not "vibe-coded", much like essentially every other modern piece of software, it is developed and maintained with the help of AI tools. If that is a dealbreaker for you, that's alright - I wish you a pleasant day.
+
+> [!CAUTION]
+> This is an extremely early beta version of ValueScout - I have however decided to make it public to recieve early feedback on features and design. While I will do my best, I cannot guarentee functionality nor that your data is saved - Keep backups if at all possible.
+
+### Football Manager 2026 - Custom Views
+
+[DOWNLOAD THESE FM26 VIEW FILES](https://www.mediafire.com/file/qqtacrglseago0t/ValueScout_-_Views.zip/file)
+
+These files are .fmf files. This means that they go into your "views" folder, which is usually located at `\Documents\Sports Interactive\Football Manager 2026\editor data`, or whereever you've chosen to place your user data. But if you've placed it in at a non-default location, you probably don't need me to explain this to you.
+
+Once they are located in this folder, open your Football Manager 2026 game. Load your save file, and go to "Squad" and "Recruitment -> Player Database". Right-click the column headers, and press "Import Views" - Find the ones you just saved there, and they're in!
+
+### FM26 Player Export by vinteset
+
+Since Sports Interactive decided to remove the ability to export player data, in order to export the CSV files required by ValueScout. To install this, go to [the FM26 Player Export page](https://www.fmscout.com/a-fm26-player-csv-export.html), and follow the instructions there! Unfortunately, I am not able to provide support for this installation process, as it is not a part of ValueScout, just a pre-requisite.
+
 ## Features
 
 ### CSV Data Import
 
-Import player data directly from Football Manager's CSV exports. The parser handles semicolon-delimited files with 80+ columns, variable currency formats, transfer value ranges, wage denominations, and optional columns (CA/PA). Both **scouting** (full database) and **squad** (your team only) sources are supported with smart merge logic — squad data is preserved when re-importing scouting data. Import progress is shown in real time.
+Import player data directly from Football Manager's CSV exports. The views by default contain IGE-enabled columns, such as CA, PA or Asking Price. However, if you do not have IGE enabled in your game, ValueScout will gracefully manage without. Both **scouting** (full database) and **squad** (your team only) sources are supported with smart merge logic — squad data is preserved when re-importing scouting data. Import progress is shown in real time. So if you have a new data file the following season, just import it - ValueScout will handle the rest.
 
 ### Moneyball Scouting
 
-The core scouting feature with two modes:
+The core scouting feature, which allows you to select a position from a visual pitch, choose in-possession and out-of-possession archetypes, and set the blending weight between them. Results show quality scores and value-adjusted scores (cheaper players receive up to a ×1.5 multiplier, expensive players are discounted to ×0.5). Toggle the comparison pool between same-position and all-players percentiles.
 
-- **Database View** — A high-density, virtualized table of every player in the database with color-coded percentile scores per metric. Sortable by any column, with click-through to player profiles.
-- **Role Search** — Select a position from a visual pitch, choose in-possession and out-of-possession archetypes, and set the blending weight between them. Results show quality scores and value-adjusted scores (cheaper players receive up to a ×1.5 multiplier, expensive players are discounted to ×0.5). Toggle the comparison pool between same-position and all-players percentiles.
-
-Scouting view configurations (column layouts, archetype selections) can be saved, loaded, and managed.
+Scouting view configurations (column layouts, archetype selections) can be saved, loaded, and managed, just like in FM itself.
 
 ### Player Profiles
 
@@ -37,16 +54,16 @@ A dedicated deep-dive page for any player:
 - **Radar chart** — Six-category percentile visualization (Attacking, Creativity, Transition, Defence, Aerial, Discipline) with position-specific or all-players comparison.
 - **Tactical fit gauge** — Shows how well the player fits each role in your active tactic, with color-coded quality tiers.
 - **Position eligibility map** — Visual pitch highlighting which positions the player can play.
-- **Metric category browser** — Tabbed view of all 80+ metrics organized into eight categories, with percentile toggling.
+- **Metric category browser** — Tabbed view of all 150+ metrics organized into eight categories, showing both raw values and percentiles.
 
 ### Squad Management
 
-Tie your own team into the analysis:
+One of the defining features of ValueScout is how you integrate your current squad into the analysis, allowing you to see what areas of your squad are the most in need of an upgrade, or let's you see whether that shiny new player is actually a worthwhile upgrade.
 
 - **Squad hub** — Overview with average age, player count, and quick navigation.
 - **Squad table** — The full roster with archetype-driven metric columns and color-coded percentiles.
 - **Starting XI** — A visual pitch map showing your formation with player assignments. Click any position to see squad players ranked by quality score and assign them with priority levels (1st–4th choice).
-- **Lineup optimizer** — One-click optimal XI generation using a Hungarian algorithm that maximizes archetype fit across all positions, respecting position eligibility and locked slots.
+- **Lineup optimizer** — One-click optimal XI generation using an algorithm that maximizes archetype fit across all positions, respecting position eligibility and locked slots.
 - **Recruitment gap analysis** — Identifies positions where the best available market player outperforms your current starter. Gaps are classified as Critical Need, High Priority, or Recommended, with direct navigation to the scouting view pre-configured for that role.
 
 ### Tactics Creator
@@ -55,22 +72,10 @@ Build and manage your formations on an interactive pitch:
 
 - **Drag-and-drop positioning** with automatic zone snapping to valid position areas.
 - **In-possession / out-of-possession phase toggle** — switch between phases with visual movement lines and ghost positions showing where players shift.
-- **Per-position archetype assignment** from the full archetype library, with validation warnings for mismatches.
-- Full CRUD for tactics: create, rename, duplicate, and delete.
 
 ### Archetype Editor
 
-Archetypes define how players are evaluated for a specific role — each one is a weighted set of metrics. The app ships with 20+ built-in archetypes covering all standard FM positions (split into in-possession and out-of-possession variants):
-
-- **Goalkeeper** — Traditional, Ball-Playing / Sweeper Keeper
-- **Center Back** — Traditional, Ball-Playing
-- **Full Back** — Standard, Offensive / Pressing, Defensive
-- **Wing Back** — Standard, Offensive / Pressing, Tracking
-- **Defensive Midfielder** — Defensive, Playmaker / Pressing, Covering
-- **Central Midfielder** — All-Rounder, Box-to-Box, Playmaker / Covering
-- **Winger** — Traditional, Goalscoring, Inside Forward / Offensive Outlet, Tracking
-- **Attacking Midfielder** — Running, Playmaker / Offensive Outlet, Tracking
-- **Striker** — Creative Forward, Goalscoring Forward / Offensive Outlet, Pressing Forward
+Archetypes define how players are evaluated for a specific role — each one is a weighted set of metrics. ValueScout ships with built-in archetypes covering all available FM positions and roles, both in-possession and out-of-possession.
 
 Create **custom archetypes** from scratch or by duplicating existing ones. Set metric weights with sliders, choose eligible positions, and assign phases. Custom archetypes propagate immediately to any squad slot using them.
 
@@ -80,12 +85,15 @@ Extend the metric library with your own formula-based computed metrics:
 
 - **Formula editor** with `@metric_name` autocomplete — reference any existing metric and combine with arithmetic operators (`+`, `-`, `*`, `/`, parentheses).
 - Formulas are evaluated server-side using the `evalexpr` engine, with derived columns added to the player data and percentile-ranked automatically.
-- Auto-recompute triggers on every save or delete, keeping all scores in sync.
-- Community presets are bundled and can be restored at any time.
+- Recalculation auto-triggers on every save or delete, keeping all scores in sync.
+
+#### Community Presets
+
+The fantastic [Mustermann FM](https://www.youtube.com/@mustermannfm) has allowed me to incorporate some of the custom metrics from his Youtube videos into the app, giving new users a solid starting point. He's a great Youtuber, go check out his work on Youtube and Patreon!
 
 ### 100% Offline
 
-All data stays on your machine. No external servers, no accounts, no telemetry. Configuration, archetypes, tactics, and lineups are persisted as JSON in the app data directory. Player data is held in-memory using Apache Arrow columnar format for high-performance analysis.
+All data stays on your machine. No external servers, no accounts, no telemetry. Configuration, archetypes, tactics, and lineups are persisted as JSON in the app data directory. Player data is held in-memory using Apache Arrow columnar format for high-performance analysis. The only online-connectivity is a check for new updates to the software, which only runs when the user asks it to.
 
 ---
 
