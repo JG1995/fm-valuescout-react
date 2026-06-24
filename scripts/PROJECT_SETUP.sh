@@ -27,8 +27,41 @@ fi
 # ---------------------------------------------------------------------------
 # 1b. Initialize git repo if not already present
 # ---------------------------------------------------------------------------
-# pre-commit requires a git repository to install hooks into .git/hooks/.
+# Husky requires a git repository to install hooks into .git/hooks/.
 # On first start from a fresh template checkout, .git may not exist yet.
 if [ ! -d .git ]; then
   git init
+fi
+
+# ---------------------------------------------------------------------------
+# 2. Install JS dependencies
+# ---------------------------------------------------------------------------
+# node_modules may not persist across container rebuilds.
+if [ ! -d "node_modules" ] || [ "package.json" -nt "node_modules/.package-lock.json" ]; then
+  bun install
+fi
+
+# ---------------------------------------------------------------------------
+# 3. Initialize CodeGraph index if not present
+# ---------------------------------------------------------------------------
+# The index persists via the workspace mount, so this only runs on fresh
+# clones. Existing indexes are kept fresh by CodeGraph's auto-sync on MCP
+# server connect (size/mtime + content-hash reconciliation).
+if [ ! -d ".codegraph" ] && command -v codegraph &>/dev/null; then
+  codegraph init
+fi
+
+# ---------------------------------------------------------------------------
+# 4. Start Switchboard Go proxy if keys are configured
+# ---------------------------------------------------------------------------
+# Rotates through multiple OpenCode Go API keys to expand usage limits.
+# Requires SWITCHBOARD_UPSTREAM_KEYS in ~/.config/opencode_container/.env
+if [ -n "${SWITCHBOARD_UPSTREAM_KEYS:-}" ]; then
+  if ! pgrep -f switchboard-go > /dev/null 2>&1; then
+    PROXY_API_KEY="${SWITCHBOARD_PROXY_KEY}" \
+    OPENCODE_GO_API_KEYS="${SWITCHBOARD_UPSTREAM_KEYS}" \
+    LISTEN_ADDR="127.0.0.1:9090" \
+      switchboard-go &
+    echo "Switchboard Go proxy started on :9090"
+  fi
 fi

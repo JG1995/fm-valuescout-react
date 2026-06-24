@@ -8,18 +8,50 @@
   "postStartCommand": "bash scripts/PROJECT_SETUP.sh",
   "customizations": {
     "vscode": {
-      "settings": {},
+      "settings": {
+        "editor.formatOnSave": true,
+        "[rust]": {
+          "editor.defaultFormatter": "rust-lang.rust-analyzer"
+        },
+        "rust-analyzer.checkOnSave.command": "clippy",
+        "[javascript]": {
+          "editor.defaultFormatter": "biomejs.biome"
+        },
+        "[javascriptreact]": {
+          "editor.defaultFormatter": "biomejs.biome"
+        },
+        "[typescript]": {
+          "editor.defaultFormatter": "biomejs.biome"
+        },
+        "[typescriptreact]": {
+          "editor.defaultFormatter": "biomejs.biome"
+        },
+        "[json]": {
+          "editor.defaultFormatter": "biomejs.biome"
+        },
+        "[jsonc]": {
+          "editor.defaultFormatter": "biomejs.biome"
+        },
+        "[html]": {
+          "editor.defaultFormatter": "biomejs.biome"
+        },
+        "[css]": {
+          "editor.defaultFormatter": "biomejs.biome"
+        },
+        "[markdown]": {
+          "editor.defaultFormatter": "biomejs.biome"
+        }
+      },
       "extensions": [
+        "biomejs.biome",
+        "tauri-apps.tauri-vscode",
         "editorconfig.editorconfig",
         "redhat.vscode-yaml",
         "tamasfe.even-better-toml",
-        "rust-lang.rust-analyzer",
-        "wix.vscode-import-cost",
         "usernamehw.errorlens",
-        "yoavbls.pretty-ts-errors",
+        "rust-lang.rust-analyzer",
         "vadimcn.vscode-lldb",
         "fill-labs.dependi",
-        "chuckjonas.duckdb",
         "midudev.better-svg"
       ]
     }

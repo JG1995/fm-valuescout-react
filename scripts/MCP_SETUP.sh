@@ -11,7 +11,7 @@ set -euo pipefail
 
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPTS_DIR/.." && pwd)"
-MCP_CONFIG="$PROJECT_ROOT/.opencode/mcp.json"
+MCP_CONFIG="$PROJECT_ROOT/.opencode/opencode.jsonc"
 WARNINGS=()
 
 # ---------------------------------------------------------------------------
@@ -34,8 +34,8 @@ if [ ! -f "$MCP_CONFIG" ]; then
   exit 1
 fi
 
-if ! node -e "JSON.parse(require('fs').readFileSync('$MCP_CONFIG','utf8'))" 2>/dev/null; then
-  echo "ERROR: $MCP_CONFIG is not valid JSON" >&2
+if ! node -e "const s=require('fs').readFileSync('$MCP_CONFIG','utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g,'');JSON.parse(s)" 2>/dev/null; then
+  echo "ERROR: $MCP_CONFIG is not valid JSON/JSONC" >&2
   exit 1
 fi
 
@@ -59,14 +59,6 @@ fi
 # ---------------------------------------------------------------------------
 echo "==> Installing Tauri MCP server..."
 npm install -g @hypothesi/tauri-mcp-server 2>&1 | tail -1
-
-# ---------------------------------------------------------------------------
-# 3. jCodeMunch — code indexing and symbol search
-# ---------------------------------------------------------------------------
-# Python package: jcodemunch-mcp (run via uvx)
-# ---------------------------------------------------------------------------
-echo "==> Installing jCodeMunch MCP server..."
-uv tool install jcodemunch-mcp 2>&1 | tail -1
 
 # ---------------------------------------------------------------------------
 # Summary
