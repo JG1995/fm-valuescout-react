@@ -1,0 +1,16 @@
+# aislop ignore patterns
+# Paths excluded from all scans (same semantics as exclude config)
+
+node_modules
+dist
+target
+.opencode/node_modules
+src-tauri/gen
+.codegraph
+
+# Test files — different quality goals than production code
+**/*.test.*
+**/*.test/**
+**/testing/**
+**/__tests__/**/*.{ts,tsx}
+**/*.spec.*
