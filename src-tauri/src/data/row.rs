@@ -2,7 +2,7 @@ use csv::StringRecord;
 use std::error::Error;
 use std::fmt;
 
-use crate::data::derived::{per_90_i32, per_90_f64, from_per_90, ratio};
+use crate::data::derived::{from_per_90, per_90_f64, per_90_i32, ratio};
 
 #[derive(Debug)]
 pub struct ParseError {
@@ -197,107 +197,131 @@ impl ParsedRow {
     ) -> Result<Self, ParseError> {
         use crate::data::parsers;
 
-        let val = |name: &str| -> &str {
-            headers
+        let val = |names: &[&str]| -> &str {
+            names
                 .iter()
-                .position(|h| h == name)
-                .and_then(|i| record.get(i))
+                .filter_map(|name| {
+                    headers
+                        .iter()
+                        .position(|h| h == *name)
+                        .and_then(|i| record.get(i))
+                })
+                .find(|v| !v.is_empty())
                 .unwrap_or("")
         };
 
-        let uid = parsers::parse_int(val("Unique ID"))
-            .ok_or_else(|| ParseError {
-                message: "Invalid or missing Unique ID".to_string(),
-            })? as i64;
+        let uid = parsers::parse_int(val(&["Unique ID"])).ok_or_else(|| ParseError {
+            message: "Invalid or missing Unique ID".to_string(),
+        })? as i64;
 
-        let name = val("Player").to_string();
-        let nation = val("Nation").to_string();
-        let second_nation = val("2nd Nat").to_string();
-        let club = val("Club").to_string();
-        let division = val("Division").to_string();
-        let positions_raw = val("Position").to_string();
+        let name = val(&["Player"]).to_string();
+        let nation = val(&["Nation"]).to_string();
+        let second_nation = val(&["2nd Nat"]).to_string();
+        let club = val(&["Club"]).to_string();
+        let division = val(&["Division"]).to_string();
+        let positions_raw = val(&["Position"]).to_string();
         let positions_list = parsers::parse_positions(&positions_raw);
-        let age = parsers::parse_int(val("Age"));
-        let height = parsers::parse_height(val("Height"));
-        let left_foot = val("Left Foot").to_string();
-        let right_foot = val("Right Foot").to_string();
-        let current_ability = parsers::parse_int(val("CA"));
-        let potential_ability = parsers::parse_int(val("PA"));
-        let raw_transfer_value = parsers::parse_transfer_value(val("Transfer Value"));
-        let asking_price = parsers::parse_asking_price(val("Asking Price"));
+        let age = parsers::parse_int(val(&["Age"]));
+        let height = parsers::parse_height(val(&["Height"]));
+        let left_foot = val(&["Left Foot"]).to_string();
+        let right_foot = val(&["Right Foot"]).to_string();
+        let current_ability = parsers::parse_int(val(&["CA"]));
+        let potential_ability = parsers::parse_int(val(&["PA"]));
+        let raw_transfer_value = parsers::parse_transfer_value(val(&["Transfer Value"]));
+        let asking_price = parsers::parse_asking_price(val(&["Asking Price"]));
         let transfer_value = asking_price.or(raw_transfer_value);
-        let wage = parsers::parse_wage(val("Wage")).map(|(amt, _)| amt);
-        let expiry = val("Expires").to_string();
-        let contract_expiry = if expiry.is_empty() { None } else { Some(expiry) };
-        let appearances_start = parsers::parse_appearances_start(val("Appearances"));
-        let appearances_sub = parsers::parse_appearances_sub(val("Appearances"));
-        let minutes = parsers::parse_int(val("Minutes"));
-        let goals = parsers::parse_int(val("Goals"));
-        let goals_from_outside_the_box = parsers::parse_int(val("Goals From Outside The Box"));
-        let xg = parsers::parse_float(val("xG"));
-        let np_xg = parsers::parse_float(val("NP-xG"));
-        let xg_op = parsers::parse_float(val("xG-OP"));
-        let xg_per_shot = parsers::parse_float(val("xG/shot"));
-        let shots = parsers::parse_int(val("Shots"));
+        let wage = parsers::parse_wage(val(&["Wage"])).map(|(amt, _)| amt);
+        let expiry = val(&["Expires"]).to_string();
+        let contract_expiry = if expiry.is_empty() {
+            None
+        } else {
+            Some(expiry)
+        };
+        let appearances_start = parsers::parse_appearances_start(val(&["Appearances"]));
+        let appearances_sub = parsers::parse_appearances_sub(val(&["Appearances"]));
+        let minutes = parsers::parse_int(val(&["Minutes"]));
+        let goals = parsers::parse_int(val(&["Goals"]));
+        let goals_from_outside_the_box = parsers::parse_int(val(&["Goals From Outside The Box"]));
+        let xg = parsers::parse_float(val(&["xG"]));
+        let np_xg = parsers::parse_float(val(&["NP-xG"]));
+        let xg_op = parsers::parse_float(val(&["xG-OP"]));
+        let xg_per_shot = parsers::parse_float(val(&["xG/shot"]));
+        let shots = parsers::parse_int(val(&["Shots"]));
         let shots_from_outside_the_box_per_90 =
-            parsers::parse_float(val("Shots From Outside The Box Per 90 minutes"));
-        let shots_on_target = parsers::parse_int(val("ShT"));
-        let penalties_taken = parsers::parse_int(val("Pens"));
-        let penalties_scored = parsers::parse_int(val("Pens S"));
-        let free_kicks = parsers::parse_int(val("Free Kick Shots"));
-        let assists = parsers::parse_int(val("Assists"));
-        let xa = parsers::parse_float(val("xA"));
-        let chances_created_per_90 = parsers::parse_float(val("Ch C/90"));
-        let clear_cut_chances_created = parsers::parse_int(val("CCC"));
-        let key_passes = parsers::parse_int(val("Key"));
-        let open_play_key_passes_per_90 = parsers::parse_float(val("OP-KP/90"));
-        let crosses_attempted = parsers::parse_int(val("Cr A"));
-        let crosses_completed = parsers::parse_int(val("Cr C"));
-        let open_play_crosses_attempted = parsers::parse_int(val("OP-Crs A"));
-        let open_play_crosses_completed = parsers::parse_int(val("OP-Crs C"));
-        let passes_attempted = parsers::parse_int(val("Pas A"));
-        let passes_completed = parsers::parse_int(val("Ps C"));
-        let progressive_passes = parsers::parse_int(val("PsP"));
-        let dribbles_made = parsers::parse_int(val("Drb"));
-        let distance_covered = parsers::parse_distance(val("Distance")).map(|v| v as f64);
-        let high_intensity_sprints_per_90 = parsers::parse_float(val("Sprints/90"));
-        let possession_lost_per_90 = parsers::parse_float(val("Poss Lost/90"));
-        let tackles_attempted = parsers::parse_int(val("Tck A"));
-        let tackles_completed = parsers::parse_int(val("Tck C"));
-        let key_tackles = parsers::parse_int(val("K Tck"));
-        let interceptions = parsers::parse_int(val("Itc"));
-        let possession_won_per_90 = parsers::parse_float(val("Poss Won/90"));
-        let pressures_attempted = parsers::parse_int(val("Pres A"));
-        let pressures_completed = parsers::parse_int(val("Pres C"));
-        let blocks = parsers::parse_int(val("Blk"));
-        let shots_blocked_defending = parsers::parse_int(val("Shts Blckd"));
-        let clearances = parsers::parse_int(val("Clearances"));
-        let headers_attempted = parsers::parse_int(val("Hdrs A"));
-        let headers_won = parsers::parse_int(val("Hdrs"));
-        let headers_lost_per_90 = parsers::parse_float(val("Hdrs L/90"));
-        let key_headers_per_90 = parsers::parse_float(val("K Hdrs/90"));
-        let clean_sheets = parsers::parse_int(val("Clean Sheets"));
-        let goals_conceded = parsers::parse_int(val("Goals Conceded"));
-        let saves_per_90 = parsers::parse_float(val("Saves/90"));
-        let expected_save_percentage = parsers::parse_float(val("xSv %"));
-        let xgp = parsers::parse_float(val("xGP"));
-        let saves_held = parsers::parse_int(val("Svh"));
-        let saves_parried = parsers::parse_int(val("Svp"));
-        let saves_tipped = parsers::parse_int(val("Svt"));
-        let penalties_faced = parsers::parse_int(val("Pens Faced"));
-        let penalties_saved = parsers::parse_int(val("Pens Saved"));
-        let fouls_made = parsers::parse_int(val("Fouls Made"));
-        let fouls_against = parsers::parse_int(val("Fouls Against"));
-        let yellow_cards = parsers::parse_int(val("Yel"));
-        let red_cards = parsers::parse_int(val("Red cards"));
-        let offsides = parsers::parse_int(val("Off"));
-        let mistakes_leading_to_goal = parsers::parse_int(val("MLG"));
-        let average_rating = parsers::parse_float(val("Rating"));
-        let player_of_the_match = parsers::parse_int(val("PoM"));
-        let games_won = parsers::parse_int(val("Games Won"));
-        let games_drawn = parsers::parse_int(val("Games Drawn"));
-        let games_lost = parsers::parse_int(val("Games Lost"));
-        let team_goals = parsers::parse_int(val("Team Goals"));
+            parsers::parse_float(val(&["Shots From Outside The Box Per 90 minutes"]));
+        let shots_on_target = parsers::parse_int(val(&["ShT", "Shots on Target"]));
+        let penalties_taken = parsers::parse_int(val(&["Pens", "Penalties Taken"]));
+        let penalties_scored = parsers::parse_int(val(&["Pens S", "Penalties Scored"]));
+        let free_kicks = parsers::parse_int(val(&["Free Kick Shots"]));
+        let assists = parsers::parse_int(val(&["Assists"]));
+        let xa = parsers::parse_float(val(&["xA"]));
+        let chances_created_per_90 =
+            parsers::parse_float(val(&["Ch C/90", "Chances Created per 90"]));
+        let clear_cut_chances_created =
+            parsers::parse_int(val(&["CCC", "Clear Cut Chances Created"]));
+        let key_passes = parsers::parse_int(val(&["Key", "Key Passes"]));
+        let open_play_key_passes_per_90 =
+            parsers::parse_float(val(&["OP-KP/90", "Open Play Key Passes per 90"]));
+        let crosses_attempted = parsers::parse_int(val(&["Cr A", "Crosses Attempted"]));
+        let crosses_completed = parsers::parse_int(val(&["Cr C", "Crosses Completed"]));
+        let open_play_crosses_attempted =
+            parsers::parse_int(val(&["OP-Crs A", "Open Play Crosses Attempted"]));
+        let open_play_crosses_completed =
+            parsers::parse_int(val(&["OP-Crs C", "Open Play Crosses Completed"]));
+        let passes_attempted = parsers::parse_int(val(&["Pas A", "Passes Attempted"]));
+        let passes_completed = parsers::parse_int(val(&["Ps C", "Passes Completed", "Pas C"]));
+        let progressive_passes = parsers::parse_int(val(&["PsP"]));
+        let dribbles_made = parsers::parse_int(val(&["Drb", "Dribbles"]));
+        let distance_covered = parsers::parse_distance(val(&["Distance"])).map(|v| v as f64);
+        let high_intensity_sprints_per_90 = parsers::parse_float(val(&["Sprints/90"]));
+        let possession_lost_per_90 = parsers::parse_float(val(&[
+            "Poss Lost/90",
+            "Possession Lost per 90",
+            "Possession Lost per 90",
+        ]));
+        let tackles_attempted = parsers::parse_int(val(&["Tck A", "Tackles Attempted"]));
+        let tackles_completed =
+            parsers::parse_int(val(&["Tck C", "Tackled Completed", "Tackles Completed"]));
+        let key_tackles = parsers::parse_int(val(&["K Tck", "Key Tackles"]));
+        let interceptions = parsers::parse_int(val(&["Itc", "Interceptions"]));
+        let possession_won_per_90 = parsers::parse_float(val(&[
+            "Poss Won/90",
+            "Possession Won per 90",
+            "Possession Won per 90",
+        ]));
+        let pressures_attempted = parsers::parse_int(val(&["Pres A"]));
+        let pressures_completed = parsers::parse_int(val(&["Pres C"]));
+        let blocks = parsers::parse_int(val(&["Blk"]));
+        let shots_blocked_defending = parsers::parse_int(val(&["Shts Blckd"]));
+        let clearances = parsers::parse_int(val(&["Clearances"]));
+        let headers_attempted = parsers::parse_int(val(&["Hdrs A", "Headers Attempted"]));
+        let headers_won = parsers::parse_int(val(&["Hdrs", "Headers Won"]));
+        let headers_lost_per_90 = parsers::parse_float(val(&["Hdrs L/90", "Headers Lost per 90"]));
+        let key_headers_per_90 = parsers::parse_float(val(&["K Hdrs/90", "Key Headers per 90"]));
+        let clean_sheets = parsers::parse_int(val(&["Clean Sheets"]));
+        let goals_conceded = parsers::parse_int(val(&["Goals Conceded"]));
+        let saves_per_90 = parsers::parse_float(val(&["Saves/90", "Saves per 90"]));
+        let expected_save_percentage =
+            parsers::parse_float(val(&["xSv %", "Expected Save Percentage"]));
+        let xgp = parsers::parse_float(val(&["xGP"]));
+        let saves_held = parsers::parse_int(val(&["Svh", "Saves Held"]));
+        let saves_parried = parsers::parse_int(val(&["Svp", "Saves Parried"]));
+        let saves_tipped = parsers::parse_int(val(&["Svt", "Saves Tipped"]));
+        let penalties_faced = parsers::parse_int(val(&["Pens Faced", "Penalties Faced"]));
+        let penalties_saved = parsers::parse_int(val(&["Pens Saved", "Penalties Saved"]));
+        let fouls_made = parsers::parse_int(val(&["Fouls Made"]));
+        let fouls_against = parsers::parse_int(val(&["Fouls Against"]));
+        let yellow_cards = parsers::parse_int(val(&["Yel", "Yellow Cards"]));
+        let red_cards = parsers::parse_int(val(&["Red cards"]));
+        let offsides = parsers::parse_int(val(&["Off"]));
+        let mistakes_leading_to_goal =
+            parsers::parse_int(val(&["MLG", "Mistakes Leading to Goals"]));
+        let average_rating = parsers::parse_float(val(&["Rating"]));
+        let player_of_the_match = parsers::parse_int(val(&["PoM", "Player of the Match"]));
+        let games_won = parsers::parse_int(val(&["Games Won"]));
+        let games_drawn = parsers::parse_int(val(&["Games Drawn"]));
+        let games_lost = parsers::parse_int(val(&["Games Lost"]));
+        let team_goals = parsers::parse_int(val(&["Team Goals"]));
 
         let goals_per_90 = per_90_i32(goals, minutes);
         let goals_from_outside_the_box_per_90 = per_90_i32(goals_from_outside_the_box, minutes);
@@ -368,7 +392,7 @@ impl ParsedRow {
         };
         let goals_conceded_per_90 = per_90_i32(goals_conceded, minutes);
         let saves = from_per_90(saves_per_90, minutes);
-        let csv_save_pct = parsers::parse_float(val("Sv %"));
+        let csv_save_pct = parsers::parse_float(val(&["Sv %", "Save Percentage"]));
         let save_ratio = match csv_save_pct {
             Some(pct) if pct > 0.0 => Some(pct / 100.0),
             _ => match (saves, goals_conceded) {

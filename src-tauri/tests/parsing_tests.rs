@@ -6,6 +6,11 @@ const CSV_PATH: &str = concat!(
     "/../docs/notes/test-files/Test_CSV_2026_04_29.csv"
 );
 
+const REDESIGN_CSV_PATH: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../docs/notes/test-files/june_header_redesign.csv"
+);
+
 fn load_headers(rdr: &mut csv::Reader<std::fs::File>) -> StringRecord {
     let raw = rdr.headers().unwrap().clone();
     let cleaned: Vec<&str> = raw
@@ -153,7 +158,10 @@ fn test_save_ratio_computed_correctly() {
     assert_eq!(row.goals_conceded, Some(29));
     assert_eq!(row.saves_per_90, Some(2.0));
 
-    assert_eq!(row.saves, Some(((2.0_f64 * 3960.0_f64) / 90.0_f64).round() as i32));
+    assert_eq!(
+        row.saves,
+        Some(((2.0_f64 * 3960.0_f64) / 90.0_f64).round() as i32)
+    );
 
     let exp_save_ratio = 88.0 / (88.0 + 29.0);
     assert!((row.save_ratio.unwrap() - exp_save_ratio).abs() < 0.001);
@@ -170,4 +178,29 @@ fn test_goalkeeper_clean_sheets_ratio() {
 fn test_distance_covered_is_f64() {
     let row = parse_row("29179241");
     assert!((row.distance_covered.unwrap() - 425.5).abs() < 0.1);
+}
+
+#[test]
+fn test_redesign_row_nader_jindaoui() {
+    let mut rdr = ReaderBuilder::new()
+        .delimiter(b';')
+        .from_path(REDESIGN_CSV_PATH)
+        .unwrap();
+    let headers = load_headers(&mut rdr);
+    let mut row: Option<ParsedRow> = None;
+    for result in rdr.records() {
+        let record = result.unwrap();
+        if record.get(0).unwrap() == "91175638" {
+            row = Some(ParsedRow::from_record(&record, &headers, 0).unwrap());
+            break;
+        }
+    }
+    let row = row.expect("row with UID 91175638 not found in redesign CSV");
+
+    // Renamed columns — should fail with current val("ShT"), val("Ps C"), etc.
+    assert_eq!(row.shots_on_target, Some(31), "Shots on Target");
+    assert_eq!(row.passes_completed, Some(1156), "Passes Completed");
+    assert_eq!(row.yellow_cards, Some(5), "Yellow Cards");
+    assert_eq!(row.player_of_the_match, Some(2), "Player of the Match");
+    assert_eq!(row.headers_won, Some(18), "Headers Won");
 }

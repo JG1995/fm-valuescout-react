@@ -1,4 +1,6 @@
-use arrow::array::{Float64Builder, Int32Builder, Int64Builder, Int8Builder, ListBuilder, StringBuilder};
+use arrow::array::{
+    Float64Builder, Int32Builder, Int64Builder, Int8Builder, ListBuilder, StringBuilder,
+};
 use arrow::record_batch::RecordBatch;
 use csv::ReaderBuilder;
 use std::sync::Arc;
@@ -192,8 +194,8 @@ pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
 
     for result in reader.records() {
         let record = result.map_err(|e| IngestError::Csv(e))?;
-        let row =
-            ParsedRow::from_record(&record, &headers, source).map_err(|e| IngestError::Parse(e.message))?;
+        let row = ParsedRow::from_record(&record, &headers, source)
+            .map_err(|e| IngestError::Parse(e.message))?;
 
         uid_builder.append_value(row.uid);
         name_builder.append_value(&row.name);
@@ -223,7 +225,8 @@ pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
         goals_builder.append_option(row.goals);
         goals_per_90_builder.append_option(row.goals_per_90);
         goals_from_outside_the_box_builder.append_option(row.goals_from_outside_the_box);
-        goals_from_outside_the_box_per_90_builder.append_option(row.goals_from_outside_the_box_per_90);
+        goals_from_outside_the_box_per_90_builder
+            .append_option(row.goals_from_outside_the_box_per_90);
         xg_builder.append_option(row.xg);
         xg_per_90_builder.append_option(row.xg_per_90);
         np_xg_builder.append_option(row.np_xg);
@@ -234,7 +237,8 @@ pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
         shots_builder.append_option(row.shots);
         shots_per_90_builder.append_option(row.shots_per_90);
         shots_from_outside_the_box_builder.append_option(row.shots_from_outside_the_box);
-        shots_from_outside_the_box_per_90_builder.append_option(row.shots_from_outside_the_box_per_90);
+        shots_from_outside_the_box_per_90_builder
+            .append_option(row.shots_from_outside_the_box_per_90);
         shots_on_target_builder.append_option(row.shots_on_target);
         shots_on_target_per_90_builder.append_option(row.shots_on_target_per_90);
         penalties_taken_builder.append_option(row.penalties_taken);
@@ -253,7 +257,8 @@ pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
         chances_created_builder.append_option(row.chances_created);
         chances_created_per_90_builder.append_option(row.chances_created_per_90);
         clear_cut_chances_created_builder.append_option(row.clear_cut_chances_created);
-        clear_cut_chances_created_per_90_builder.append_option(row.clear_cut_chances_created_per_90);
+        clear_cut_chances_created_per_90_builder
+            .append_option(row.clear_cut_chances_created_per_90);
         key_passes_builder.append_option(row.key_passes);
         key_passes_per_90_builder.append_option(row.key_passes_per_90);
         open_play_key_passes_builder.append_option(row.open_play_key_passes);
@@ -264,10 +269,13 @@ pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
         crosses_completed_per_90_builder.append_option(row.crosses_completed_per_90);
         cross_completion_ratio_builder.append_option(row.cross_completion_ratio);
         open_play_crosses_attempted_builder.append_option(row.open_play_crosses_attempted);
-        open_play_crosses_attempted_per_90_builder.append_option(row.open_play_crosses_attempted_per_90);
+        open_play_crosses_attempted_per_90_builder
+            .append_option(row.open_play_crosses_attempted_per_90);
         open_play_crosses_completed_builder.append_option(row.open_play_crosses_completed);
-        open_play_crosses_completed_per_90_builder.append_option(row.open_play_crosses_completed_per_90);
-        open_play_cross_completion_ratio_builder.append_option(row.open_play_cross_completion_ratio);
+        open_play_crosses_completed_per_90_builder
+            .append_option(row.open_play_crosses_completed_per_90);
+        open_play_cross_completion_ratio_builder
+            .append_option(row.open_play_cross_completion_ratio);
         minutes_per_assist_builder.append_option(row.minutes_per_assist);
         passes_attempted_builder.append_option(row.passes_attempted);
         passes_attempted_per_90_builder.append_option(row.passes_attempted_per_90);
@@ -531,28 +539,103 @@ pub fn ingest_csv(path: &str, source: i8) -> Result<RecordBatch, IngestError> {
 }
 
 fn validate_headers(headers: &csv::StringRecord) -> Result<(), IngestError> {
-    let required = [
-        "Unique ID", "Player", "Nation", "2nd Nat", "Club", "Position",
-        "Age", "Height", "Left Foot", "Right Foot",
-        "Transfer Value", "Wage", "Expires", "Appearances", "Minutes",
-        "Goals", "Goals From Outside The Box", "xG", "NP-xG", "xG-OP",
-        "xG/shot", "Shots", "Shots From Outside The Box Per 90 minutes",
-        "ShT", "Pens", "Pens S", "Free Kick Shots", "Assists", "xA",
-        "Ch C/90", "CCC", "Key", "OP-KP/90", "Cr A", "Cr C", "OP-Crs A",
-        "OP-Crs C", "Pas A", "Ps C", "PsP", "Drb", "Distance",
-        "Sprints/90", "Poss Lost/90", "Tck A", "Tck C", "K Tck", "Itc",
-        "Poss Won/90", "Pres A", "Pres C", "Blk", "Shts Blckd",
-        "Clearances", "Hdrs A", "Hdrs", "Hdrs L/90", "K Hdrs/90",
-        "Clean Sheets", "Goals Conceded", "Saves/90", "xSv %", "xGP",
-        "Svh", "Svp", "Svt", "Pens Faced", "Pens Saved",
-        "Fouls Made", "Fouls Against", "Yel", "Red cards", "Off", "MLG",
-        "Rating", "PoM", "Games Won", "Games Drawn", "Games Lost",
-        "Team Goals",
+    // Each group lists acceptable header names. At least one per group must exist.
+    let required: &[&[&str]] = &[
+        &["Unique ID"],
+        &["Player"],
+        &["Nation"],
+        &["2nd Nat"],
+        &["Club"],
+        &["Position"],
+        &["Age"],
+        &["Height"],
+        &["Left Foot"],
+        &["Right Foot"],
+        &["Transfer Value"],
+        &["Wage"],
+        &["Expires"],
+        &["Appearances"],
+        &["Minutes"],
+        &["Goals"],
+        &["Goals From Outside The Box"],
+        &["xG"],
+        &["NP-xG"],
+        &["xG-OP"],
+        &["xG/shot"],
+        &["Shots"],
+        &["Shots From Outside The Box Per 90 minutes"],
+        &["ShT", "Shots on Target"],
+        &["Pens", "Penalties Taken"],
+        &["Pens S", "Penalties Scored"],
+        &["Free Kick Shots"],
+        &["Assists"],
+        &["xA"],
+        &["Ch C/90", "Chances Created per 90"],
+        &["CCC", "Clear Cut Chances Created"],
+        &["Key", "Key Passes"],
+        &["OP-KP/90", "Open Play Key Passes per 90"],
+        &["Cr A", "Crosses Attempted"],
+        &["Cr C", "Crosses Completed"],
+        &["OP-Crs A", "Open Play Crosses Attempted"],
+        &["OP-Crs C", "Open Play Crosses Completed"],
+        &["Pas A", "Passes Attempted"],
+        &["Ps C", "Passes Completed", "Pas C"],
+        &["PsP"],
+        &["Drb", "Dribbles"],
+        &["Distance"],
+        &["Sprints/90"],
+        &[
+            "Poss Lost/90",
+            "Possession Lost per 90",
+            "Possession Lost per 90",
+        ],
+        &["Tck A", "Tackles Attempted"],
+        &["Tck C", "Tackled Completed", "Tackles Completed"],
+        &["K Tck", "Key Tackles"],
+        &["Itc", "Interceptions"],
+        &[
+            "Poss Won/90",
+            "Possession Won per 90",
+            "Possession Won per 90",
+        ],
+        &["Pres A"],
+        &["Pres C"],
+        &["Blk"],
+        &["Shts Blckd"],
+        &["Clearances"],
+        &["Hdrs A", "Headers Attempted"],
+        &["Hdrs", "Headers Won"],
+        &["Hdrs L/90", "Headers Lost per 90"],
+        &["K Hdrs/90", "Key Headers per 90"],
+        &["Clean Sheets"],
+        &["Goals Conceded"],
+        &["Saves/90", "Saves per 90"],
+        &["xSv %", "Expected Save Percentage"],
+        &["xGP"],
+        &["Svh", "Saves Held"],
+        &["Svp", "Saves Parried"],
+        &["Svt", "Saves Tipped"],
+        &["Pens Faced", "Penalties Faced"],
+        &["Pens Saved", "Penalties Saved"],
+        &["Fouls Made"],
+        &["Fouls Against"],
+        &["Yel", "Yellow Cards"],
+        &["Red cards"],
+        &["Off"],
+        &["MLG", "Mistakes Leading to Goals"],
+        &["Rating"],
+        &["PoM", "Player of the Match"],
+        &["Games Won"],
+        &["Games Drawn"],
+        &["Games Lost"],
+        &["Team Goals"],
     ];
-    for col in &required {
-        if !headers.iter().any(|h| h == *col) {
+    for group in required {
+        let found = group.iter().any(|name| headers.iter().any(|h| h == *name));
+        if !found {
             return Err(IngestError::InvalidCsv(format!(
-                "Missing required column: {col}"
+                "Missing required column: need one of [{}]",
+                group.join(" | ")
             )));
         }
     }
