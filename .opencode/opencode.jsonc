@@ -1,23 +1,273 @@
 {
-    "$schema": "https://opencode.ai/config.json",
-    "mcp": {
-        "context7": {
-            "type": "local",
-            "command": ["npx", "-y", "@upstash/context7-mcp"],
-            "environment": {
-                "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
-            },
-            "enabled": true,
-        },
-        "jcodemunch": {
-            "type": "local",
-            "command": ["uvx", "jcodemunch-mcp"],
-            "enabled": true,
-        },
-        "tauri": {
-            "type": "local",
-            "command": ["npx", "-y", "@hypothesi/tauri-mcp-server"],
-            "enabled": true,
-        },
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md",
+    ".opencode/rules/general-guidelines.md",
+    ".opencode/rules/clean-code.md",
+    ".opencode/rules/ponytail.md",
+    ".opencode/rules/bulletproof-react.md",
+    ".opencode/rules/bulletproof-rust.md"
+  ],
+  "plugin": [
+    "cc-safety-net@latest",
+    "@mohak34/opencode-notifier@latest",
+    "opencode-mini-session@latest"
+  ],
+  "compaction": {
+    "auto": false,
+    "prune": false
+  },
+  "default_agent": "ask",
+  "agent": {
+    // ─── Primary agents (user-facing entry points) ───────────────────────
+    "ask": {
+      "description": "All-around primary agent for discussions, planning, and building — handles any task directly or delegates to specialist subagents (architect, describe, review, debug, adversary, migrate, explainer, refactor, general, explore, scout).",
+      "prompt": "{file:./agents/ask.md}",
+      "mode": "primary",
+      "model": "opencode-go/mimo-v2.5-pro",
+      "temperature": 0.4,
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "bash": "allow",
+        "task": "allow",
+        "question": "allow"
+      }
     },
+    "plan": {
+      "description": "Analyzes architecture and applies the ponytail decision ladder to produce the simplest viable implementation plan — read-only, no code.",
+      "prompt": "{file:./agents/plan.md}",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4-pro",
+      "temperature": 0.1,
+      "permission": {
+        "read": "allow",
+        "edit": "deny",
+        "task": "allow",
+        "question": "allow"
+      }
+    },
+    "build": {
+      "description": "Executes strict TDD cycles — writes failing tests first, implements simplest passing code, explains execution path after each change.",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4-flash",
+      "temperature": 0.3,
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "task": "allow",
+        "question": "allow"
+      }
+    },
+    "implementer": {
+      "description": "Executes strict TDD cycles — writes failing tests first, implements simplest passing code, explains execution path after each change.",
+      "prompt": "{file:./agents/implementer.md}",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4-flash",
+      "temperature": 0.3,
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "task": "allow",
+        "question": "allow"
+      }
+    },
+
+    // ─── Subagents (specialists, delegated to by primary agents) ──────────
+    "describe": {
+      "description": "Relentlessly interrogates feature ideas until every behavior, edge case, failure mode, and error path is fully specified with zero ambiguity.",
+      "prompt": "{file:./agents/describe.md}",
+      "mode": "subagent",
+      "model": "opencode-go/mimo-v2.5",
+      "temperature": 0.4,
+      "permission": {
+        "read": "allow",
+        "edit": {
+          "*": "deny",
+          "docs/project/features/**": "allow"
+        },
+        "task": {
+          "*": "deny"
+        },
+        "question": "allow"
+      }
+    },
+    "architect": {
+      "description": "Determines tech stack, application structure, data flow architecture, and foundational technical decisions based on product design documents.",
+      "prompt": "{file:./agents/architect.md}",
+      "mode": "subagent",
+      "model": "neuralwatt/glm-5.2",
+      "temperature": 0.3,
+      "permission": {
+        "read": "allow",
+        "edit": {
+          "*": "deny",
+          "docs/project/adr/**": "allow"
+        },
+        "task": {
+          "*": "deny"
+        },
+        "question": "allow"
+      }
+    },
+    "review": {
+      "description": "Reviews all code changes for quality, correctness, spec compliance, security, and maintainability. Reports every issue with priority — no issue too small, no deferral to later.",
+      "prompt": "{file:./agents/review.md}",
+      "mode": "subagent",
+      "model": "neuralwatt/moonshotai/Kimi-K2.6",
+      "temperature": 0.1,
+      "permission": {
+        "read": "allow",
+        "edit": {
+          "*": "deny",
+          "docs/project/review/**": "allow"
+        },
+        "task": {
+          "*": "deny",
+          "explore": "allow"
+        },
+        "question": "allow"
+      }
+    },
+    "refactor": {
+      "description": "Improves existing code structure without changing behavior — characterization tests first, then incremental refactoring with verification after each step.",
+      "prompt": "{file:./agents/refactor.md}",
+      "mode": "subagent",
+      "model": "neuralwatt/glm-5.2",
+      "temperature": 0.2,
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny",
+          "explore": "allow",
+          "review": "allow",
+          "debug": "allow"
+        },
+        "question": "allow"
+      }
+    },
+    "debug": {
+      "description": "Systematically debugs bugs, test failures, and unexpected behavior by enforcing root cause investigation before any fix.",
+      "prompt": "{file:./agents/debug.md}",
+      "mode": "subagent",
+      "model": "neuralwatt/glm-5.2",
+      "temperature": 0.1,
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "task": {
+          "*": "deny",
+          "explore": "allow"
+        },
+        "question": "allow"
+      }
+    },
+    "adversary": {
+      "description": "Writes adversarial tests for existing code, then fixes the implementation to survive those tests — boundary values, invalid inputs, error paths, security vectors.",
+      "prompt": "{file:./agents/adversary.md}",
+      "mode": "subagent",
+      "model": "neuralwatt/moonshotai/Kimi-K2.6",
+      "temperature": 0.3,
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "task": {
+          "*": "deny",
+          "explore": "allow",
+          "debug": "allow"
+        },
+        "question": "allow"
+      }
+    },
+    "migrate": {
+      "description": "Plans and executes data migrations — schema changes, format upgrades, state transformations — with zero data loss, validation, and rollback procedures.",
+      "prompt": "{file:./agents/migrate.md}",
+      "mode": "subagent",
+      "model": "neuralwatt/glm-5.2",
+      "temperature": 0.1,
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "task": {
+          "*": "deny",
+          "explore": "allow",
+          "debug": "allow"
+        },
+        "question": "allow"
+      }
+    },
+    "explainer": {
+      "description": "Generates self-contained HTML artifacts explaining code, data flow, architecture, or concepts — uses visuals, interactivity, and verbatim source citations. Validates rendering via Playwright.",
+      "prompt": "{file:./agents/explainer.md}",
+      "mode": "subagent",
+      "model": "opencode-go/mimo-v2.5-pro",
+      "temperature": 0.3,
+      "permission": {
+        "read": "allow",
+        "edit": {
+          "*": "deny",
+          "docs/project/explainers/**": "allow"
+        },
+        "task": {
+          "*": "deny",
+          "explore": "allow",
+          "general": "allow"
+        },
+        "question": "allow"
+      }
+    },
+
+    // ─── Built-in subagents (navigation & research, no prompt file) ──────
+    "general": {
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-flash"
+    },
+    "explore": {
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-flash"
+    },
+    "scout": {
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-flash"
+    }
+  },
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": ["npx", "-y", "@upstash/context7-mcp"],
+      "enabled": true
+    },
+    "tauri": {
+      "type": "local",
+      "command": ["npx", "-y", "@hypothesi/tauri-mcp-server"],
+      "enabled": true
+    },
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest",
+        "--headless",
+        "--browser",
+        "chromium",
+        "--no-sandbox"
+      ],
+      "enabled": true
+    },
+    "basic-memory": {
+      "type": "local",
+      "command": ["uvx", "basic-memory", "mcp"],
+      "enabled": true
+    }
+  },
+  "formatter": true,
+  "lsp": true,
+  "provider": {
+    "opencode-go": {
+      "baseURL": "http://127.0.0.1:9090/v1"
+    }
+  }
 }

@@ -1,19 +1,16 @@
 ---
-name: commit
 description: "Prompt and workflow for generating conventional commit messages with multi-commit analysis. Analyzes changes since the last commit, determines logical grouping, proposes a plan for user approval, and executes the approved plan while adhering to Conventional Commits."
 ---
 
-### Instructions
-
-This file contains a prompt template for generating conventional commit messages. It provides instructions, examples, and formatting guidelines to help users write standardized, descriptive commit messages in accordance with the Conventional Commits specification.
+Generate conventional commit messages by analyzing changes, grouping them logically, proposing a plan for user approval, and executing the approved plan.
 
 ## ALWAYS REMEMBER
 
-Before doing ANYTHING, read through `AGENTS.md` and adhere to those guidelines if relevant. In particular: **NEVER autonomously stage, commit, or push code to version control. All commits must be explicitly approved by the human operator.**
+**NEVER autonomously stage, commit, or push code to version control. All commits must be explicitly approved by the human operator.**
 
-### Workflow
+### Procedure
 
-This skill follows a three-phase workflow to analyze changes, propose a commit plan, and execute with user approval.
+Follow this three-phase workflow to analyze changes, propose a commit plan, and execute with user approval.
 
 #### Phase 1 — Analyze
 
@@ -57,14 +54,14 @@ This skill follows a three-phase workflow to analyze changes, propose a commit p
 7. **Before staging**, run validation to catch failures before the commit:
 
    - **If any Rust files changed** (`src-tauri/`): run `cargo check` and `cargo test`
-     in `src-tauri/`. This catches compile errors and test regressions that the
-     pre-commit hook does not cover for Rust.
+     in `src-tauri/`. This catches compile errors and test regressions.
    - **If any TypeScript files changed** (`src/`): run `bun run typecheck`. This
      catches type errors not covered by Biome formatting/linting.
 
-   Formatting and lint auto-fix for JS/TS/JSON/CSS/MD is handled automatically
-   by the Husky + lint-staged pre-commit hook at commit time, so no manual
-   format step is needed.
+   JS/TS formatting and lint auto-fix is handled by Biome via the Husky +
+   lint-staged pre-commit hook at commit time. Project-wide code quality
+   (complexity, duplication, hotspots) is enforced by `slop lint` in the same
+   hook, so no manual format or quality step is needed.
 
    If validation fails, fix the errors before proceeding to stage.
 
@@ -85,6 +82,14 @@ This skill follows a three-phase workflow to analyze changes, propose a commit p
 - Documentation changes are mixed with code changes
 - Splitting would create cleaner, more atomic change units
 
+**Exception — Memory files always stay with their commit:**
+
+Basic Memory notes (`.opencode/memory/notes/`) created as part of a task are
+artifacts of that task. They should be staged and committed **alongside the
+code changes they document**, not split into a separate `docs` commit. Memory
+files record decisions, context, and findings that only make sense in the
+context of the change they describe.
+
 **MAY keep as a single commit when:**
 
 - All changes are tightly coupled (e.g., a feature and its direct tests)
@@ -94,46 +99,39 @@ This skill follows a three-phase workflow to analyze changes, propose a commit p
 
 ### Commit Message Structure
 
-Each commit message MUST follow this XML structure:
+Each commit message MUST follow this format:
 
-```xml
-<commit-message>
-	<type>feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert</type>
-	<scope>()</scope>
-	<description>A short, imperative summary of the change</description>
-	<body>(optional: more detailed explanation)</body>
-	<footer>(optional: e.g. BREAKING CHANGE: details, or issue references)</footer>
-</commit-message>
 ```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
 ### Examples
 
-```xml
-<examples>
-	<example>feat(parser): add ability to parse arrays</example>
-	<example>fix(ui): correct button alignment</example>
-	<example>docs: update README with usage instructions</example>
-	<example>refactor: improve performance of data processing</example>
-	<example>chore: update dependencies</example>
-	<example>feat!: send email on registration (BREAKING CHANGE: email service required)</example>
-</examples>
+```
+feat(parser): add ability to parse arrays
+fix(ui): correct button alignment
+docs: update README with usage instructions
+refactor(api): streamline data processing
+chore: update dependencies
+feat!: send email on registration
 ```
 
-### Validation
+Use `!` after the type/scope to mark a breaking change. Breaking changes can also be noted in the footer with `BREAKING CHANGE:`.
 
-```xml
-<validation>
-	<type>Must be one of the allowed types. See <reference>https://www.conventionalcommits.org/en/v1.0.0/#specification</reference></type>
-	<scope>Optional, but recommended for clarity.</scope>
-	<description>Required. Use the imperative mood (e.g., "add", not "added").</description>
-	<body>Optional. Use for additional context.</body>
-	<footer>Use for breaking changes or issue references.</footer>
-</validation>
-```
+### Validation Rules
+
+- **type** — Must be one of the allowed types.
+- **scope** — Optional, but recommended for clarity. Use parentheses: `(scope)`.
+- **description** — Required. Use the imperative mood (e.g., "add", not "added").
+- **body** — Optional. One blank line after description. Use for additional context.
+- **footer** — Optional. One blank line after body. Use for breaking changes or issue references.
 
 ### Reference
 
-For the complete Conventional Commits 1.0.0 specification, including detailed examples, FAQ, and rationale, see:
-
-- Local: `.opencode/skills/commit/conventional-commits.md`
-- Official: https://www.conventionalcommits.org/en/v1.0.0/
+For the complete Conventional Commits 1.0.0 specification, see `.opencode/commands/reference/conventional-commits.md`.
